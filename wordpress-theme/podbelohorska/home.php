@@ -1,6 +1,6 @@
 <?php
 /**
- * Stránka pro příspěvky (Aktuality): plné články seskupené podle školních roků.
+ * Stránka pro příspěvky (Aktuality): plné články seskupené podle školních roků (září–srpen).
  *
  * Nadpis, perex a obrázek hlavičky se berou ze stránky nastavené jako „Stránka pro příspěvky“.
  *
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$podbelohorska_posts_page = (int) get_option( 'page_for_posts' );
+$podbelohorska_posts_page = podbelohorska_news_page_id();
 $podbelohorska_title      = podbelohorska_news_title();
 $podbelohorska_lead       = ( $podbelohorska_posts_page && has_excerpt( $podbelohorska_posts_page ) )
 	? get_the_excerpt( $podbelohorska_posts_page )

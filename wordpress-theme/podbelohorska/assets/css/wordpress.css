@@ -1,6 +1,7 @@
 /* =========================================================
    Doplňky pro WordPress (načítá se po style.css)
-   Prvky, které generuje WordPress a statický web je neměl.
+   Prvky, které generuje WordPress a web Eleventy je nemá.
+   Styl webu (assets/style.css) je beze změny zkopírovaný z cms-static/src/assets.
    ========================================================= */
 
 /* Text jen pro čtečky obrazovky (stránkování, navigace článků) */
@@ -30,12 +31,20 @@
   font-weight: 700;
 }
 
-/* Lepicí hlavička pod panelem nástrojů přihlášeného uživatele */
-.admin-bar .site-header { top: 32px; }
-@media (max-width: 782px) {
-  .admin-bar .site-header { top: 46px; }
+/* Lepicí hlavička pod panelem nástrojů přihlášeného uživatele (WordPress posouvá html o výšku panelu).
+   Odsazení kotev (scroll-padding-top) a lepivé podmenu počítají s výškou panelu navíc. */
+@media screen and (min-width: 783px) {
+  .admin-bar .site-header { top: 32px; }
+  html:has(> body.admin-bar) { scroll-padding-top: calc(var(--header-h, 128px) + 44px); }
 }
-@media (max-width: 600px) {
+@media screen and (min-width: 64em) {
+  .admin-bar .subnav { top: calc(var(--header-h, 133px) + 49px); }
+}
+@media screen and (min-width: 601px) and (max-width: 782px) {
+  .admin-bar .site-header { top: 46px; }
+  html:has(> body.admin-bar) { scroll-padding-top: calc(var(--header-h, 128px) + 58px); }
+}
+@media screen and (max-width: 600px) {
   .admin-bar .site-header { top: 0; }
 }
 

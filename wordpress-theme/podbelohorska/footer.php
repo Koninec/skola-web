@@ -1,6 +1,8 @@
 <?php
 /**
- * Patička webu (stejné značkování jako statický web).
+ * Patička webu (stejné značkování jako base.njk webu Eleventy).
+ *
+ * Kontakty, zvonění a řádek pod patičkou: Vzhled → Přizpůsobit → Kontakty a údaje školy.
  *
  * @package Podbelohorska
  */
@@ -23,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						'menu_class'     => 'footer-links',
 						'items_wrap'     => '<ul class="%2$s">%3$s</ul>',
 						'depth'          => 1,
-						'walker'         => new Podbelohorska_Walker_Nav_Menu(),
+						'walker'         => new Podbelohorska_Walker_Nav_Menu( true ),
 						'fallback_cb'    => 'podbelohorska_fallback_footer_menu',
 					)
 				);
@@ -56,24 +58,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</p>
 			</div>
 			<div>
-				<?php if ( is_active_sidebar( 'footer-1' ) ) : ?>
-					<?php dynamic_sidebar( 'footer-1' ); ?>
-				<?php else : ?>
-					<h2 class="footer-title"><?php esc_html_e( 'Zvonění', 'podbelohorska' ); ?></h2>
-					<table class="hours hours-footer">
-						<caption class="visually-hidden"><?php esc_html_e( 'Rozpis zvonění', 'podbelohorska' ); ?></caption>
-						<tbody>
-							<?php foreach ( podbelohorska_bell_schedule() as $podbelohorska_row ) : ?>
-								<tr><th scope="row"><?php echo esc_html( $podbelohorska_row[0] ); ?></th><td><?php echo esc_html( $podbelohorska_row[1] ); ?></td></tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-				<?php endif; ?>
+				<h2 class="footer-title"><?php esc_html_e( 'Zvonění', 'podbelohorska' ); ?></h2>
+				<table class="hours hours-footer">
+					<caption class="visually-hidden"><?php esc_html_e( 'Rozpis zvonění', 'podbelohorska' ); ?></caption>
+					<tbody>
+						<?php foreach ( podbelohorska_bell_schedule() as $podbelohorska_row ) : ?>
+							<tr><th scope="row"><?php echo esc_html( $podbelohorska_row[0] ); ?></th><td><?php echo esc_html( $podbelohorska_row[1] ); ?></td></tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
 			</div>
 		</div>
+		<?php $podbelohorska_note = podbelohorska_mod( 'footer_note' ); ?>
+		<?php if ( '' !== $podbelohorska_note ) : ?>
 		<div class="container footer-bottom">
-			<p>© <?php echo esc_html( get_bloginfo( 'name' ) ); ?> · <?php esc_html_e( 'Ilustrační fotografie:', 'podbelohorska' ); ?> <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p>
+			<p><?php echo podbelohorska_sanitize_inline_html( $podbelohorska_note ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses ve funkci. ?></p>
 		</div>
+		<?php endif; ?>
 	</footer>
 
 	<?php wp_footer(); ?>

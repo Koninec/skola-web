@@ -1,6 +1,6 @@
 <?php
 /**
- * Stránka nenalezena.
+ * Stránka nenalezena – jako 404.njk webu Eleventy.
  *
  * @package Podbelohorska
  */
@@ -26,12 +26,13 @@ podbelohorska_page_head(
 ?>
 	<div class="container page-layout no-sidebar">
 		<div class="prose">
-			<p><?php esc_html_e( 'Zkuste stránku vyhledat nebo pokračujte přes hlavní menu.', 'podbelohorska' ); ?></p>
-			<?php get_search_form(); ?>
-			<p>
-				<a class="btn" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Na úvodní stránku', 'podbelohorska' ); ?></a>
-				<a class="btn" href="<?php echo esc_url( podbelohorska_page_url( 'kontakty' ) ); ?>"><?php esc_html_e( 'Kontakty', 'podbelohorska' ); ?></a>
-			</p>
+			<p><?php esc_html_e( 'Adresu se nepodařilo najít. Možná obsahuje překlep, nebo byla stránka mezitím přesunuta či odstraněna.', 'podbelohorska' ); ?></p>
+			<p><?php esc_html_e( 'Pokračujte prosím na některou z těchto stránek:', 'podbelohorska' ); ?></p>
+			<ul>
+				<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Úvod', 'podbelohorska' ); ?></a></li>
+				<li><a href="<?php echo esc_url( podbelohorska_news_url() ); ?>"><?php echo esc_html( podbelohorska_news_title() ); ?></a></li>
+				<li><a href="<?php echo esc_url( podbelohorska_page_url( 'kontakty' ) ); ?>"><?php esc_html_e( 'Kontakty', 'podbelohorska' ); ?></a></li>
+			</ul>
 		</div>
 	</div>
 <?php

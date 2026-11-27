@@ -2,23 +2,25 @@
 """
 Sestaví šablonu Podbělohorská a zabalí ji do ZIPu pro nahrání do WordPressu.
 
-Spuštění:
+Spuštění (z libovolné složky):
     python -I wordpress-theme/tools/build_zip.py
 
-1. podbelohorska/style.css   = hlavička šablony WordPress + celý zdrojový ../style.css
-2. podbelohorska/assets/js/script.js = kopie zdrojového ../script.js
-3. wordpress-theme/podbelohorska.zip (složka podbelohorska/ v kořeni archivu)
+1. podbelohorska/assets/style.css  = přesná kopie cms-static/src/assets/style.css (web Eleventy)
+2. podbelohorska/assets/script.js  = přesná kopie cms-static/src/assets/script.js
+3. podbelohorska/style.css         = jen hlavička šablony WordPress (styl se načítá z assets/style.css)
+4. wordpress-theme/podbelohorska.zip (složka podbelohorska/ v kořeni archivu)
 """
 
 from __future__ import annotations
 
+import shutil
 import sys
 import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-THEME_ROOT = HERE.parent
-SOURCE = THEME_ROOT.parent
+THEME_ROOT = HERE.parent                                   # .../wordpress-theme
+ASSETS_SRC = THEME_ROOT.parent / "cms-static" / "src" / "assets"
 THEME = THEME_ROOT / "podbelohorska"
 ZIP_PATH = THEME_ROOT / "podbelohorska.zip"
 
@@ -26,8 +28,8 @@ HEADER = """/*
 Theme Name: Podbělohorská
 Theme URI: https://www.podbelohorska.cz/
 Author: ZŠ Podbělohorská
-Description: Klasická šablona webu Základní školy Praha 5 - Smíchov, Podbělohorská 26/720. Převod statického webu bez nutnosti pluginů – menu, Přizpůsobit (kontakty, úvodní stránka, nejbližší termíny), widgety v patičce.
-Version: 1.0
+Description: Klasická šablona webu Základní školy Praha 5 - Smíchov, Podbělohorská 26/720. Stejný vzhled a značkování jako web Eleventy + Decap CMS, bez nutnosti pluginů – menu, Přizpůsobit (kontakty, zvonění, úvodní stránka, nejbližší termíny), přesměrování starých adres.
+Version: 2.0
 Requires at least: 6.0
 Requires PHP: 7.4
 License: GNU General Public License v2 or later
@@ -36,18 +38,23 @@ Text Domain: podbelohorska
 Tags: education, one-column, two-columns, custom-menu, custom-logo, featured-images, translation-ready
 */
 
+/* Vlastní styl webu je v assets/style.css (kopie cms-static/src/assets/style.css, viz tools/build_zip.py),
+   doplňky pro WordPress v assets/css/wordpress.css. */
 """
 
 SKIP_NAMES = {".DS_Store", "Thumbs.db"}
 
 
 def main() -> int:
-    css = (SOURCE / "style.css").read_text(encoding="utf-8")
-    (THEME / "style.css").write_text(HEADER + css, encoding="utf-8", newline="\n")
+    for name in ("style.css", "script.js"):
+        src = ASSETS_SRC / name
+        if not src.is_file():
+            print(f"Chybí zdrojový soubor: {src}", file=sys.stderr)
+            return 1
+        (THEME / "assets").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, THEME / "assets" / name)
 
-    js_dir = THEME / "assets" / "js"
-    js_dir.mkdir(parents=True, exist_ok=True)
-    (js_dir / "script.js").write_text((SOURCE / "script.js").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    (THEME / "style.css").write_text(HEADER, encoding="utf-8", newline="\n")
 
     count = 0
     with zipfile.ZipFile(ZIP_PATH, "w", compression=zipfile.ZIP_DEFLATED) as zf:

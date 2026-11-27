@@ -1,6 +1,6 @@
 <?php
 /**
- * Hlavička webu (stejné značkování jako statický web).
+ * Hlavička webu (stejné značkování jako base.njk webu Eleventy).
  *
  * @package Podbelohorska
  */

@@ -1,29 +1,41 @@
 #!/usr/bin/env python3
 """
-Vygeneruje importní soubor WordPress (WXR 1.2) ze statického webu ZŠ Podbělohorská.
+Vygeneruje importní soubor WordPress (WXR 1.2) z VYGENEROVANÉHO webu Eleventy (cms-static).
 
-Spuštění (z libovolné složky):
-    python -I wordpress-theme/tools/build_wxr.py [--base /podslozka] [--site https://www.podbelohorska.cz]
+Postup (z kořene projektu skola-web):
+    cd cms-static
+    npx @11ty/eleventy --quiet --output=../wordpress-theme/.wp_ref      # nebo jiná složka
+    cd ..
+    python -I wordpress-theme/tools/build_wxr.py --ref wordpress-theme/.wp_ref
 
-Vstup:  statické stránky *.html v kořeni projektu (o dvě složky výš než tento skript).
+Parametry:
+    --ref DIR    složka s vygenerovaným webem Eleventy (výchozí cms-static/_site = výstup npm run build)
+    --src DIR    zdroj webu Eleventy (výchozí cms-static/src) – čte se jen _data/navigation.json
+                 a front matter článků (perex a texty karet na úvodní stránce)
+    --base /web  WordPress neběží v kořeni domény, ale v podsložce
+    --site URL   adresa webu do hlavičky WXR
+
 Výstup: wordpress-theme/podbelohorska-obsah.xml
 
 Co soubor obsahuje:
-  * stránky (page) se stejnými slugy jako statické soubory; sekce "O škole",
-    "Zaměstnanci" a "Info pro rodiče" jsou rodičovské stránky (o-skole, zamestnanci,
-    info-pro-rodice), takže adresy jsou např. /o-skole/kontakty/,
+  * stránky (page) se STEJNÝMI ADRESAMI jako web Eleventy – všechny na nejvyšší úrovni
+    (/kontakty/, /skolni-rok/, /povinne-zverejnovane-informace/ …). Obsah = vnitřní HTML prvku
+    .prose vygenerované stránky (zápisy {{ site.* }} a {{ infz.* }} jsou už nahrazené hodnotami).
+    Sekce (O škole, Zaměstnanci, Info pro rodiče) nejsou stránky – šablona je skládá z hlavního menu
+    (drobečková navigace a boční podmenu podle toho, ve kterém podmenu stránka je);
   * stránku "Úvod" (statická úvodní stránka), "Aktuality" (stránka pro příspěvky)
-    a "Archiv aktualit" (/aktuality/archiv-aktualit/),
-  * všechny plné články z aktuality.html jako příspěvky v rubrice "Aktuality",
-  * menu "Hlavní menu" a "Patička" (umístění se přiřadí ručně v Vzhled → Menu).
+    a "Archiv aktualit" (/aktuality/archiv-aktualit/ – starší aktuality z archiv.json);
+  * všechny články z /aktuality/<slug>/ jako příspěvky v rubrice "Aktuality" (adresa /<slug>/);
+    testovací článek "test" se vynechá;
+  * menu "Hlavní menu" a "Patička" podle navigation.json (umístění se přiřadí ručně v Vzhled → Menu).
 
-Interní odkazy se přepisují na trvalé odkazy ve tvaru /%postname%/
-(stránky: /<cesta-rodičů>/<slug>/, články: /<slug>/). Pokud WordPress neběží
-v kořeni domény, použijte --base (např. --base /web).
+Interní odkazy se přepisují na trvalé odkazy ve tvaru /%postname%/. Odkazy na dokumenty
+/ke-stazeni/… a obrázky /pic/… zůstávají – tyto složky musí být v kořeni webu WordPressu
+(Docker je připojí, na hostingu se nahrají přes FTP – viz README-WORDPRESS.md).
 
 Obsah se ukládá jako bloky: jednoduché odstavce jako blok "Odstavec", vše ostatní
 (tabulky, seznamy dokumentů, rozbalovací FAQ, karty…) jako blok "Vlastní HTML",
-aby WordPress neměnil značkování (wpautop) a styly šablony fungovaly beze změn.
+aby WordPress neměnil značkování a styly šablony fungovaly beze změn.
 """
 
 from __future__ import annotations
@@ -31,6 +43,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import html
+import json
 import re
 import sys
 import xml.dom.minidom
@@ -39,94 +52,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 THEME_ROOT = HERE.parent                      # .../wordpress-theme
-SOURCE = THEME_ROOT.parent                    # .../skola-web
+PROJECT = THEME_ROOT.parent                   # .../skola-web
+CMS = PROJECT / "cms-static"
 OUTPUT = THEME_ROOT / "podbelohorska-obsah.xml"
 
-# ---------------------------------------------------------------------------
-# Struktura stránek: slug -> (rodič, pořadí)
-# Pořadí uvnitř sekcí odpovídá bočnímu podmenu statického webu.
-# ---------------------------------------------------------------------------
-SECTIONS = {
-    "o-skole": {
-        "title": "O škole",
-        "lead": "Základní informace o škole, kontakty, ochrana osobních údajů a vyřizování stížností.",
-        "img_from": "zakladni-informace",
-        "order": 2,
-    },
-    "zamestnanci": {
-        "title": "Zaměstnanci",
-        "lead": "Vedení školy a pedagogický sbor Základní školy Podbělohorská.",
-        "img_from": "vedeni-skoly",
-        "order": 3,
-    },
-    "info-pro-rodice": {
-        "title": "Info pro rodiče",
-        "lead": "Školní rok, školní družina, zájmové kroužky, školní jídelna a odpovědi na časté dotazy.",
-        "img_from": "skolni-rok",
-        "order": 4,
-    },
-}
+# Články, které se neimportují (testovací obsah z CMS).
+EXCLUDE_POSTS = {"test"}
+# Složky vygenerovaného webu, které nejsou stránkami.
+NOT_PAGES = {"aktuality", "admin", "assets", "ke-stazeni", "pic"}
 
-# slug: (parent, menu_order)
-STATIC_PAGES = {
-    "kontakty": ("o-skole", 1),
-    "zakladni-informace": ("o-skole", 2),
-    "gdpr": ("o-skole", 3),
-    "stiznosti": ("o-skole", 4),
-    "vedeni-skoly": ("zamestnanci", 1),
-    "pedagogicky-sbor": ("zamestnanci", 2),
-    "skolni-rok": ("info-pro-rodice", 1),
-    "druzina": ("info-pro-rodice", 2),
-    "krouzky": ("info-pro-rodice", 3),
-    "jidelna": ("info-pro-rodice", 4),
-    "caste-dotazy": ("info-pro-rodice", 5),
-    "dokumenty": (None, 5),
-    "fotogalerie": (None, 6),
-}
-
-PARENTS = {slug: parent for slug, (parent, _o) in STATIC_PAGES.items()}
-PARENTS.update({s: None for s in SECTIONS})
-PARENTS.update({"uvod": None, "aktuality": None, "archiv-aktualit": "aktuality"})
-
-# Články bez strojového data (<time datetime>) – náhradní datum publikace.
-FALLBACK_DATES = {
-    "nove-logo-skoly": "2026-06-01",  # „Představeno ke Dni dětí 2026“
-}
-
-# Menu: (titulek, slug stránky, [potomci])
-MAIN_MENU = [
-    ("Aktuálně", "aktuality", []),
-    ("O škole", "o-skole", [
-        ("Kontakty", "kontakty"),
-        ("Základní informace", "zakladni-informace"),
-        ("GDPR", "gdpr"),
-        ("Stížnosti", "stiznosti"),
-    ]),
-    ("Zaměstnanci", "zamestnanci", [
-        ("Vedení školy", "vedeni-skoly"),
-        ("Pedagogický sbor", "pedagogicky-sbor"),
-    ]),
-    ("Info pro rodiče", "info-pro-rodice", [
-        ("Školní rok", "skolni-rok"),
-        ("Školní družina", "druzina"),
-        ("Zájmové kroužky", "krouzky"),
-        ("Školní jídelna", "jidelna"),
-        ("Časté dotazy", "caste-dotazy"),
-    ]),
-    ("Dokumenty ke stažení", "dokumenty", []),
-    ("Fotogalerie", "fotogalerie", []),
-]
-
-FOOTER_MENU = [
-    ("Aktuálně", "aktuality"),
-    ("O škole", "o-skole"),
-    ("Kontakty", "kontakty"),
-    ("Zaměstnanci", "zamestnanci"),
-    ("Info pro rodiče", "info-pro-rodice"),
-    ("Dokumenty ke stažení", "dokumenty"),
-    ("Fotogalerie", "fotogalerie"),
-    ("GDPR", "gdpr"),
-]
+ARCHIVE_SLUG = "archiv-aktualit"
+ARCHIVE_TITLE = "Archiv aktualit"
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 PARA_INLINE_OK = {"a", "strong", "em", "b", "i", "br"}
@@ -137,10 +73,6 @@ warnings: list[str] = []
 # ---------------------------------------------------------------------------
 # Pomocné funkce pro HTML
 # ---------------------------------------------------------------------------
-def read(name: str) -> str:
-    return (SOURCE / name).read_text(encoding="utf-8")
-
-
 def text_of(fragment: str) -> str:
     """Prostý text z HTML fragmentu (bez značek, entit a nadbytečných mezer)."""
     no_tags = re.sub(r"<[^>]+>", "", fragment)
@@ -164,7 +96,7 @@ def extract_div(src: str, opening: str) -> str:
 TOKEN_RE = re.compile(r"<!--.*?-->|<(/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(/?)>", re.S)
 
 
-def split_top_level(fragment: str) -> list[str]:
+def split_top_level(fragment: str, context: str) -> list[str]:
     """Rozdělí HTML fragment na prvky nejvyšší úrovně (s odsazením zarovnaným vlevo)."""
     chunks: list[str] = []
     depth = 0
@@ -179,7 +111,7 @@ def split_top_level(fragment: str) -> list[str]:
         if depth == 0 and not closing:
             between = fragment[last_end:m.start()]
             if between.strip():
-                warnings.append(f"Text mimo prvek na nejvyšší úrovni: {between.strip()[:60]!r}")
+                warnings.append(f"{context}: text mimo prvek na nejvyšší úrovni: {between.strip()[:60]!r}")
             start = m.start()
             if self_closing:
                 chunks.append(_dedent_chunk(fragment, start, m.end()))
@@ -192,9 +124,11 @@ def split_top_level(fragment: str) -> list[str]:
             chunks.append(_dedent_chunk(fragment, start, m.end()))
             last_end = m.end()
         if depth < 0:
-            raise ValueError("Nevyvážené HTML ve fragmentu")
+            raise ValueError(f"{context}: nevyvážené HTML")
+    if depth != 0:
+        raise ValueError(f"{context}: neuzavřený prvek")
     if fragment[last_end:].strip():
-        warnings.append(f"Text za posledním prvkem: {fragment[last_end:].strip()[:60]!r}")
+        warnings.append(f"{context}: text za posledním prvkem: {fragment[last_end:].strip()[:60]!r}")
     return chunks
 
 
@@ -224,7 +158,7 @@ def is_simple_paragraph(chunk: str) -> bool:
     return True
 
 
-def to_blocks(fragment: str) -> str:
+def to_blocks(fragment: str, context: str) -> str:
     """Převede HTML na blokové značkování editoru (Odstavec / Vlastní HTML)."""
     blocks: list[str] = []
     html_group: list[str] = []
@@ -234,7 +168,7 @@ def to_blocks(fragment: str) -> str:
             blocks.append("<!-- wp:html -->\n" + "\n".join(html_group) + "\n<!-- /wp:html -->")
             html_group.clear()
 
-    for chunk in split_top_level(fragment):
+    for chunk in split_top_level(fragment, context):
         if is_simple_paragraph(chunk):
             flush()
             para = re.sub(r"<br>\s+", "<br>", re.sub(r"\s*\n\s*", " ", chunk))
@@ -246,144 +180,145 @@ def to_blocks(fragment: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Přepis odkazů
+# Načtení vygenerovaného webu
 # ---------------------------------------------------------------------------
-class LinkMap:
-    def __init__(self, base: str, article_slugs: set[str]):
-        self.base = base.rstrip("/")
-        self.articles = article_slugs
-
-    def page_path(self, slug: str) -> str:
-        parts = [slug]
-        parent = PARENTS.get(slug)
-        while parent:
-            parts.insert(0, parent)
-            parent = PARENTS.get(parent)
-        return f"{self.base}/{'/'.join(parts)}/"
-
-    def post_path(self, slug: str) -> str:
-        return f"{self.base}/{slug}/"
-
-    def aktuality_anchor(self, frag: str) -> str:
-        if frag in self.articles:
-            return self.post_path(frag)
-        if frag in ("rok-2026-2027", "rok-2025-2026", ""):
-            return self.page_path("aktuality")
-        if frag == "archiv":
-            return self.page_path("archiv-aktualit")
-        if frag.startswith("rok-") or frag.startswith("dokumenty-"):
-            return self.page_path("archiv-aktualit") + "#" + frag
-        warnings.append(f"Neznámá kotva v aktualitách: #{frag}")
-        return self.page_path("aktuality")
-
-    def rewrite(self, href: str, context: str) -> str:
-        if re.match(r"^(https?:|mailto:|tel:|//)", href):
-            return href
-        if href.startswith("#"):
-            frag = href[1:]
-            if context == "aktuality" and frag in self.articles:
-                return self.post_path(frag)
-            return href
-        m = re.match(r"^([a-z0-9-]+)\.html(?:#(.*))?$", href)
-        if not m:
-            warnings.append(f"Nepřepsaný odkaz: {href} ({context})")
-            return href
-        name, frag = m.group(1), m.group(2) or ""
-        if name == "index":
-            return f"{self.base}/" + (f"#{frag}" if frag else "")
-        if name == "aktuality":
-            return self.aktuality_anchor(frag)
-        if name not in PARENTS:
-            warnings.append(f"Odkaz na neznámou stránku: {href} ({context})")
-            return href
-        return self.page_path(name) + (f"#{frag}" if frag else "")
-
-    def rewrite_all(self, fragment: str, context: str) -> str:
-        return re.sub(
-            r'href="([^"]*)"',
-            lambda m: 'href="' + self.rewrite(html.unescape(m.group(1)), context).replace("&", "&amp;") + '"'
-            if not re.match(r"^(https?:|mailto:|tel:)", m.group(1)) else m.group(0),
-            fragment,
-        )
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
 
 
-# ---------------------------------------------------------------------------
-# Načtení zdrojů
-# ---------------------------------------------------------------------------
-def parse_page(slug: str) -> dict:
-    src = read(f"{slug}.html")
+def meta_description(src: str) -> str:
+    m = re.search(r'<meta name="description" content="([^"]*)"', src)
+    return html.unescape(m.group(1)).strip() if m else ""
+
+
+def parse_page(path: Path) -> dict:
+    src = read(path)
     head = re.search(r'<section class="page-head"(.*?)</section>', src, re.S)
     if not head:
-        raise ValueError(f"{slug}: chybí .page-head")
+        raise ValueError(f"{path}: chybí .page-head")
     title = text_of(re.search(r"<h1>(.*?)</h1>", head.group(1), re.S).group(1))
     lead_m = re.search(r'<p class="lead">(.*?)</p>', head.group(1), re.S)
     img_m = re.search(r"--page-img:\s*url\('([^']+)'\)", head.group(0))
-    prose = extract_div(src, '<div class="prose">')
     return {
-        "slug": slug,
         "title": title,
         "lead": text_of(lead_m.group(1)) if lead_m else "",
         "img": html.unescape(img_m.group(1)) if img_m else "",
-        "prose": prose,
+        "description": meta_description(src),
+        "prose": extract_div(src, '<div class="prose">'),
     }
 
 
-def parse_articles(src: str) -> list[dict]:
-    prose = extract_div(src, '<div class="prose">')
-    archive_at = prose.find('<h2 class="year-heading" id="archiv">')
-    if archive_at < 0:
-        raise ValueError("aktuality.html: chybí sekce archivu")
-    articles = []
-    for m in re.finditer(r'<article class="article" id="([^"]+)">(.*?)</article>', prose[:archive_at], re.S):
-        slug, body = m.group(1), m.group(2)
-        h2 = re.search(r"<h2>(.*?)</h2>", body, re.S)
-        date_p = re.search(r'<p class="article-date">(.*?)</p>', body, re.S)
-        if not h2 or not date_p:
-            raise ValueError(f"Článek {slug}: chybí nadpis nebo datum")
-        iso_m = re.search(r'<time datetime="([^"]+)"', date_p.group(1))
-        content = body[date_p.end():]
-        articles.append({
-            "slug": slug,
-            "title": text_of(h2.group(1)),
-            "date_label": text_of(date_p.group(1)),
-            "date_iso": iso_m.group(1) if iso_m else "",
-            "content": content,
-        })
-    archive_html = prose[archive_at:]
-    return articles, archive_html
+def parse_article(path: Path, slug: str) -> dict:
+    page = parse_page(path)
+    m = re.search(rf'<article class="article" id="{re.escape(slug)}">(.*)</article>', page["prose"], re.S)
+    if not m:
+        raise ValueError(f"Článek {slug}: chybí <article>")
+    body = m.group(1)
+    date_p = re.search(r'<p class="article-date"><time datetime="([^"]+)">(.*?)</time></p>', body, re.S)
+    if not date_p:
+        raise ValueError(f"Článek {slug}: chybí datum")
+    return {
+        "slug": slug,
+        "title": page["title"],
+        "date_iso": date_p.group(1),
+        "date_label": text_of(date_p.group(2)),
+        "content": body[date_p.end():],
+    }
 
 
-def parse_card_excerpts(index_src: str) -> dict[str, str]:
-    out = {}
-    for m in re.finditer(r'<article class="card[^"]*">(.*?)</article>', index_src, re.S):
-        link = re.search(r'href="aktuality\.html#([^"]+)"', m.group(1))
-        text = re.search(r'<p class="card-text">(.*?)</p>', m.group(1), re.S)
-        if link and text:
-            out[link.group(1)] = text_of(text.group(1))
+def front_matter(path: Path) -> dict[str, str]:
+    """Jednoduché čtení front matter (ploché klíče `klíč: hodnota`)."""
+    if not path.is_file():
+        return {}
+    src = read(path)
+    m = re.match(r"---\r?\n(.*?)\r?\n---", src, re.S)
+    if not m:
+        return {}
+    out: dict[str, str] = {}
+    for line in m.group(1).splitlines():
+        lm = re.match(r"^([A-Za-z0-9_]+):\s*(.*)$", line)
+        if not lm:
+            continue
+        key, value = lm.group(1), lm.group(2).strip()
+        if value.startswith('"') and value.endswith('"') and len(value) >= 2:
+            try:
+                value = json.loads(value)
+            except json.JSONDecodeError:
+                value = value[1:-1]
+        elif value.startswith("'") and value.endswith("'") and len(value) >= 2:
+            value = value[1:-1].replace("''", "'")
+        out[key] = str(value)
     return out
 
 
 # ---------------------------------------------------------------------------
-# Data článků
+# Přepis odkazů
 # ---------------------------------------------------------------------------
-def post_datetime(article: dict, cap: dt.date) -> tuple[dt.datetime, str, str]:
-    iso = article["date_iso"]
-    if iso:
-        parts = [int(p) for p in iso.split("-")]
-        while len(parts) < 3:
-            parts.append(1)
-        event = dt.date(*parts)
-    elif article["slug"] in FALLBACK_DATES:
-        event = dt.date.fromisoformat(FALLBACK_DATES[article["slug"]])
-    else:
-        raise ValueError(f"Článek {article['slug']} nemá datum – doplňte FALLBACK_DATES")
-    # Budoucí datum by z článku udělalo „naplánovaný“ příspěvek – datum publikace omezíme.
-    pub = min(event, cap)
-    standard = f"{pub.day}. {pub.month}. {pub.year}"
-    label = article["date_label"]
-    if label == standard:
-        return dt.datetime.combine(pub, dt.time(8, 0)), "", ""
-    return dt.datetime.combine(pub, dt.time(8, 0)), label, iso
+class LinkMap:
+    def __init__(self, base: str, pages: set[str], posts: set[str], news_ids: set[str], archive_ids: set[str]):
+        self.base = base.rstrip("/")
+        self.pages = pages
+        self.posts = posts
+        self.news_ids = news_ids
+        self.archive_ids = archive_ids
+
+    def page_path(self, slug: str) -> str:
+        if slug == ARCHIVE_SLUG:
+            return f"{self.base}/aktuality/{ARCHIVE_SLUG}/"
+        return f"{self.base}/{slug}/"
+
+    def post_path(self, slug: str) -> str:
+        return f"{self.base}/{slug}/"
+
+    def news_anchor(self, frag: str, context: str) -> str:
+        if frag == "":
+            return self.page_path("aktuality")
+        if frag in self.posts:
+            return self.post_path(frag)
+        if frag in self.news_ids:
+            return self.page_path("aktuality") + "#" + frag
+        if frag == "archiv":
+            return self.page_path(ARCHIVE_SLUG)
+        if frag in self.archive_ids:
+            return self.page_path(ARCHIVE_SLUG) + "#" + frag
+        warnings.append(f"{context}: neznámá kotva v aktualitách: #{frag}")
+        return self.page_path("aktuality")
+
+    def rewrite(self, href: str, context: str) -> str:
+        if re.match(r"^([a-z][a-z0-9+.-]*:|//)", href, re.I) or href.startswith("#") or href == "":
+            return href
+        if not href.startswith("/"):
+            warnings.append(f"{context}: relativní odkaz: {href}")
+            return href
+        path, _, frag = href.partition("#")
+        path, _, query = path.partition("?")
+        suffix = (f"?{query}" if query else "") + (f"#{frag}" if frag else "")
+        if path.startswith(("/ke-stazeni/", "/pic/", "/assets/")):
+            return self.base + href
+        if path == "/":
+            return f"{self.base}/" + suffix
+        if path == "/aktuality/":
+            return self.news_anchor(frag, context)
+        m = re.match(r"^/aktuality/([^/]+)/$", path)
+        if m:
+            if m.group(1) in self.posts:
+                return self.post_path(m.group(1)) + suffix
+            warnings.append(f"{context}: odkaz na neimportovaný článek: {href}")
+            return href
+        m = re.match(r"^/([a-z0-9-]+)/$", path)
+        if m and m.group(1) in self.pages:
+            return self.page_path(m.group(1)) + suffix
+        warnings.append(f"{context}: nepřepsaný odkaz: {href}")
+        return href
+
+    def rewrite_all(self, fragment: str, context: str) -> str:
+        def repl(m: re.Match) -> str:
+            value = html.unescape(m.group(2))
+            new = self.rewrite(value, context)
+            if new == value:
+                return m.group(0)
+            return f'{m.group(1)}="{html.escape(new, quote=True)}"'
+        return re.sub(r'\b(href|src)="([^"]*)"', repl, fragment)
 
 
 # ---------------------------------------------------------------------------
@@ -402,6 +337,7 @@ class Wxr:
         self.site = site.rstrip("/")
         self.items: list[str] = []
         self.next_id = {"page": 10, "post": 200, "nav_menu_item": 600}
+        self.counts = {"page": 0, "post": 0, "nav_menu_item": 0}
 
     def new_id(self, kind: str) -> int:
         value = self.next_id[kind]
@@ -411,6 +347,7 @@ class Wxr:
     def item(self, *, post_id: int, post_type: str, title: str, slug: str, content: str = "",
              excerpt: str = "", date: dt.datetime, parent: int = 0, order: int = 0,
              meta: dict | None = None, categories: list[tuple[str, str, str]] | None = None) -> None:
+        self.counts[post_type] += 1
         stamp = date.strftime("%Y-%m-%d %H:%M:%S")
         guid_q = "page_id" if post_type == "page" else "p"
         lines = [
@@ -452,7 +389,7 @@ class Wxr:
 
     def render(self, now: dt.datetime) -> str:
         head = f"""<?xml version="1.0" encoding="UTF-8" ?>
-<!-- Importní soubor obsahu pro šablonu Podbělohorská. Vygenerováno skriptem tools/build_wxr.py. -->
+<!-- Importní soubor obsahu pro šablonu Podbělohorská. Vygenerováno skriptem tools/build_wxr.py z webu Eleventy (cms-static). -->
 <!-- Import: Nástroje → Import → WordPress. Trvalé odkazy: /%postname%/ -->
 <rss version="2.0"
 	xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/"
@@ -506,8 +443,14 @@ class Wxr:
         return head + "\n".join(self.items) + "\n</channel>\n</rss>\n"
 
 
+def fmt_date(d: dt.date) -> str:
+    return f"{d.day}. {d.month}. {d.year}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--ref", default=str(CMS / "_site"), help="vygenerovaný web Eleventy")
+    ap.add_argument("--src", default=str(CMS / "src"), help="zdroj webu Eleventy (cms-static/src)")
     ap.add_argument("--base", default="", help="cesta, kde běží WordPress (např. /web); výchozí je kořen domény")
     ap.add_argument("--site", default="https://www.podbelohorska.cz", help="adresa webu do hlavičky WXR")
     ap.add_argument("--output", default=str(OUTPUT))
@@ -516,16 +459,51 @@ def main() -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
 
-    base =args.base.rstrip("/")
+    ref = Path(args.ref)
+    src = Path(args.src)
+    if not (ref / "index.html").is_file() or not (ref / "aktuality" / "index.html").is_file():
+        print(f"Ve složce {ref} není vygenerovaný web Eleventy (index.html, aktuality/index.html).", file=sys.stderr)
+        return 1
+    base = args.base.rstrip("/")
     if base and not base.startswith("/"):
         base = "/" + base
 
-    aktuality_src = read("aktuality.html")
-    articles, archive_html = parse_articles(aktuality_src)
-    akt_head = parse_page("aktuality")
-    excerpts = parse_card_excerpts(read("index.html"))
-    links = LinkMap(base, {a["slug"] for a in articles})
-    pages = {slug: parse_page(slug) for slug in STATIC_PAGES}
+    navigation = json.loads(read(src / "_data" / "navigation.json"))
+
+    # --- Stránky (adresáře <slug>/index.html na nejvyšší úrovni) ---
+    page_slugs = sorted(
+        p.parent.name for p in ref.glob("*/index.html")
+        if p.parent.name not in NOT_PAGES
+    )
+    pages = {slug: parse_page(ref / slug / "index.html") for slug in page_slugs}
+
+    # Pořadí stránek (menu_order) podle pozice v hlavním menu a v patičce.
+    order: dict[str, int] = {}
+    for item in navigation["menu"] + navigation.get("footer", []):
+        for entry in [item] + item.get("children", []):
+            m = re.match(r"^/([a-z0-9-]+)/$", entry["url"])
+            if m and m.group(1) not in order:
+                order[m.group(1)] = len(order) + 1
+
+    # --- Aktuality: výpis, archiv, články ---
+    akt = parse_page(ref / "aktuality" / "index.html")
+    archive_at = akt["prose"].find('<h2 class="year-heading" id="archiv">')
+    if archive_at < 0:
+        raise ValueError("aktuality/index.html: chybí sekce archivu")
+    listing_html, archive_html = akt["prose"][:archive_at], akt["prose"][archive_at:]
+    news_ids = set(re.findall(r'<h2 class="year-heading" id="([^"]+)"', listing_html))
+    archive_ids = set(re.findall(r'<h3 id="([^"]+)"', archive_html))
+
+    post_slugs = [m for m in re.findall(r'<article class="article" id="([^"]+)">', listing_html)]
+    articles = []
+    for slug in post_slugs:
+        if slug in EXCLUDE_POSTS:
+            continue
+        art = parse_article(ref / "aktuality" / slug / "index.html", slug)
+        art["fm"] = front_matter(src / "aktuality" / f"{slug}.md")
+        articles.append(art)
+
+    links = LinkMap(base, set(pages) | {"aktuality"}, {a["slug"] for a in articles}, news_ids, archive_ids)
 
     now = dt.datetime.now().replace(microsecond=0)
     cap = dt.date.today() - dt.timedelta(days=1)
@@ -533,86 +511,120 @@ def main() -> int:
     wxr = Wxr(args.site)
     ids: dict[str, int] = {}
 
-    def add_page(slug: str, title: str, content: str, lead: str, img: str, order: int) -> None:
+    def add_page(slug: str, title: str, content: str, lead: str, img: str, description: str,
+                 menu_order: int, parent: str = "") -> None:
         ids[slug] = wxr.new_id("page")
-        parent = PARENTS.get(slug)
-        meta = {"obrazek_hlavicky": img} if img else {}
+        meta = {}
+        if img:
+            meta["obrazek_hlavicky"] = img
+        if description:
+            meta["popis"] = description
         wxr.item(post_id=ids[slug], post_type="page", title=title, slug=slug, content=content,
-                 excerpt=lead, date=page_date, parent=ids[parent] if parent else 0, order=order, meta=meta)
+                 excerpt=lead, date=page_date, parent=ids[parent] if parent else 0, order=menu_order, meta=meta)
 
     # Pořadí v souboru: rodiče vždy před potomky.
-    add_page("uvod", "Úvod", "", "", "", 0)
-    add_page("aktuality", akt_head["title"], "", akt_head["lead"], akt_head["img"], 1)
+    home_desc = meta_description(read(ref / "index.html"))
+    add_page("uvod", "Úvod", "", "", "", home_desc, 0)
+    add_page("aktuality", akt["title"], "", akt["lead"], akt["img"], akt["description"], order.get("aktuality", 1))
 
-    archive_body = links.rewrite_all(archive_html, "aktuality")
-    archive_body = re.sub(r'^\s*<h2 class="year-heading" id="archiv">.*?</h2>\s*', "", archive_body, flags=re.S)
+    archive_body = re.sub(r'^\s*<h2 class="year-heading" id="archiv">.*?</h2>\s*', "", archive_html, flags=re.S)
     intro = re.match(r"\s*<p>(.*?)</p>", archive_body, re.S)
     archive_lead = text_of(intro.group(1)) if intro else ""
     if intro:
         archive_body = archive_body[intro.end():]
-    add_page("archiv-aktualit", "Archiv aktualit", to_blocks(archive_body), archive_lead, akt_head["img"], 1)
+    archive_body = to_blocks(links.rewrite_all(archive_body, ARCHIVE_SLUG), ARCHIVE_SLUG)
+    add_page(ARCHIVE_SLUG, ARCHIVE_TITLE, archive_body, archive_lead, akt["img"],
+             f"{ARCHIVE_TITLE} ZŠ Podbělohorská – {archive_lead}" if archive_lead else "", 1, parent="aktuality")
 
-    for slug, sec in SECTIONS.items():
-        add_page(slug, sec["title"], "", sec["lead"], pages[sec["img_from"]]["img"], sec["order"])
-
-    for slug, (_parent, order) in STATIC_PAGES.items():
+    for slug in sorted(page_slugs, key=lambda s: (order.get(s, 999), s)):
         page = pages[slug]
-        body = to_blocks(links.rewrite_all(page["prose"], slug))
-        add_page(slug, page["title"], body, page["lead"], page["img"], order)
+        body = to_blocks(links.rewrite_all(page["prose"], slug), slug)
+        add_page(slug, page["title"], body, page["lead"], page["img"], page["description"], order.get(slug, 50))
 
-    # Příspěvky (nejnovější první, stejně jako ve zdroji).
+    # --- Příspěvky (nejnovější první, stejně jako ve výpisu) ---
     for art in articles:
-        date, label, iso = post_datetime(art, cap)
-        meta = {}
-        if label:
-            meta["datum_text"] = label
-            if iso:
-                meta["datum_iso"] = iso
-        body = to_blocks(links.rewrite_all(art["content"], "aktuality"))
+        fm = art["fm"]
+        iso = art["date_iso"]
+        try:
+            event = dt.date.fromisoformat(iso[:10])
+        except ValueError:
+            raise ValueError(f"Článek {art['slug']}: neplatné datum {iso}")
+        # Budoucí datum by z článku udělalo „naplánovaný“ příspěvek – datum publikace omezíme
+        # a skutečné datum akce uložíme do vlastního pole datum_iso.
+        pub = min(event, cap)
+        meta: dict[str, str] = {}
+        if pub != event:
+            meta["datum_iso"] = event.isoformat()
+        if art["date_label"] != fmt_date(event):
+            meta["datum_text"] = art["date_label"]
+        for key, meta_key in (("card_title", "karta_nadpis"), ("card_date", "karta_datum"), ("card_meta", "karta_doplnek")):
+            if fm.get(key):
+                meta[meta_key] = fm[key]
+        if fm.get("description"):
+            meta["popis"] = fm["description"]
+        body = to_blocks(links.rewrite_all(art["content"], art["slug"]), art["slug"])
         wxr.item(post_id=wxr.new_id("post"), post_type="post", title=art["title"], slug=art["slug"],
-                 content=body, excerpt=excerpts.get(art["slug"], ""), date=date, meta=meta,
-                 categories=[("category", "aktuality", "Aktuality")])
+                 content=body, excerpt=fm.get("perex", ""), date=dt.datetime.combine(pub, dt.time(8, 0)),
+                 meta=meta, categories=[("category", "aktuality", "Aktuality")])
 
-    # Menu.
-    def add_menu_item(menu_slug: str, menu_name: str, title: str, page_slug: str, parent_item: int, position: int) -> int:
+    # --- Menu podle navigation.json ---
+    def add_menu_item(menu_slug: str, menu_name: str, title: str, url: str, parent_item: int, position: int) -> int:
         item_id = wxr.new_id("nav_menu_item")
-        meta = {
-            "_menu_item_type": "post_type",
-            "_menu_item_menu_item_parent": str(parent_item),
-            "_menu_item_object_id": str(ids[page_slug]),
-            "_menu_item_object": "page",
-            "_menu_item_target": "",
-            "_menu_item_classes": 'a:1:{i:0;s:0:"";}',
-            "_menu_item_xfn": "",
-            "_menu_item_url": "",
-        }
+        m = re.match(r"^/([a-z0-9-]+)/$", url)
+        slug = m.group(1) if m else ""
+        if slug in ids:
+            meta = {
+                "_menu_item_type": "post_type",
+                "_menu_item_menu_item_parent": str(parent_item),
+                "_menu_item_object_id": str(ids[slug]),
+                "_menu_item_object": "page",
+                "_menu_item_target": "",
+                "_menu_item_classes": 'a:1:{i:0;s:0:"";}',
+                "_menu_item_xfn": "",
+                "_menu_item_url": "",
+            }
+        else:
+            if url.startswith("/"):
+                warnings.append(f"Menu: odkaz {url} nevede na importovanou stránku – uložen jako vlastní odkaz")
+            meta = {
+                "_menu_item_type": "custom",
+                "_menu_item_menu_item_parent": str(parent_item),
+                "_menu_item_object_id": str(item_id),
+                "_menu_item_object": "custom",
+                "_menu_item_target": "",
+                "_menu_item_classes": 'a:1:{i:0;s:0:"";}',
+                "_menu_item_xfn": "",
+                "_menu_item_url": links.rewrite(url, "menu"),
+            }
         wxr.item(post_id=item_id, post_type="nav_menu_item", title=title, slug=f"menu-{item_id}",
                  date=page_date, order=position, meta=meta, categories=[("nav_menu", menu_slug, menu_name)])
         return item_id
 
     position = 0
-    for title, slug, children in MAIN_MENU:
+    for item in navigation["menu"]:
         position += 1
-        top = add_menu_item("hlavni-menu", "Hlavní menu", title, slug, 0, position)
-        for child_title, child_slug in children:
+        top = add_menu_item("hlavni-menu", "Hlavní menu", item["title"], item["url"], 0, position)
+        for child in item.get("children", []):
             position += 1
-            add_menu_item("hlavni-menu", "Hlavní menu", child_title, child_slug, top, position)
-    for position, (title, slug) in enumerate(FOOTER_MENU, start=1):
-        add_menu_item("paticka", "Patička", title, slug, 0, position)
+            add_menu_item("hlavni-menu", "Hlavní menu", child["title"], child["url"], top, position)
+    main_items = position
+    for position, item in enumerate(navigation.get("footer", []), start=1):
+        add_menu_item("paticka", "Patička", item["title"], item["url"], 0, position)
 
     out = wxr.render(now)
     Path(args.output).write_text(out, encoding="utf-8", newline="\n")
 
-    # Kontrola: XML musí jít načíst.
+    # Kontroly: XML jde načíst, nezůstaly zápisy {{ … }} ani odkazy na adresy Eleventy.
     xml.dom.minidom.parseString(out.encode("utf-8"))
-
-    # Kontrola: v obsahu nezůstaly odkazy na .html soubory.
-    leftovers = sorted(set(re.findall(r'href="([a-z0-9-]+\.html[^"]*)"', out)))
+    if "{{" in out:
+        warnings.append("V obsahu zůstal zápis {{ … }}")
+    leftovers = sorted(set(re.findall(r'href="(/aktuality/(?!archiv-aktualit/)[^"#]+)"', out)))
     if leftovers:
-        warnings.append("Nepřepsané odkazy: " + ", ".join(leftovers))
+        warnings.append("Nepřepsané odkazy na články: " + ", ".join(leftovers))
 
     print(f"Zapsáno: {args.output}")
-    print(f"  stránky: {len(ids)}, příspěvky: {len(articles)}, položky menu: {wxr.next_id['nav_menu_item'] - 600}")
+    print(f"  stránky: {wxr.counts['page']}, příspěvky: {wxr.counts['post']}, "
+          f"položky menu: {wxr.counts['nav_menu_item']} (hlavní {main_items}, patička {len(navigation.get('footer', []))})")
     for w in warnings:
         print("  VAROVÁNÍ:", w, file=sys.stderr)
     return 1 if warnings else 0

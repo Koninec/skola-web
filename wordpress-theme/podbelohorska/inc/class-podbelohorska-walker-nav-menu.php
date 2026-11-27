@@ -16,6 +16,9 @@
  * Generované třídy WordPressu (menu-item-*, current-*) se nevypisují; vlastní CSS třídy
  * zadané v administraci menu zůstávají.
  *
+ * S parametrem $plain = true (menu patičky) se vypisují jen <li><a href="…">…</a></li> bez
+ * zvýraznění – stejně jako patička webu Eleventy.
+ *
  * @package Podbelohorska
  */
 
@@ -27,6 +30,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Class Podbelohorska_Walker_Nav_Menu
  */
 class Podbelohorska_Walker_Nav_Menu extends Walker_Nav_Menu {
+
+	/**
+	 * Jednoduchý výpis bez zvýraznění aktuální stránky (patička).
+	 *
+	 * @var bool
+	 */
+	protected $plain = false;
+
+	/**
+	 * Konstruktor.
+	 *
+	 * @param bool $plain Jednoduchý výpis (patička).
+	 */
+	public function __construct( $plain = false ) {
+		$this->plain = (bool) $plain;
+	}
 
 	/**
 	 * Začátek podmenu.
@@ -72,6 +91,15 @@ class Podbelohorska_Walker_Nav_Menu extends Walker_Nav_Menu {
 		// Stránka pro příspěvky dostane current_page_parent i na 404/hledání – zvýraznit jen u článků a jejich archivů.
 		if ( in_array( 'current_page_parent', $wp_classes, true ) && ( is_singular( 'post' ) || is_category() || is_tag() || is_date() ) ) {
 			$in_branch = true;
+		}
+		// Podstránka stránky v menu (např. Archiv aktualit pod Aktualitami).
+		if ( ! $in_branch && is_page() && 'post_type' === $item->type && in_array( (int) $item->object_id, array_map( 'intval', get_post_ancestors( get_queried_object_id() ) ), true ) ) {
+			$in_branch = true;
+		}
+
+		if ( $this->plain ) {
+			$is_current = false;
+			$in_branch  = false;
 		}
 
 		$classes = array();

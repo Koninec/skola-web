@@ -1,0 +1,33 @@
+# Přesměrování adres starého webu (PHP) na stránky WordPressu – pro hosting s Apache.
+# Stejný seznam jako cms-static/src/_redirects (Netlify) a jako šablona Podbělohorská
+# (inc/redirects.php, funguje i bez tohoto souboru – .htaccess jen přesměruje dřív, bez spuštění PHP).
+#
+# Vložte NA ZAČÁTEK souboru .htaccess v kořeni webu, PŘED blok „# BEGIN WordPress“.
+# Předpoklad: WordPress běží v kořeni domény a trvalé odkazy jsou /%postname%/.
+# Dokumenty /ke-stazeni/… a obrázky /pic/… mají stejné adresy jako dřív, přesměrování nepotřebují.
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# /index.php jen bez parametrů a jen při přímém požadavku z prohlížeče
+# (WordPress interně přepisuje všechny adresy na index.php a používá ?p=…, ?page_id=…).
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/index\.php\sHTTP/
+RewriteRule ^index\.php$ / [R=301,L]
+
+RewriteRule ^kontakty\.php$            /kontakty/            [R=301,L,NC]
+RewriteRule ^zakladni-informace\.php$  /zakladni-informace/  [R=301,L,NC]
+RewriteRule ^gdpr\.php$                /gdpr/                [R=301,L,NC]
+RewriteRule ^stiznosti\.php$           /stiznosti/           [R=301,L,NC]
+RewriteRule ^vedeni-skoly\.php$        /vedeni-skoly/        [R=301,L,NC]
+RewriteRule ^pedagogicky-sbor\.php$    /pedagogicky-sbor/    [R=301,L,NC]
+RewriteRule ^skolni-rok\.php$          /skolni-rok/          [R=301,L,NC]
+RewriteRule ^druzina\.php$             /druzina/             [R=301,L,NC]
+RewriteRule ^krouzky\.php$             /krouzky/             [R=301,L,NC]
+RewriteRule ^jidelna\.php$             /jidelna/             [R=301,L,NC]
+RewriteRule ^caste-dotazy\.php$        /caste-dotazy/        [R=301,L,NC]
+RewriteRule ^ke-stazeni\.php$          /dokumenty/           [R=301,L,NC]
+RewriteRule ^galerie\.php$             /fotogalerie/         [R=301,L,NC]
+</IfModule>
+
+# Adresy článků webu Eleventy (/aktuality/<slug>/ → /<slug>/) přesměrovává šablona sama,
+# jen když adresa ve WordPressu neexistuje – sem je nepřidávejte (/aktuality/archiv-aktualit/ je stránka).
