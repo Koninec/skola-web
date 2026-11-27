@@ -1,0 +1,134 @@
+# Web ZŠ Podbělohorská – statická verze s redakčním systémem
+
+Tato složka obsahuje web školy jako **statický web** (generátor [Eleventy](https://www.11ty.dev/))
+s jednoduchou administrací **[Decap CMS](https://decapcms.org/)**. Vzhled je stejný jako u hotového
+HTML webu o složku výš, ale texty, aktuality, menu a kontakty lze upravovat v prohlížeči bez znalosti HTML.
+
+## Proč je to bezpečné a levné
+
+- **Žádná databáze, žádné PHP, žádný server.** Na hostingu jsou jen hotové soubory HTML, CSS a JS.
+  Není co „hacknout“ ani pravidelně aktualizovat (na rozdíl od WordPressu).
+- **Administrace neběží na webu školy.** Stránka `/admin/` je jen JavaScriptová aplikace; změny
+  ukládá jako commity do Git repozitáře. Hosting (Netlify / Cloudflare Pages) pak web sám znovu
+  sestaví a zveřejní – obvykle do 1 minuty.
+- **Kompletní historie změn.** Každá úprava je v Gitu, jde dohledat kdo a kdy co změnil a cokoli vrátit.
+- **Zdarma.** Netlify i Cloudflare Pages mají bezplatné tarify, které školnímu webu bohatě stačí.
+  Platí se jen doména.
+
+## Spuštění na vlastním počítači
+
+Potřebujete [Node.js](https://nodejs.org/) 18 nebo novější (doporučeno 22).
+
+```bash
+cd cms-static
+npm install        # jednou – stáhne Eleventy
+npm start          # web na http://localhost:8080 (sám se obnovuje při změnách)
+npm run build      # jen sestaví web do složky _site/
+```
+
+### Administrace lokálně (bez přihlašování)
+
+V druhém terminálu spusťte lokální proxy pro Decap CMS:
+
+```bash
+npx decap-server
+```
+
+Pak otevřete <http://localhost:8080/admin/>. Díky volbě `local_backend: true` v `src/admin/config.yml`
+se změny zapisují rovnou do souborů v `src/` – hodí se pro vyzkoušení a pro správce webu.
+
+## Zveřejnění na Netlify (doporučeno)
+
+1. **Git repozitář:** nahrajte obsah složky `cms-static` do nového repozitáře na GitHubu
+   (nebo GitLabu). Větev se má jmenovat `main` (případně upravte `branch` v `src/admin/config.yml`).
+2. **Propojení:** na [app.netlify.com](https://app.netlify.com/) → *Add new site* → *Import an existing project*
+   → vyberte repozitář. Nastavení sestavení se načte ze souboru `netlify.toml`
+   (příkaz `npm run build`, složka `_site`).
+3. **Identity:** v nastavení webu na Netlify → *Identity* → *Enable Identity*.
+   - *Registration preferences* nastavte na **Invite only** (registrovat se mohou jen pozvaní).
+   - *Services → Git Gateway* → **Enable Git Gateway**.
+4. **Pozvání redaktorů:** *Identity* → *Invite users* → zadejte e-maily učitelů / sekretariátu.
+   Pozvaný klikne na odkaz v e-mailu, nastaví si heslo a je přesměrován do `/admin/`.
+5. **Doména:** *Domain management* → přidejte doménu školy a nastavte DNS podle návodu Netlify
+   (HTTPS certifikát se vystaví automaticky).
+
+> Pozn.: Netlify Identity je v bezplatném tarifu omezena počtem uživatelů (pro školu dostatečné).
+> Pokud by ji Netlify v budoucnu zrušilo, použijte variantu s GitHubem níže – obsah webu se nemění.
+
+## Alternativa: Cloudflare Pages + přihlášení přes GitHub
+
+1. Na Cloudflare → *Workers & Pages* → *Create* → *Pages* → připojte repozitář.
+   Build command `npm run build`, output directory `_site`, proměnná `NODE_VERSION = 22`.
+2. Redaktoři potřebují **GitHub účet s přístupem do repozitáře**.
+3. Decap CMS potřebuje k přihlášení přes GitHub malou OAuth proxy – např.
+   [decap-proxy](https://github.com/sterlingwes/decap-proxy) na Cloudflare Workers (zdarma).
+   Na GitHubu vytvořte *OAuth App* a její údaje vložte do proxy.
+4. V `src/admin/config.yml` zakomentujte blok `backend: name: git-gateway` a odkomentujte blok
+   `backend: name: github` – doplňte `repo` (např. `skola/skola-web`) a `base_url` vaší proxy.
+5. Skript Netlify Identity v `src/_includes/base.njk` a `src/admin/index.html` pak můžete odstranit.
+
+## Návod pro redaktory
+
+Přihlaste se na adrese **https://(adresa-webu)/admin/**. Po uložení (*Zveřejnit*) se změna na webu
+objeví zhruba do minuty.
+
+### Přidat aktualitu
+
+1. Vlevo **Aktuality** → **Nová Aktualita**.
+2. Vyplňte **Nadpis**, **Datum** (podle data se článek zařadí do správného školního roku – září až srpen)
+   a **Text článku**. Obrázek je nepovinný (nahraje se do knihovny médií).
+3. Nepovinně **Perex** – krátký text na kartě na úvodní stránce. Když chybí, použije se začátek článku.
+4. **Zveřejnit**. Článek dostane vlastní stránku `/aktuality/nazev-clanku/`, objeví se ve výpisu
+   Aktuality a pět nejnovějších článků se automaticky ukazuje na úvodní stránce.
+
+### Upravit stránku
+
+1. **Stránky** → vyberte stránku (např. *Školní jídelna*).
+2. Obsah stránek je kvůli tabulkám, kartám a rozbalovacím otázkám uložen jako **HTML**. Editor se proto
+   otevírá v režimu *Markdown* – měňte jen texty mezi značkami (`<p>text</p>`, `<td>text</td>` …),
+   značky samotné nechte být. Náhled vpravo ukazuje výsledek.
+3. Nový odstavec můžete napsat i obyčejným textem (oddělený prázdným řádkem nad i pod).
+4. Pole *Popis pro vyhledávače* a *Perex pod nadpisem* jsou texty pro Google a pod nadpisem stránky.
+
+### Změnit menu, kontakty, termíny
+
+- **Nastavení → Kontakty a údaje školy** – adresa, telefony, e-mail, IČ/IZO, datová schránka, odkazy
+  na EduPage / Prahu 5 / Facebook, rychlé kontakty na úvodní stránce a **zvonění** v patičce.
+  Telefon pište ve tvaru `774 115 292` – odkaz pro volání se vytvoří sám.
+- **Nastavení → Menu** – položky hlavního menu a podmenu (podmenu zároveň tvoří boční menu stránek
+  v sekci) a odkazy v patičce. Adresy pište ve tvaru `/kontakty/`.
+- **Nastavení → Nejbližší termíny** – karty s daty na úvodní stránce. Proběhlé termíny smažte.
+- **Nastavení → Úvodní stránka – texty** – hlavní nadpis, dlaždice a blok „O škole“.
+- **Nastavení → Archiv starších aktualit** – seznam nadpisů ze starších školních let.
+
+Novou podstránku (nový soubor) přidává správce webu: zkopíruje např. `src/gdpr.md`, upraví
+`title`, `section`, `permalink`, přidá ji do menu a do seznamu `Stránky` v `src/admin/config.yml`.
+
+## Struktura projektu
+
+```
+cms-static/
+├── package.json            # skripty: npm start / npm run build
+├── eleventy.config.js      # nastavení Eleventy, filtr `date` (česká data), kolekce aktualit
+├── netlify.toml            # nastavení sestavení pro Netlify
+└── src/
+    ├── index.njk           # úvodní stránka (5 nejnovějších aktualit + termíny)
+    ├── aktuality.njk       # výpis /aktuality/ po školních letech + archiv
+    ├── aktuality/*.md      # jednotlivé články (front matter: title, date, image, perex …)
+    ├── kontakty.md …       # podstránky (front matter + HTML obsah)
+    ├── _data/
+    │   ├── site.json       # název, adresa, telefony, IČ/IZO, odkazy, zvonění
+    │   ├── navigation.json # hlavní menu, podmenu a patička
+    │   ├── terminy.json    # „Nejbližší termíny“ na úvodní stránce
+    │   ├── home.json       # texty úvodní stránky
+    │   └── archiv.json     # seznam starších aktualit
+    ├── _includes/
+    │   ├── base.njk        # hlavička, menu, patička (společné pro všechny stránky)
+    │   ├── page.njk        # podstránka: záhlaví, drobečková navigace, boční menu, obsah
+    │   ├── article.njk     # detail aktuality
+    │   └── home.njk        # úvodní banner a dlaždice
+    ├── assets/             # style.css, script.js, uploads/ (obrázky nahrané z CMS)
+    └── admin/              # Decap CMS: index.html + config.yml
+```
+
+Výsledný web vzniká ve složce `_site/` (negeneruje se do Gitu).

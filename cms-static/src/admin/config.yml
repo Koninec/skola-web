@@ -1,0 +1,290 @@
+# Decap CMS – konfigurace administrace webu ZŠ Podbělohorská
+# Dokumentace: https://decapcms.org/docs/configuration-options/
+
+# --- Přihlašování a ukládání změn -------------------------------------------
+# Varianta A (výchozí): Netlify Identity + Git Gateway.
+# Na Netlify zapněte Identity a Git Gateway (viz README-CMS.md).
+backend:
+  name: git-gateway
+  branch: main
+  commit_messages:
+    create: "Nový obsah {{collection}}: {{slug}}"
+    update: "Úprava {{collection}}: {{slug}}"
+    delete: "Smazání {{collection}}: {{slug}}"
+    uploadMedia: "Nahrání souboru {{path}}"
+    deleteMedia: "Smazání souboru {{path}}"
+
+# Varianta B: přímo GitHub (např. pro Cloudflare Pages nebo jiný statický hosting).
+# Redaktoři se přihlašují svým GitHub účtem, který má přístup k repozitáři.
+# Vyžaduje OAuth proxy (např. https://github.com/sterlingwes/decap-proxy na Cloudflare Workers).
+# backend:
+#   name: github
+#   repo: NAZEV-UCTU/skola-web
+#   branch: main
+#   base_url: https://decap-oauth.example.workers.dev
+#   auth_endpoint: auth
+
+# Lokální úpravy bez přihlášení: v jiném terminálu spusťte `npx decap-server`
+# a otevřete http://localhost:8080/admin/ (změny se zapisují přímo do souborů).
+local_backend: true
+
+locale: cs
+# site_url: https://www.podbelohorska.cz
+# display_url: https://www.podbelohorska.cz
+
+# Nahrané obrázky a soubory
+media_folder: "src/assets/uploads"
+public_folder: "/assets/uploads"
+
+# Adresy nových článků bez diakritiky (Vánoční dílny → vanocni-dilny)
+slug:
+  encoding: "ascii"
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  # ------------------------------------------------------------------ AKTUALITY
+  - name: "aktuality"
+    label: "Aktuality"
+    label_singular: "Aktualita"
+    description: "Novinky a pozvánky. Pět nejnovějších se automaticky zobrazí na úvodní stránce."
+    folder: "src/aktuality"
+    extension: "md"
+    format: "frontmatter"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    summary: "{{title}} – {{date | date('D. M. YYYY')}}"
+    sortable_fields: ["date", "title"]
+    view_groups:
+      - { label: "Rok", field: "date", pattern: "\\d{4}" }
+    preview_path: "aktuality/{{slug}}/"
+    fields:
+      - { label: "Nadpis", name: "title", widget: "string" }
+      - label: "Datum"
+        name: "date"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "D. M. YYYY"
+        time_format: false
+        picker_utc: true
+        hint: "Datum akce nebo zveřejnění. Podle něj se články řadí a dělí do školních roků (září–srpen)."
+      - label: "Vlastní text data"
+        name: "date_label"
+        widget: "string"
+        required: false
+        hint: "Nepovinné. Místo data zobrazí tento text, např. „listopad 2026“."
+      - label: "Obrázek"
+        name: "image"
+        widget: "image"
+        required: false
+        hint: "Nepovinné. Zobrazí se v článku a na kartě na úvodní stránce."
+      - { label: "Popis obrázku (pro nevidomé)", name: "image_alt", widget: "string", required: false }
+      - label: "Perex (krátký text na úvodní stránce)"
+        name: "perex"
+        widget: "text"
+        required: false
+        hint: "Nepovinné. Když chybí, použije se začátek článku."
+      - label: "Karta na úvodní stránce – kratší nadpis"
+        name: "card_title"
+        widget: "string"
+        required: false
+      - label: "Karta na úvodní stránce – text data"
+        name: "card_date"
+        widget: "string"
+        required: false
+        hint: "Např. „úterý 15. 12. 2026“."
+      - label: "Karta na úvodní stránce – doplněk za datem"
+        name: "card_meta"
+        widget: "string"
+        required: false
+        hint: "Např. „, 16.00–19.00, hlavní budova školy“."
+      - { label: "Text článku", name: "body", widget: "markdown" }
+
+  # ------------------------------------------------------------------ STRÁNKY
+  # Obsah stránek je HTML (kvůli komponentám jako tabulky, karty kontaktů, FAQ).
+  # Editor proto výchozně otevírá režim „Markdown“, který HTML zachová beze změny.
+  - name: "stranky"
+    label: "Stránky"
+    label_singular: "Stránka"
+    description: "Podstránky webu. Nové stránky přidává správce webu (je potřeba je zařadit do menu)."
+    create: false
+    delete: false
+    editor:
+      preview: true
+    files:
+      - { name: "kontakty", label: "Kontakty", file: "src/kontakty.md", fields: &page_fields [
+          { label: "Šablona", name: "layout", widget: "hidden", default: "page.njk" },
+          { label: "Nadpis", name: "title", widget: "string" },
+          { label: "Popis pro vyhledávače", name: "description", widget: "text", hint: "1–2 věty, zobrazí se ve výsledcích Googlu." },
+          { label: "Perex pod nadpisem", name: "lead", widget: "text", required: false },
+          { label: "Sekce menu", name: "section", widget: "hidden", required: false },
+          { label: "Obrázek v záhlaví", name: "image", widget: "image", required: false, hint: "Široká fotografie na pozadí záhlaví stránky." },
+          { label: "Adresa stránky", name: "permalink", widget: "hidden" },
+          { label: "Obsah", name: "body", widget: "markdown", modes: ["raw", "rich_text"] }
+        ] }
+      - { name: "zakladni-informace", label: "Základní informace", file: "src/zakladni-informace.md", fields: *page_fields }
+      - { name: "gdpr", label: "GDPR", file: "src/gdpr.md", fields: *page_fields }
+      - { name: "stiznosti", label: "Stížnosti", file: "src/stiznosti.md", fields: *page_fields }
+      - { name: "vedeni-skoly", label: "Vedení školy", file: "src/vedeni-skoly.md", fields: *page_fields }
+      - { name: "pedagogicky-sbor", label: "Pedagogický sbor", file: "src/pedagogicky-sbor.md", fields: *page_fields }
+      - { name: "skolni-rok", label: "Školní rok", file: "src/skolni-rok.md", fields: *page_fields }
+      - { name: "druzina", label: "Školní družina", file: "src/druzina.md", fields: *page_fields }
+      - { name: "krouzky", label: "Zájmové kroužky", file: "src/krouzky.md", fields: *page_fields }
+      - { name: "jidelna", label: "Školní jídelna", file: "src/jidelna.md", fields: *page_fields }
+      - { name: "caste-dotazy", label: "Časté dotazy", file: "src/caste-dotazy.md", fields: *page_fields }
+      - { name: "dokumenty", label: "Dokumenty ke stažení", file: "src/dokumenty.md", fields: *page_fields }
+      - { name: "fotogalerie", label: "Fotogalerie", file: "src/fotogalerie.md", fields: *page_fields }
+
+  # ------------------------------------------------------------------ NASTAVENÍ
+  - name: "nastaveni"
+    label: "Nastavení"
+    description: "Kontakty, menu, termíny na úvodní stránce a archiv aktualit."
+    create: false
+    delete: false
+    editor:
+      preview: false
+    files:
+      - name: "site"
+        label: "Kontakty a údaje školy"
+        file: "src/_data/site.json"
+        fields:
+          - { label: "Krátký název školy", name: "name", widget: "string" }
+          - { label: "Podtitul v hlavičce", name: "tagline", widget: "string" }
+          - { label: "Úplný název", name: "fullName", widget: "string" }
+          - { label: "Logo", name: "logo", widget: "image" }
+          - { label: "Popis loga", name: "logoAlt", widget: "string" }
+          - { label: "Ulice a číslo", name: "street", widget: "string" }
+          - { label: "PSČ a město", name: "city", widget: "string" }
+          - { label: "Adresa v hlavičce (zkrácená)", name: "headerAddress", widget: "string" }
+          - { label: "E-mail", name: "email", widget: "string" }
+          - { label: "Telefon – kancelář", name: "phoneOffice", widget: "string", hint: "Ve tvaru 774 115 292" }
+          - { label: "Telefon – ředitel", name: "phoneDirector", widget: "string" }
+          - { label: "IČ", name: "ico", widget: "string" }
+          - { label: "IZO", name: "izo", widget: "string" }
+          - { label: "Datová schránka", name: "datovaSchranka", widget: "string" }
+          - { label: "Odkaz EduPage", name: "edupageUrl", widget: "string" }
+          - { label: "Odkaz Městská část Praha 5", name: "praha5Url", widget: "string" }
+          - { label: "Odkaz Facebook", name: "facebookUrl", widget: "string" }
+          - label: "Rychlý kontakt (úvodní stránka)"
+            name: "quickContacts"
+            widget: "list"
+            summary: "{{fields.role}}: {{fields.phone}}"
+            fields:
+              - { label: "Kdo", name: "role", widget: "string" }
+              - { label: "Telefon", name: "phone", widget: "string" }
+          - label: "Zvonění (patička)"
+            name: "zvoneni"
+            widget: "list"
+            summary: "{{fields.hodina}} {{fields.cas}}"
+            fields:
+              - { label: "Hodina", name: "hodina", widget: "string" }
+              - { label: "Čas", name: "cas", widget: "string" }
+          - { label: "Text v patičce (HTML)", name: "footerNote", widget: "string" }
+
+      - name: "navigation"
+        label: "Menu"
+        file: "src/_data/navigation.json"
+        fields:
+          - label: "Hlavní menu"
+            name: "menu"
+            widget: "list"
+            summary: "{{fields.title}} ({{fields.url}})"
+            hint: "Adresy stránek ve tvaru /kontakty/. Podstránky v podmenu tvoří zároveň boční menu stránek."
+            fields:
+              - { label: "Název", name: "title", widget: "string" }
+              - { label: "Adresa", name: "url", widget: "string" }
+              - label: "Podmenu"
+                name: "children"
+                widget: "list"
+                required: false
+                summary: "{{fields.title}} ({{fields.url}})"
+                fields:
+                  - { label: "Název", name: "title", widget: "string" }
+                  - { label: "Adresa", name: "url", widget: "string" }
+          - label: "Menu v patičce"
+            name: "footer"
+            widget: "list"
+            summary: "{{fields.title}} ({{fields.url}})"
+            fields:
+              - { label: "Název", name: "title", widget: "string" }
+              - { label: "Adresa", name: "url", widget: "string" }
+
+      - name: "terminy"
+        label: "Nejbližší termíny (úvodní stránka)"
+        file: "src/_data/terminy.json"
+        fields:
+          - label: "Termíny"
+            name: "terminy"
+            widget: "list"
+            summary: "{{fields.date}} – {{fields.title}}"
+            hint: "Zobrazují se v uvedeném pořadí. Proběhlé termíny smažte."
+            fields:
+              - { label: "Datum", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true }
+              - { label: "Název", name: "title", widget: "string" }
+              - { label: "Doplňující text", name: "meta", widget: "string", required: false, hint: "Např. „úterý, 16.00–19.00“." }
+              - { label: "Do (nepovinné)", name: "until", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true, required: false, default: "" }
+              - { label: "Odkaz", name: "url", widget: "string", required: false, hint: "Např. /skolni-rok/#organizace nebo /aktuality/vanocni-dilny-2026/" }
+
+      - name: "home"
+        label: "Úvodní stránka – texty"
+        file: "src/_data/home.json"
+        fields:
+          - { label: "Titulek okna prohlížeče", name: "title", widget: "string" }
+          - { label: "Popis pro vyhledávače", name: "description", widget: "text" }
+          - label: "Úvodní banner"
+            name: "hero"
+            widget: "object"
+            fields:
+              - { label: "Nadpis", name: "title", widget: "string" }
+              - { label: "Text", name: "text", widget: "text" }
+              - { label: "Text tlačítka", name: "button", widget: "string" }
+          - label: "Dlaždice (4 rychlé odkazy)"
+            name: "tiles"
+            widget: "list"
+            max: 4
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Název", name: "title", widget: "string" }
+              - { label: "Adresa", name: "url", widget: "string" }
+          - label: "Blok O škole"
+            name: "about"
+            widget: "object"
+            fields:
+              - { label: "Nadpis", name: "title", widget: "string" }
+              - { label: "Text", name: "text", widget: "text" }
+              - { label: "Body", name: "points", widget: "list", field: { label: "Bod", name: "point", widget: "string" } }
+              - { label: "Text tlačítka", name: "button", widget: "string" }
+              - { label: "Odkaz tlačítka", name: "url", widget: "string" }
+
+      - name: "archiv"
+        label: "Archiv starších aktualit"
+        file: "src/_data/archiv.json"
+        fields:
+          - { label: "Nadpis", name: "title", widget: "string" }
+          - { label: "Úvodní text", name: "intro", widget: "text", required: false }
+          - label: "Školní roky"
+            name: "years"
+            widget: "list"
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Kotva (např. rok-2024-2025)", name: "id", widget: "string" }
+              - { label: "Nadpis", name: "title", widget: "string" }
+              - label: "Položky"
+                name: "items"
+                widget: "list"
+                summary: "{{fields.date}} {{fields.text}}"
+                fields:
+                  - { label: "Datum (text)", name: "date", widget: "string", required: false, hint: "Prázdné = „bez data“." }
+                  - { label: "Datum strojově (RRRR-MM-DD)", name: "datetime", widget: "string", required: false }
+                  - { label: "Text (může obsahovat HTML odkaz)", name: "text", widget: "string" }
+          - { label: "Nadpis seznamu dokumentů", name: "docs_title", widget: "string" }
+          - label: "Dokumenty"
+            name: "docs"
+            widget: "list"
+            summary: "{{fields.badge}} {{fields.title}}"
+            fields:
+              - { label: "Odkaz", name: "url", widget: "string" }
+              - { label: "Štítek (PDF/Web)", name: "badge", widget: "string" }
+              - { label: "Název", name: "title", widget: "string" }
+              - { label: "Poznámka", name: "meta", widget: "string", required: false }

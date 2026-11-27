@@ -1,0 +1,25 @@
+---
+layout: base.njk
+---
+{%- set post = { data: { title: title, date_label: date_label, image: image, image_alt: image_alt }, date: page.date, content: content } %}
+    <section class="page-head" style="--page-img: url('https://images.unsplash.com/photo-1545048702-79362596cdc9?auto=format&fit=crop&w=1800&q=60')">
+      <div class="container">
+        <ol class="breadcrumb">
+          <li><a href="/">Úvod</a></li>
+          <li><a href="/aktuality/">Aktuality</a></li>
+          <li aria-current="page">{{ title }}</li>
+        </ol>
+        <h1>{{ title }}</h1>
+      </div>
+    </section>
+
+    <div class="container page-layout">
+{% include "aktuality-subnav.njk" %}
+
+      <div class="prose">
+        <article class="article" id="{{ page.fileSlug }}">
+{% include "article-content.njk" %}
+        </article>
+        <p><a class="btn" href="/aktuality/">← Všechny aktuality</a></p>
+      </div>
+    </div>

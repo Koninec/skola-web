@@ -1,0 +1,58 @@
+---
+layout: base.njk
+title: Aktuality
+description: Aktuality ZŠ Podbělohorská – pozvánky, novinky a ohlédnutí za školními akcemi podle školních let.
+lead: Novinky, pozvánky a ohlédnutí za akcemi Základní školy Podbělohorská.
+image: https://images.unsplash.com/photo-1545048702-79362596cdc9?auto=format&fit=crop&w=1800&q=60
+permalink: /aktuality/
+isListing: true
+---
+    <section class="page-head" style="--page-img: url('{{ image }}')">
+      <div class="container">
+        <ol class="breadcrumb">
+          <li><a href="/">Úvod</a></li>
+          <li aria-current="page">{{ title }}</li>
+        </ol>
+        <h1>{{ title }}</h1>
+        <p class="lead">{{ lead }}</p>
+      </div>
+    </section>
+
+    <div class="container page-layout">
+{% include "aktuality-subnav.njk" %}
+
+      <div class="prose">
+        {%- for year in collections.aktualityByYear %}
+        <h2 class="year-heading" id="{{ year.id }}">Školní rok {{ year.title }}</h2>
+        {%- for post in year.items %}
+        <article class="article" id="{{ post.page.fileSlug }}">
+          <h2><a href="{{ post.url }}">{{ post.data.title }}</a></h2>
+{% include "article-content.njk" %}
+        </article>
+        {%- endfor %}
+        {%- endfor %}
+
+        {%- if archiv.years and archiv.years.length %}
+        <h2 class="year-heading" id="archiv">{{ archiv.title }}</h2>
+        {%- if archiv.intro %}
+        <p>{{ archiv.intro }}</p>
+        {%- endif %}
+        {%- for year in archiv.years %}
+        <h3 id="{{ year.id | archiveAnchor(collections.aktualityByYear) }}">{{ year.title }}</h3>
+        <ul class="archive-list">
+          {%- for item in year.items %}
+          <li>{% if item.date %}<time{% if item.datetime %} datetime="{{ item.datetime }}"{% endif %}>{{ item.date }}</time>{% else %}<span class="no-date">bez data</span>{% endif %} {{ item.text | safe }}</li>
+          {%- endfor %}
+        </ul>
+        {%- endfor %}
+        {%- endif %}
+        {%- if archiv.docs and archiv.docs.length %}
+        <h3 id="dokumenty-ve-starsich-aktualitach">{{ archiv.docs_title }}</h3>
+        <ul class="doc-list">
+          {%- for doc in archiv.docs %}
+          <li><a href="{{ doc.url }}"><span class="doc-badge">{{ doc.badge }}</span> {{ doc.title }}{% if doc.meta %} <span class="doc-meta">{{ doc.meta }}</span>{% endif %}</a></li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+      </div>
+    </div>

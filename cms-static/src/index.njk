@@ -1,0 +1,97 @@
+---
+layout: home.njk
+permalink: /
+eleventyComputed:
+  fullTitle: "{{ home.title }}"
+  description: "{{ home.description }}"
+---
+{%- set phClasses = ["ph-a", "ph-b", "ph-c", "ph-d", "ph-e"] %}
+    <!-- AKTUALITY (5 nejnovějších článků ze složky src/aktuality) -->
+    <section class="section" id="aktuality">
+      <div class="container">
+        <div class="section-head">
+          <h2>Aktuality</h2>
+          <a class="more-link" href="/aktuality/">Všechny aktuality</a>
+        </div>
+        <div class="news-grid">
+          {%- for post in collections.aktuality.slice(0, 5) %}
+          {%- set d = post.data %}
+          <article class="card{% if loop.first %} card-featured{% endif %}">
+            {%- if d.image %}
+            <div class="card-img ph" style="background-image: url('{{ d.image }}')" role="img" aria-label="{{ d.image_alt or d.title }}"></div>
+            {%- else %}
+            <div class="card-img ph {{ phClasses[loop.index0 % 5] }}" role="img" aria-label="{{ d.image_alt or ('Ilustrační obrázek – ' + d.title) }}"></div>
+            {%- endif %}
+            <div class="card-body">
+              <h3><a href="{{ post.url }}">{{ d.card_title or d.title }}</a></h3>
+              <p class="card-date"><time datetime="{{ post.date | date('iso') }}">{{ d.card_date or d.date_label or (post.date | date) }}</time>{{ d.card_meta }}</p>
+              <p class="card-text">{{ d.perex or (post.content | excerpt(200)) }}</p>
+              <span class="card-more">Přečti si více →</span>
+            </div>
+          </article>
+          {%- endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- O ŠKOLE -->
+    <section class="section section-alt" id="o-skole">
+      <div class="container">
+        <div class="feature">
+          <div class="feature-media">
+            <img class="feature-logo" src="{{ site.logo }}" alt="{{ site.logoAlt }}">
+          </div>
+          <div class="feature-text">
+            <h2>{{ home.about.title }}</h2>
+            <p>{{ home.about.text }}</p>
+            <ul class="check-list">
+              {%- for point in home.about.points %}
+              <li>{{ point }}</li>
+              {%- endfor %}
+            </ul>
+            <a class="btn" href="{{ home.about.url }}">{{ home.about.button }}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEJBLIŽŠÍ TERMÍNY (src/_data/terminy.json) -->
+    <section class="section" id="terminy" aria-labelledby="terminy-nadpis">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="terminy-nadpis">Nejbližší termíny</h2>
+          <a class="more-link" href="/skolni-rok/">Celý školní rok</a>
+        </div>
+        <ul class="dates">
+          {%- for t in terminy.terminy %}
+          <li>
+            <a class="date-card" href="{{ t.url or '/skolni-rok/' }}">
+              <time class="date-card-date" datetime="{{ t.date | date('iso') }}"><span class="date-card-day">{{ t.date | date('day') }}</span> <span class="date-card-month">{{ t.date | date('monthGen') }}</span></time>
+              <span class="date-card-label">{{ t.title }}</span>
+              <span class="date-card-meta">{{ t.meta }}{% if t.meta and t.until %}, {% endif %}{% if t.until %}do <time datetime="{{ t.until | date('iso') }}">{{ t.until | date }}</time>{% endif %}</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <!-- RYCHLÝ KONTAKT (src/_data/site.json) -->
+    <section class="contact-band" id="kontakt" aria-labelledby="kontakt-nadpis">
+      <div class="container contact-strip">
+        <h2 class="contact-strip-title" id="kontakt-nadpis">Rychlý kontakt</h2>
+        <ul class="contact-strip-list">
+          {%- for c in site.quickContacts %}
+          <li class="contact-strip-item">
+            <span class="contact-strip-role">{{ c.role }}</span>
+            <a href="tel:{{ c.phone | tel }}">{{ c.phone }}</a>
+          </li>
+          {%- endfor %}
+          <li class="contact-strip-item">
+            <span class="contact-strip-role">E-mail</span>
+            <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+          </li>
+        </ul>
+        <a class="btn contact-strip-btn" href="/kontakty/">Všechny kontakty</a>
+      </div>
+    </section>

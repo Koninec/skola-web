@@ -1,0 +1,7 @@
+{#- Společný obsah článku (výpis i detail). Očekává proměnnou `post` s .data, .date, .content -#}
+          {%- set d = post.data %}
+          <p class="article-date"><time datetime="{{ post.date | date('iso') }}">{{ d.date_label or (post.date | date) }}</time></p>
+          {%- if d.image %}
+          <p><img src="{{ d.image }}" alt="{{ d.image_alt or d.title }}" loading="lazy"></p>
+          {%- endif %}
+{{ post.content | safe }}

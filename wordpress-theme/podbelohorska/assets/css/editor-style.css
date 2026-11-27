@@ -1,0 +1,32 @@
+/* =========================================================
+   Styl editoru bloků – obsah vypadá jako v .prose na webu.
+   Načítá se po style.css (viz add_editor_style ve functions.php);
+   WordPress selektory automaticky omezí na oblast editoru.
+   ========================================================= */
+
+body {
+  font-family: "Noto Sans", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #444;
+  background: #fff;
+}
+
+h2 {
+  margin: 1.6em 0 .6em;
+  padding-bottom: .3em;
+  border-bottom: 2px solid #b3121b;
+  font-size: 22px;
+}
+h3 { margin: 1.4em 0 .5em; font-size: 18px; }
+
+ul, ol { padding-left: 1.3em; }
+li { margin-bottom: .35em; }
+
+/* Nadpis stránky v editoru */
+.editor-post-title__input,
+.wp-block-post-title {
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #141414;
+}

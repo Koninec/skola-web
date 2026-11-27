@@ -1,0 +1,21 @@
+---
+layout: base.njk
+---
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <h1>{{ home.hero.title }}</h1>
+        <p>{{ home.hero.text }}</p>
+        <a class="btn" href="#o-skole">{{ home.hero.button }}</a>
+      </div>
+    </section>
+
+    <!-- RYCHLÉ DLAŽDICE -->
+    <section class="tiles-band" aria-label="Rychlé odkazy">
+      <div class="container tiles">
+        {%- for tile in home.tiles %}
+        <a class="tile tile-{{ loop.index }}" href="{{ tile.url }}"><span class="tile-caption">{{ tile.title }}</span></a>
+        {%- endfor %}
+      </div>
+    </section>
+{{ content | safe }}

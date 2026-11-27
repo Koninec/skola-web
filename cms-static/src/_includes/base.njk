@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if fullTitle %}{{ fullTitle }}{% else %}{{ title }} – {{ site.name }}{% endif %}</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+
+  <header class="site-header">
+    <div class="container header-top">
+      <a class="brand" href="/">
+        <img src="{{ site.logo }}" alt="{{ site.logoAlt }}" width="56" height="56">
+        <span class="brand-text">
+          <strong>{{ site.name }}</strong>
+          <small>{{ site.tagline }}</small>
+        </span>
+      </a>
+      <div class="header-contact">
+        <span>{{ site.headerAddress }}</span>
+        <a href="tel:{{ site.phoneOffice | tel }}">{{ site.phoneOffice }}</a>
+        <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+      </div>
+      <a class="btn header-btn" href="{{ site.edupageUrl }}">EduPage</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+    </div>
+
+    <nav class="main-nav" id="hlavni-menu" aria-label="Hlavní menu">
+      <div class="container nav-inner">
+        <ul class="menu">
+          {%- for item in navigation.menu %}
+          {%- set active = item | navActive(page.url) %}
+          {%- if item.children and item.children.length %}
+          <li class="has-sub{% if active %} is-active{% endif %}">
+            <a href="{{ item.url }}">{{ item.title }}</a>
+            <ul class="submenu">
+              {%- for child in item.children %}
+              <li><a href="{{ child.url }}"{% if child.url == page.url %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+              {%- endfor %}
+            </ul>
+          </li>
+          {%- else %}
+          <li{% if active and item.url != page.url %} class="is-active"{% endif %}><a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+          {%- endif %}
+          {%- endfor %}
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="obsah">
+{{ content | safe }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h2 class="footer-title">Menu</h2>
+        <ul class="footer-links">
+          {%- for item in navigation.footer %}
+          <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">Kontaktujte nás</h2>
+        <p>{{ site.street }}<br>{{ site.city }}</p>
+        <p>Ředitel: <a href="tel:{{ site.phoneDirector | tel }}">{{ site.phoneDirector }}</a><br>
+          Kancelář: <a href="tel:{{ site.phoneOffice | tel }}">{{ site.phoneOffice }}</a><br>
+          <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+        <p class="footer-ext">
+          <a class="btn" href="{{ site.edupageUrl }}">EduPage</a>
+          <a class="footer-link-ext" href="{{ site.praha5Url }}">Městská část Praha 5</a>
+          <a class="footer-link-ext" href="{{ site.facebookUrl }}">Facebook</a>
+        </p>
+      </div>
+      <div>
+        <h2 class="footer-title">Zvonění</h2>
+        <table class="hours hours-footer">
+          <caption class="visually-hidden">Rozpis zvonění</caption>
+          <tbody>
+            {%- for row in site.zvoneni %}
+            <tr><th scope="row">{{ row.hodina }}</th><td>{{ row.cas }}</td></tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>{{ site.footerNote | safe }}</p>
+    </div>
+  </footer>
+
+  <script src="/assets/script.js"></script>
+  <script>
+    // Po přihlášení přes Netlify Identity (odkaz z pozvánky e-mailem) přesměrovat do administrace
+    if (window.netlifyIdentity) {
+      window.netlifyIdentity.on("init", function (user) {
+        if (!user) {
+          window.netlifyIdentity.on("login", function () {
+            document.location.href = "/admin/";
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>

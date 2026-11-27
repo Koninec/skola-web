@@ -1,0 +1,32 @@
+{
+  "name": "ZŠ Podbělohorská",
+  "tagline": "Základní škola Praha 5 - Smíchov",
+  "fullName": "Základní škola Praha 5 - Smíchov, Podbělohorská 26/720, příspěvková organizace",
+  "logo": "https://www.podbelohorska.cz/pic/logo_2026.png",
+  "logoAlt": "Logo školy – lvíče s tužkou",
+  "street": "Podbělohorská 26/720",
+  "city": "150 00 Praha 5 - Smíchov",
+  "headerAddress": "Podbělohorská 26/720, Praha 5",
+  "email": "reditelna@podbelohorska.cz",
+  "phoneOffice": "774 115 292",
+  "phoneDirector": "774 873 763",
+  "ico": "69781885",
+  "izo": "600038343",
+  "datovaSchranka": "wvsub7w",
+  "edupageUrl": "https://portal.edupage.org",
+  "praha5Url": "https://www.praha5.cz/stitky/skolstvi/",
+  "facebookUrl": "https://www.facebook.com/profile.php?id=61552289922680",
+  "quickContacts": [
+    { "role": "Kancelář", "phone": "774 115 292" },
+    { "role": "Ředitel", "phone": "774 873 763" },
+    { "role": "Vedoucí ŠD", "phone": "774 115 293" }
+  ],
+  "zvoneni": [
+    { "hodina": "1. hodina", "cas": "8:00–8:45" },
+    { "hodina": "2. hodina", "cas": "8:55–9:40" },
+    { "hodina": "3. hodina", "cas": "10:00–10:45" },
+    { "hodina": "4. hodina", "cas": "11:00–11:45" },
+    { "hodina": "5. hodina", "cas": "11:55–12:40" }
+  ],
+  "footerNote": "© ZŠ Podbělohorská · Ilustrační fotografie: <a href=\"https://unsplash.com\" target=\"_blank\" rel=\"noopener\">Unsplash</a>"
+}

@@ -1,0 +1,110 @@
+/* =========================================================
+   Doplňky pro WordPress (načítá se po style.css)
+   Prvky, které generuje WordPress a statický web je neměl.
+   ========================================================= */
+
+/* Text jen pro čtečky obrazovky (stránkování, navigace článků) */
+.screen-reader-text {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  border: 0;
+  word-wrap: normal !important;
+}
+.screen-reader-text:focus {
+  z-index: 100000;
+  top: 8px;
+  left: 8px;
+  width: auto;
+  height: auto;
+  padding: 12px 20px;
+  clip: auto !important;
+  clip-path: none;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Lepicí hlavička pod panelem nástrojů přihlášeného uživatele */
+.admin-bar .site-header { top: 32px; }
+@media (max-width: 782px) {
+  .admin-bar .site-header { top: 46px; }
+}
+@media (max-width: 600px) {
+  .admin-bar .site-header { top: 0; }
+}
+
+/* Zarovnání obrázků a popisky z editoru */
+.alignleft { float: left; margin: 0 1.5em 1em 0; }
+.alignright { float: right; margin: 0 0 1em 1.5em; }
+.aligncenter { display: block; margin-left: auto; margin-right: auto; }
+.prose figure { margin: 0 0 1.5em; }
+.prose figcaption,
+.wp-caption-text { margin-top: .4em; font-size: 13px; color: var(--text); }
+.wp-caption { max-width: 100%; }
+.prose .wp-block-image img { height: auto; }
+.article-thumb img { width: 100%; height: auto; }
+
+/* Stránkování výpisu a navigace mezi články */
+.pagination .nav-links,
+.post-navigation .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0;
+}
+.post-navigation .nav-links { justify-content: space-between; }
+.pagination .page-numbers {
+  display: inline-block;
+  min-width: 40px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.pagination a.page-numbers:hover { border-color: var(--accent); color: var(--accent-hover); }
+.pagination .page-numbers.current { background: var(--accent-btn); border-color: var(--accent-btn); color: #fff; }
+.post-navigation a { font-weight: 700; }
+
+/* Vyhledávací formulář */
+.search-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 1.5em; }
+.search-form label { flex: 1 1 220px; }
+.search-form .search-field {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.search-form .search-submit {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent-btn);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.search-form .search-submit:hover { background: var(--accent-hover); }
+
+/* Widgety v patičce */
+.site-footer .widget + .widget { margin-top: 24px; }
+.site-footer .widget ul { margin: 0; padding: 0; list-style: none; }
+
+/* Tlačítka vedle sebe v obsahu */
+.prose p > .btn + .btn { margin-left: 8px; }

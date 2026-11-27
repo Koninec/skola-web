@@ -1,0 +1,36 @@
+---
+layout: base.njk
+---
+{%- set sec = navigation.menu | navSection(section) if section else null %}
+    <section class="page-head"{% if image %} style="--page-img: url('{{ image }}')"{% endif %}>
+      <div class="container">
+        <ol class="breadcrumb">
+          <li><a href="/">Úvod</a></li>
+          {%- if sec %}
+          <li><a href="{{ sec.url }}">{{ sec.title }}</a></li>
+          {%- endif %}
+          <li aria-current="page">{{ title }}</li>
+        </ol>
+        <h1>{{ title }}</h1>
+        {%- if lead %}
+        <p class="lead">{{ lead }}</p>
+        {%- endif %}
+      </div>
+    </section>
+
+    <div class="container page-layout{% if not (sec and sec.children and sec.children.length) %} no-sidebar{% endif %}">
+      {%- if sec and sec.children and sec.children.length %}
+      <nav class="subnav" aria-label="{{ sec.title }}">
+        <h2 class="subnav-title">{{ sec.title }}</h2>
+        <ul>
+          {%- for child in sec.children %}
+          <li><a href="{{ child.url }}"{% if child.url == page.url %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+          {%- endfor %}
+        </ul>
+      </nav>
+      {%- endif %}
+
+      <div class="prose">
+{{ content | safe }}
+      </div>
+    </div>

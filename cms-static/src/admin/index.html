@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Správa obsahu – ZŠ Podbělohorská</title>
+  <!-- Přihlašování přes Netlify Identity (backend git-gateway) -->
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <!-- Decap CMS z CDN; konfigurace je v souboru config.yml vedle tohoto souboru -->
+  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script>
+    // Náhled v editoru používá stejné styly jako web
+    CMS.registerPreviewStyle("/assets/style.css");
+
+    // Náhled obsahu zabalený do stejných tříd jako na webu (.container .prose)
+    var ContentPreview = createClass({
+      render: function () {
+        var entry = this.props.entry;
+        return h("div", { className: "container", style: { padding: "24px 0" } },
+          h("h1", {}, entry.getIn(["data", "title"])),
+          h("div", { className: "prose" }, this.props.widgetFor("body")));
+      }
+    });
+    CMS.registerPreviewTemplate("aktuality", ContentPreview);
+    ["kontakty", "zakladni-informace", "gdpr", "stiznosti", "vedeni-skoly", "pedagogicky-sbor",
+     "skolni-rok", "druzina", "krouzky", "jidelna", "caste-dotazy", "dokumenty", "fotogalerie"]
+      .forEach(function (name) { CMS.registerPreviewTemplate(name, ContentPreview); });
+  </script>
+</body>
+</html>

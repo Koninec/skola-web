@@ -1,0 +1,14 @@
+# závislosti a výstupy buildu
+node_modules/
+_site/
+cms-static/_site/
+
+# lokální nastavení Claude Code
+.claude/settings.local.json
+
+# systém / editory
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

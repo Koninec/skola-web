@@ -1,0 +1,46 @@
+{
+  "menu": [
+    { "title": "Aktuálně", "url": "/aktuality/" },
+    {
+      "title": "O škole",
+      "url": "/zakladni-informace/",
+      "children": [
+        { "title": "Kontakty", "url": "/kontakty/" },
+        { "title": "Základní informace", "url": "/zakladni-informace/" },
+        { "title": "GDPR", "url": "/gdpr/" },
+        { "title": "Stížnosti", "url": "/stiznosti/" }
+      ]
+    },
+    {
+      "title": "Zaměstnanci",
+      "url": "/vedeni-skoly/",
+      "children": [
+        { "title": "Vedení školy", "url": "/vedeni-skoly/" },
+        { "title": "Pedagogický sbor", "url": "/pedagogicky-sbor/" }
+      ]
+    },
+    {
+      "title": "Info pro rodiče",
+      "url": "/skolni-rok/",
+      "children": [
+        { "title": "Školní rok", "url": "/skolni-rok/" },
+        { "title": "Školní družina", "url": "/druzina/" },
+        { "title": "Zájmové kroužky", "url": "/krouzky/" },
+        { "title": "Školní jídelna", "url": "/jidelna/" },
+        { "title": "Časté dotazy", "url": "/caste-dotazy/" }
+      ]
+    },
+    { "title": "Dokumenty ke stažení", "url": "/dokumenty/" },
+    { "title": "Fotogalerie", "url": "/fotogalerie/" }
+  ],
+  "footer": [
+    { "title": "Aktuálně", "url": "/aktuality/" },
+    { "title": "O škole", "url": "/zakladni-informace/" },
+    { "title": "Kontakty", "url": "/kontakty/" },
+    { "title": "Zaměstnanci", "url": "/vedeni-skoly/" },
+    { "title": "Info pro rodiče", "url": "/skolni-rok/" },
+    { "title": "Dokumenty ke stažení", "url": "/dokumenty/" },
+    { "title": "Fotogalerie", "url": "/fotogalerie/" },
+    { "title": "GDPR", "url": "/gdpr/" }
+  ]
+}
