@@ -1,5 +1,5 @@
 # Lokální WordPress pro web ZŠ Podbělohorská
-#   - WordPress (PHP 8.2 + Apache) na http://localhost:8090
+#   - WordPress (nejnovější verze, PHP 8.4 + Apache) na http://localhost:8090
 #   - MariaDB jako databáze
 #   - WP-CLI (služba "cli") pro instalaci a import obsahu
 # Spuštění a instalaci obstará skript zprovoznit.ps1 v této složce.
@@ -24,7 +24,7 @@ services:
       retries: 30
 
   wordpress:
-    image: wordpress:6-php8.2-apache
+    image: wordpress:php8.4-apache   # vždy nejnovější WordPress (plovoucí tag)
     restart: unless-stopped
     depends_on:
       db:
@@ -48,7 +48,7 @@ services:
       - ../../cms-static/src/pic:/var/www/html/pic:ro
 
   cli:
-    image: wordpress:cli-php8.2
+    image: wordpress:cli-php8.4
     profiles: ["tools"]
     user: "33:33"
     depends_on:

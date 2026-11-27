@@ -27,7 +27,7 @@ Dokumenty (`cms-static/src/ke-stazeni/`, 37 PDF, cca 54 MB) a obrázky (`cms-sta
 ## Spuštění lokálně (Docker)
 
 Na vyzkoušení na vlastním počítači není potřeba PHP ani MySQL – stačí **Docker Desktop**.
-Složka `docker/` obsahuje WordPress 6 (PHP 8.2 + Apache), databázi MariaDB a WP-CLI.
+Složka `docker/` obsahuje vždy **nejnovější WordPress** (obraz `wordpress:php8.4-apache`, PHP 8.4 + Apache), databázi MariaDB a WP-CLI.
 
 ```powershell
 cd wordpress-theme\docker
@@ -37,7 +37,9 @@ powershell -ExecutionPolicy Bypass -File .\zprovoznit.ps1
 Skript při prvním spuštění (2–5 minut) sám: spustí kontejnery, nainstaluje WordPress v češtině,
 nastaví časové pásmo a trvalé odkazy `/%postname%/`, aktivuje šablonu **Podbělohorská**,
 naimportuje `podbelohorska-obsah.xml` (stránky, 26 aktualit, menu), nastaví úvodní stránku
-a stránku aktualit a přiřadí menu „Hlavní menu“ a „Patička“.
+a stránku aktualit a přiřadí menu „Hlavní menu“ a „Patička“. Při **každém** spuštění navíc
+aktualizuje WordPress a češtinu na nejnovější verzi a smaže nepoužívané pluginy (Akismet,
+Hello Dolly, importér) – šablona žádný plugin nepotřebuje.
 
 | Co | Adresa |
 |---|---|
@@ -235,7 +237,7 @@ Bez `--ref` čte `build_wxr.py` složku `cms-static/_site` (výstup `npm run bui
 
 ## 14. Co bylo ověřeno
 
-- `php -l` (PHP 8.2) všech souborů šablony bez chyb, `podbelohorska-obsah.xml` je platné XML.
+- `php -l` (PHP 8.2 i 8.4) všech souborů šablony bez chyb; ověřeno na WordPressu 7.1.5 / PHP 8.4 bez chyb v logu, `podbelohorska-obsah.xml` je platné XML.
 - Zkušební instalace WordPress 6 (Docker) s importem: všechny stránky, články, výpis aktualit, archiv i 404 mají po normalizaci bílých znaků stejné značkování jako web Eleventy (odlišnosti jen v escapování atributu `style` a v `decoding="async"` u obrázků, které doplňuje WordPress); fungují přesměrování `*.php` i `/aktuality/<slug>/`, záložní menu bez přiřazeného menu i skrývání proběhlých termínů.
 
 Před spuštěním ostrého webu přesto šablonu a import **vyzkoušejte na testovací instalaci** a projděte všechny stránky, menu, úvodní stránku a aktuality (hlavně administraci – Přizpůsobit, editor bloků).
