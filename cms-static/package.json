@@ -5,9 +5,9 @@
   "description": "Statický web ZŠ Podbělohorská editovatelný přes Decap CMS (Eleventy).",
   "type": "module",
   "scripts": {
-    "start": "eleventy --serve",
-    "build": "eleventy",
-    "cms": "npx decap-server"
+    "start": "node scripts/dev.mjs",
+    "build": "node -e \"require('fs').rmSync('_site',{recursive:true,force:true})\" && eleventy",
+    "cms": "cd .. && npx --yes decap-server"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0"

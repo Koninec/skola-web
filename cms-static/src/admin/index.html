@@ -19,9 +19,14 @@
     var ContentPreview = createClass({
       render: function () {
         var entry = this.props.entry;
+        var image = entry.getIn(["data", "image"]);
+        var lead = entry.getIn(["data", "lead"]);
         return h("div", { className: "container", style: { padding: "24px 0" } },
           h("h1", {}, entry.getIn(["data", "title"])),
-          h("div", { className: "prose" }, this.props.widgetFor("body")));
+          lead ? h("p", { className: "lead" }, lead) : null,
+          h("div", { className: "prose" },
+            image ? h("p", {}, h("img", { src: String(this.props.getAsset(image)), alt: entry.getIn(["data", "image_alt"]) || "" })) : null,
+            this.props.widgetFor("body")));
       }
     });
     CMS.registerPreviewTemplate("aktuality", ContentPreview);

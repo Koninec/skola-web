@@ -1,17 +1,16 @@
 ---
 layout: home.njk
 permalink: /
-eleventyComputed:
-  fullTitle: "{{ home.title }}"
-  description: "{{ home.description }}"
 ---
 {%- set phClasses = ["ph-a", "ph-b", "ph-c", "ph-d", "ph-e"] %}
+{%- set sx = home.sections or {} %}
+{%- set upcomingDates = terminy.terminy | upcoming %}
     <!-- AKTUALITY (5 nejnovějších článků ze složky src/aktuality) -->
     <section class="section" id="aktuality">
       <div class="container">
         <div class="section-head">
-          <h2>Aktuality</h2>
-          <a class="more-link" href="/aktuality/">Všechny aktuality</a>
+          <h2>{{ sx.newsTitle or "Aktuality" }}</h2>
+          <a class="more-link" href="/aktuality/">{{ sx.newsMore or "Všechny aktuality" }}</a>
         </div>
         <div class="news-grid">
           {%- for post in collections.aktuality.slice(0, 5) %}
@@ -59,11 +58,12 @@ eleventyComputed:
     <section class="section" id="terminy" aria-labelledby="terminy-nadpis">
       <div class="container">
         <div class="section-head">
-          <h2 id="terminy-nadpis">Nejbližší termíny</h2>
-          <a class="more-link" href="/skolni-rok/">Celý školní rok</a>
+          <h2 id="terminy-nadpis">{{ sx.datesTitle or "Nejbližší termíny" }}</h2>
+          <a class="more-link" href="{{ sx.datesMoreUrl or '/skolni-rok/' }}">{{ sx.datesMore or "Celý školní rok" }}</a>
         </div>
+        {%- if upcomingDates.length %}
         <ul class="dates">
-          {%- for t in terminy.terminy %}
+          {%- for t in upcomingDates %}
           <li>
             <a class="date-card" href="{{ t.url or '/skolni-rok/' }}">
               <time class="date-card-date" datetime="{{ t.date | date('iso') }}"><span class="date-card-day">{{ t.date | date('day') }}</span> <span class="date-card-month">{{ t.date | date('monthGen') }}</span></time>
@@ -73,13 +73,16 @@ eleventyComputed:
           </li>
           {%- endfor %}
         </ul>
+        {%- else %}
+        <p>{{ sx.datesEmpty or "Další termíny zveřejníme brzy." }}</p>
+        {%- endif %}
       </div>
     </section>
 
     <!-- RYCHLÝ KONTAKT (src/_data/site.json) -->
     <section class="contact-band" id="kontakt" aria-labelledby="kontakt-nadpis">
       <div class="container contact-strip">
-        <h2 class="contact-strip-title" id="kontakt-nadpis">Rychlý kontakt</h2>
+        <h2 class="contact-strip-title" id="kontakt-nadpis">{{ sx.contactTitle or "Rychlý kontakt" }}</h2>
         <ul class="contact-strip-list">
           {%- for c in site.quickContacts %}
           <li class="contact-strip-item">
@@ -92,6 +95,6 @@ eleventyComputed:
             <a href="mailto:{{ site.email }}">{{ site.email }}</a>
           </li>
         </ul>
-        <a class="btn contact-strip-btn" href="/kontakty/">Všechny kontakty</a>
+        <a class="btn contact-strip-btn" href="{{ sx.contactMoreUrl or '/kontakty/' }}">{{ sx.contactMore or "Všechny kontakty" }}</a>
       </div>
     </section>

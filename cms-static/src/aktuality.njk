@@ -1,20 +1,18 @@
 ---
 layout: base.njk
-title: Aktuality
-description: Aktuality ZŠ Podbělohorská – pozvánky, novinky a ohlédnutí za školními akcemi podle školních let.
-lead: Novinky, pozvánky a ohlédnutí za akcemi Základní školy Podbělohorská.
-image: https://images.unsplash.com/photo-1545048702-79362596cdc9?auto=format&fit=crop&w=1800&q=60
 permalink: /aktuality/
 isListing: true
 ---
-    <section class="page-head" style="--page-img: url('{{ image }}')">
+    <section class="page-head"{% if aktualityPage.image %} style="--page-img: url('{{ aktualityPage.image }}')"{% endif %}>
       <div class="container">
         <ol class="breadcrumb">
           <li><a href="/">Úvod</a></li>
           <li aria-current="page">{{ title }}</li>
         </ol>
         <h1>{{ title }}</h1>
-        <p class="lead">{{ lead }}</p>
+        {%- if aktualityPage.lead %}
+        <p class="lead">{{ aktualityPage.lead }}</p>
+        {%- endif %}
       </div>
     </section>
 

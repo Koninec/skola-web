@@ -22,27 +22,42 @@ Potřebujete [Node.js](https://nodejs.org/) 18 nebo novější (doporučeno 22).
 ```bash
 cd cms-static
 npm install        # jednou – stáhne Eleventy
-npm start          # web na http://localhost:8080 (sám se obnovuje při změnách)
+npm start          # web na http://localhost:8082 (sám se obnovuje při změnách)
 npm run build      # jen sestaví web do složky _site/
 ```
 
 ### Administrace lokálně (bez přihlašování)
 
-V druhém terminálu spusťte lokální proxy pro Decap CMS:
+Potřebujete **dva terminály**, oba ve složce `cms-static`:
 
 ```bash
-npx decap-server
+npm start          # 1. terminál – web na http://localhost:8082
+npm run cms        # 2. terminál – proxy Decap CMS na portu 8081
 ```
 
-Pak otevřete <http://localhost:8080/admin/>. Díky volbě `local_backend: true` v `src/admin/config.yml`
-se změny zapisují rovnou do souborů v `src/` – hodí se pro vyzkoušení a pro správce webu.
+Pak otevřete <http://localhost:8082/admin/> a klikněte na „Přihlásit“ (lokálně bez hesla).
+Díky volbě `local_backend: true` v `src/admin/config.yml` se změny zapisují rovnou do souborů
+v `src/` a web se do ~1 s přegeneruje a otevřená stránka se sama obnoví.
+
+> **Jak funguje `npm start`:** spouští `scripts/dev.mjs` – sleduje celou složku `src/`, při každé
+> změně (nový článek, úprava, smazání, nastavení) sestaví web **načisto** a obnoví prohlížeč.
+> Vestavěné `eleventy --serve` se nepoužívá, protože na Windows spolehlivě nezachytí soubory,
+> které zapíše decap-server. Server ukončíte **Ctrl+C** v jeho terminálu.
+
+> **Porty:** proxy `decap-server` běží vždy na **8081** (tam ji administrace hledá), proto web
+> běží na 8082. Adresa <http://localhost:8081> sama o sobě ukáže jen „Cannot GET /“ – to je v pořádku.
+>
+> **Složka:** `npm run cms` spouští proxy z kořene repozitáře (`skola-web/`), protože cesty
+> v `config.yml` začínají `cms-static/…` – stejně jako je vidí Netlify/GitHub. Pokud spouštíte
+> `npx decap-server` ručně, spusťte ho v kořeni `skola-web`, ne ve `cms-static`.
 
 ## Zveřejnění na Netlify (doporučeno)
 
-1. **Git repozitář:** nahrajte obsah složky `cms-static` do nového repozitáře na GitHubu
-   (nebo GitLabu). Větev se má jmenovat `main` (případně upravte `branch` v `src/admin/config.yml`).
+1. **Git repozitář:** projekt už je v soukromém repozitáři `Koninec/skola-web` (větev `main`).
+   Web je v podsložce `cms-static/`, proto cesty v `src/admin/config.yml` začínají `cms-static/…`.
 2. **Propojení:** na [app.netlify.com](https://app.netlify.com/) → *Add new site* → *Import an existing project*
-   → vyberte repozitář. Nastavení sestavení se načte ze souboru `netlify.toml`
+   → vyberte repozitář (soukromý repozitář je v pořádku – Netlify si vyžádá přístup).
+   **Base directory nastavte na `cms-static`.** Zbytek se načte ze souboru `cms-static/netlify.toml`
    (příkaz `npm run build`, složka `_site`).
 3. **Identity:** v nastavení webu na Netlify → *Identity* → *Enable Identity*.
    - *Registration preferences* nastavte na **Invite only** (registrovat se mohou jen pozvaní).
@@ -90,16 +105,38 @@ objeví zhruba do minuty.
 3. Nový odstavec můžete napsat i obyčejným textem (oddělený prázdným řádkem nad i pod).
 4. Pole *Popis pro vyhledávače* a *Perex pod nadpisem* jsou texty pro Google a pod nadpisem stránky.
 
-### Změnit menu, kontakty, termíny
+### Co se kde upravuje
 
-- **Nastavení → Kontakty a údaje školy** – adresa, telefony, e-mail, IČ/IZO, datová schránka, odkazy
-  na EduPage / Prahu 5 / Facebook, rychlé kontakty na úvodní stránce a **zvonění** v patičce.
-  Telefon pište ve tvaru `774 115 292` – odkaz pro volání se vytvoří sám.
-- **Nastavení → Menu** – položky hlavního menu a podmenu (podmenu zároveň tvoří boční menu stránek
-  v sekci) a odkazy v patičce. Adresy pište ve tvaru `/kontakty/`.
-- **Nastavení → Nejbližší termíny** – karty s daty na úvodní stránce. Proběhlé termíny smažte.
-- **Nastavení → Úvodní stránka – texty** – hlavní nadpis, dlaždice a blok „O škole“.
-- **Nastavení → Archiv starších aktualit** – seznam nadpisů ze starších školních let.
+| V administraci | Kde se to projeví na webu |
+| --- | --- |
+| **Aktuality** (nadpis, datum, obrázek, text) | vlastní stránka `/aktuality/adresa-z-nadpisu/`; výpis `/aktuality/` ve správném školním roce (září–srpen, nový rok i položka v bočním menu přibudou samy); 5 nejnovějších na úvodní stránce (bez obrázku se použije ilustrační foto). Smazání článek odstraní všude. |
+| Aktuality – *Perex*, *Karta – kratší nadpis / text data / doplněk*, *Vlastní text data* | karta na úvodní stránce, popis pro vyhledávače, datum v článku |
+| **Stránky** (nadpis, popis, perex, obrázek, obsah) | nadpis a drobečková navigace stránky, titulek okna, popis pro Google, fotografie v záhlaví, obsah (HTML i Markdown) |
+| **Nastavení → Kontakty a údaje školy** | hlavička (adresa, telefon, e-mail, EduPage, název a podtitul, logo), patička (adresa, telefony, odkazy EduPage / Praha 5 / Facebook, zvonění, text dole), úvodní stránka (Rychlý kontakt, logo v bloku O škole), stránka Kontakty (box „Adresa a identifikační údaje“: úplný název, IČ, IZO, datová schránka) |
+| **Nastavení → Menu** | hlavní menu i mobilní menu, podmenu, boční menu a drobečková navigace podstránek (podle toho, v čím podmenu stránka je – přejmenování sekce se projeví samo), menu v patičce |
+| **Nastavení → Nejbližší termíny** | karty s daty na úvodní stránce; řadí se podle data a **proběhlé se samy skryjí** (po datu „Do“, jinak po „Datum“) |
+| **Nastavení → Úvodní stránka – texty** | titulek okna a popis úvodní stránky, banner (nadpis, text, tlačítko, obrázek), 4 dlaždice (název, odkaz, obrázek), blok O škole, nadpisy sekcí Aktuality / Termíny / Rychlý kontakt |
+| **Nastavení → Stránka Aktuality – záhlaví** | nadpis, perex, popis a fotografie záhlaví výpisu `/aktuality/`, záhlaví a drobečková navigace článků, tlačítko pod článkem |
+| **Nastavení → Archiv starších aktualit** | sekce „Starší aktuality“ a seznam dokumentů na konci `/aktuality/` a její položky v bočním menu |
+| Média (nahrané obrázky) | ukládají se do `src/assets/uploads/` a na web se kopírují do `/assets/uploads/` |
+
+- Telefon pište ve tvaru `774 115 292` – odkaz pro volání se vytvoří sám. Adresy stránek ve tvaru `/kontakty/`.
+- Do textu kterékoli stránky lze vložit údaj z *Kontakty a údaje školy* zápisem `{{ site.ico }}`,
+  `{{ site.email }}`, `{{ site.phoneOffice | tel }}` (číslo pro odkaz `tel:`) apod. Stránky GDPR a Stížnosti
+  mají identifikační údaje zatím přímo v textu – při změně IČ / datové schránky je upravte i tam.
+- Obsah se zobrazí po uložení a sestavení webu (Netlify, obvykle do minuty). Lokálně (`npm start`) hned.
+
+### Denní sestavení (proběhlé termíny)
+
+Proběhlé termíny se skrývají **při sestavení webu**. Když týden nikdo nic neuloží, web se nesestaví a
+staré termíny by zůstaly vidět. Proto je v repozitáři `.github/workflows/netlify-daily-build.yml`, který
+každou noc (00:15 UTC) zavolá *build hook* Netlify:
+
+1. Netlify → *Site configuration → Build & deploy → Build hooks → Add build hook* (větev `main`) → zkopírujte URL.
+2. GitHub → *Settings → Secrets and variables → Actions → New repository secret*: `NETLIFY_BUILD_HOOK` = ta URL.
+3. Vyzkoušejte: GitHub → *Actions* → „Netlify – denní sestavení“ → *Run workflow*.
+
+Pro test jiného „dneška“ lze sestavit `BUILD_DATE=2027-01-15 npm run build`.
 
 Novou podstránku (nový soubor) přidává správce webu: zkopíruje např. `src/gdpr.md`, upraví
 `title`, `section`, `permalink`, přidá ji do menu a do seznamu `Stránky` v `src/admin/config.yml`.
@@ -109,7 +146,7 @@ Novou podstránku (nový soubor) přidává správce webu: zkopíruje např. `sr
 ```
 cms-static/
 ├── package.json            # skripty: npm start / npm run build
-├── eleventy.config.js      # nastavení Eleventy, filtr `date` (česká data), kolekce aktualit
+├── eleventy.config.js      # nastavení Eleventy, filtry `date` (česká data, pražský čas), `upcoming`, kolekce aktualit
 ├── netlify.toml            # nastavení sestavení pro Netlify
 └── src/
     ├── index.njk           # úvodní stránka (5 nejnovějších aktualit + termíny)
@@ -121,6 +158,7 @@ cms-static/
     │   ├── navigation.json # hlavní menu, podmenu a patička
     │   ├── terminy.json    # „Nejbližší termíny“ na úvodní stránce
     │   ├── home.json       # texty úvodní stránky
+    │   ├── aktualityPage.json # záhlaví výpisu /aktuality/ a článků
     │   └── archiv.json     # seznam starších aktualit
     ├── _includes/
     │   ├── base.njk        # hlavička, menu, patička (společné pro všechny stránky)
@@ -131,4 +169,5 @@ cms-static/
     └── admin/              # Decap CMS: index.html + config.yml
 ```
 
-Výsledný web vzniká ve složce `_site/` (negeneruje se do Gitu).
+Výsledný web vzniká ve složce `_site/` (negeneruje se do Gitu). `npm run build` i `npm start` ji před
+každým sestavením smažou, aby v ní nezůstaly stránky smazaných článků.

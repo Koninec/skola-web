@@ -19,13 +19,13 @@ backend:
 # Vyžaduje OAuth proxy (např. https://github.com/sterlingwes/decap-proxy na Cloudflare Workers).
 # backend:
 #   name: github
-#   repo: NAZEV-UCTU/skola-web
+#   repo: Koninec/skola-web
 #   branch: main
 #   base_url: https://decap-oauth.example.workers.dev
 #   auth_endpoint: auth
 
 # Lokální úpravy bez přihlášení: v jiném terminálu spusťte `npx decap-server`
-# a otevřete http://localhost:8080/admin/ (změny se zapisují přímo do souborů).
+# a otevřete http://localhost:8082/admin/ (změny se zapisují přímo do souborů).
 local_backend: true
 
 locale: cs
@@ -33,7 +33,7 @@ locale: cs
 # display_url: https://www.podbelohorska.cz
 
 # Nahrané obrázky a soubory
-media_folder: "src/assets/uploads"
+media_folder: "cms-static/src/assets/uploads"
 public_folder: "/assets/uploads"
 
 # Adresy nových článků bez diakritiky (Vánoční dílny → vanocni-dilny)
@@ -48,14 +48,14 @@ collections:
     label: "Aktuality"
     label_singular: "Aktualita"
     description: "Novinky a pozvánky. Pět nejnovějších se automaticky zobrazí na úvodní stránce."
-    folder: "src/aktuality"
+    folder: "cms-static/src/aktuality"
     extension: "md"
     format: "frontmatter"
     create: true
     delete: true
     slug: "{{slug}}"
     summary: "{{title}} – {{date | date('D. M. YYYY')}}"
-    sortable_fields: ["date", "title"]
+    sortable_fields: ["date", "title"]   # v administraci: „Seřadit podle → Datum“ (volba se zapamatuje)
     view_groups:
       - { label: "Rok", field: "date", pattern: "\\d{4}" }
     preview_path: "aktuality/{{slug}}/"
@@ -113,7 +113,7 @@ collections:
     editor:
       preview: true
     files:
-      - { name: "kontakty", label: "Kontakty", file: "src/kontakty.md", fields: &page_fields [
+      - { name: "kontakty", label: "Kontakty", file: "cms-static/src/kontakty.md", fields: &page_fields [
           { label: "Šablona", name: "layout", widget: "hidden", default: "page.njk" },
           { label: "Nadpis", name: "title", widget: "string" },
           { label: "Popis pro vyhledávače", name: "description", widget: "text", hint: "1–2 věty, zobrazí se ve výsledcích Googlu." },
@@ -121,25 +121,25 @@ collections:
           { label: "Sekce menu", name: "section", widget: "hidden", required: false },
           { label: "Obrázek v záhlaví", name: "image", widget: "image", required: false, hint: "Široká fotografie na pozadí záhlaví stránky." },
           { label: "Adresa stránky", name: "permalink", widget: "hidden" },
-          { label: "Obsah", name: "body", widget: "markdown", modes: ["raw", "rich_text"] }
+          { label: "Obsah", name: "body", widget: "markdown", modes: ["raw", "rich_text"], hint: "Údaje z Nastavení → Kontakty a údaje školy lze vložit zápisem {{ site.ico }}, {{ site.email }} apod. – na webu se nahradí aktuální hodnotou." }
         ] }
-      - { name: "zakladni-informace", label: "Základní informace", file: "src/zakladni-informace.md", fields: *page_fields }
-      - { name: "gdpr", label: "GDPR", file: "src/gdpr.md", fields: *page_fields }
-      - { name: "stiznosti", label: "Stížnosti", file: "src/stiznosti.md", fields: *page_fields }
-      - { name: "vedeni-skoly", label: "Vedení školy", file: "src/vedeni-skoly.md", fields: *page_fields }
-      - { name: "pedagogicky-sbor", label: "Pedagogický sbor", file: "src/pedagogicky-sbor.md", fields: *page_fields }
-      - { name: "skolni-rok", label: "Školní rok", file: "src/skolni-rok.md", fields: *page_fields }
-      - { name: "druzina", label: "Školní družina", file: "src/druzina.md", fields: *page_fields }
-      - { name: "krouzky", label: "Zájmové kroužky", file: "src/krouzky.md", fields: *page_fields }
-      - { name: "jidelna", label: "Školní jídelna", file: "src/jidelna.md", fields: *page_fields }
-      - { name: "caste-dotazy", label: "Časté dotazy", file: "src/caste-dotazy.md", fields: *page_fields }
-      - { name: "dokumenty", label: "Dokumenty ke stažení", file: "src/dokumenty.md", fields: *page_fields }
-      - { name: "fotogalerie", label: "Fotogalerie", file: "src/fotogalerie.md", fields: *page_fields }
+      - { name: "zakladni-informace", label: "Základní informace", file: "cms-static/src/zakladni-informace.md", fields: *page_fields }
+      - { name: "gdpr", label: "GDPR", file: "cms-static/src/gdpr.md", fields: *page_fields }
+      - { name: "stiznosti", label: "Stížnosti", file: "cms-static/src/stiznosti.md", fields: *page_fields }
+      - { name: "vedeni-skoly", label: "Vedení školy", file: "cms-static/src/vedeni-skoly.md", fields: *page_fields }
+      - { name: "pedagogicky-sbor", label: "Pedagogický sbor", file: "cms-static/src/pedagogicky-sbor.md", fields: *page_fields }
+      - { name: "skolni-rok", label: "Školní rok", file: "cms-static/src/skolni-rok.md", fields: *page_fields }
+      - { name: "druzina", label: "Školní družina", file: "cms-static/src/druzina.md", fields: *page_fields }
+      - { name: "krouzky", label: "Zájmové kroužky", file: "cms-static/src/krouzky.md", fields: *page_fields }
+      - { name: "jidelna", label: "Školní jídelna", file: "cms-static/src/jidelna.md", fields: *page_fields }
+      - { name: "caste-dotazy", label: "Časté dotazy", file: "cms-static/src/caste-dotazy.md", fields: *page_fields }
+      - { name: "dokumenty", label: "Dokumenty ke stažení", file: "cms-static/src/dokumenty.md", fields: *page_fields }
+      - { name: "fotogalerie", label: "Fotogalerie", file: "cms-static/src/fotogalerie.md", fields: *page_fields }
 
   # ------------------------------------------------------------------ NASTAVENÍ
   - name: "nastaveni"
     label: "Nastavení"
-    description: "Kontakty, menu, termíny na úvodní stránce a archiv aktualit."
+    description: "Kontakty, menu, termíny a texty úvodní stránky, záhlaví stránky Aktuality a archiv aktualit."
     create: false
     delete: false
     editor:
@@ -147,22 +147,22 @@ collections:
     files:
       - name: "site"
         label: "Kontakty a údaje školy"
-        file: "src/_data/site.json"
+        file: "cms-static/src/_data/site.json"
         fields:
           - { label: "Krátký název školy", name: "name", widget: "string" }
           - { label: "Podtitul v hlavičce", name: "tagline", widget: "string" }
-          - { label: "Úplný název", name: "fullName", widget: "string" }
+          - { label: "Úplný název", name: "fullName", widget: "string", hint: "Stránka Kontakty – box „Adresa a identifikační údaje“." }
           - { label: "Logo", name: "logo", widget: "image" }
           - { label: "Popis loga", name: "logoAlt", widget: "string" }
-          - { label: "Ulice a číslo", name: "street", widget: "string" }
-          - { label: "PSČ a město", name: "city", widget: "string" }
+          - { label: "Ulice a číslo", name: "street", widget: "string", hint: "Patička a stránka Kontakty." }
+          - { label: "PSČ a město", name: "city", widget: "string", hint: "Patička a stránka Kontakty." }
           - { label: "Adresa v hlavičce (zkrácená)", name: "headerAddress", widget: "string" }
           - { label: "E-mail", name: "email", widget: "string" }
           - { label: "Telefon – kancelář", name: "phoneOffice", widget: "string", hint: "Ve tvaru 774 115 292" }
           - { label: "Telefon – ředitel", name: "phoneDirector", widget: "string" }
-          - { label: "IČ", name: "ico", widget: "string" }
-          - { label: "IZO", name: "izo", widget: "string" }
-          - { label: "Datová schránka", name: "datovaSchranka", widget: "string" }
+          - { label: "IČ", name: "ico", widget: "string", hint: "Stránka Kontakty. (Stránky GDPR a Stížnosti mají údaje přímo v textu.)" }
+          - { label: "IZO", name: "izo", widget: "string", hint: "Stránka Kontakty." }
+          - { label: "Datová schránka", name: "datovaSchranka", widget: "string", hint: "Stránka Kontakty. (Stránky GDPR a Stížnosti mají údaje přímo v textu.)" }
           - { label: "Odkaz EduPage", name: "edupageUrl", widget: "string" }
           - { label: "Odkaz Městská část Praha 5", name: "praha5Url", widget: "string" }
           - { label: "Odkaz Facebook", name: "facebookUrl", widget: "string" }
@@ -184,7 +184,7 @@ collections:
 
       - name: "navigation"
         label: "Menu"
-        file: "src/_data/navigation.json"
+        file: "cms-static/src/_data/navigation.json"
         fields:
           - label: "Hlavní menu"
             name: "menu"
@@ -212,13 +212,13 @@ collections:
 
       - name: "terminy"
         label: "Nejbližší termíny (úvodní stránka)"
-        file: "src/_data/terminy.json"
+        file: "cms-static/src/_data/terminy.json"
         fields:
           - label: "Termíny"
             name: "terminy"
             widget: "list"
             summary: "{{fields.date}} – {{fields.title}}"
-            hint: "Zobrazují se v uvedeném pořadí. Proběhlé termíny smažte."
+            hint: "Řadí se automaticky podle data. Proběhlé termíny (po datu „Do“, jinak po „Datum“) se na webu samy skryjí při nejbližším sestavení webu – smazat je můžete kdykoli."
             fields:
               - { label: "Datum", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true }
               - { label: "Název", name: "title", widget: "string" }
@@ -228,7 +228,7 @@ collections:
 
       - name: "home"
         label: "Úvodní stránka – texty"
-        file: "src/_data/home.json"
+        file: "cms-static/src/_data/home.json"
         fields:
           - { label: "Titulek okna prohlížeče", name: "title", widget: "string" }
           - { label: "Popis pro vyhledávače", name: "description", widget: "text" }
@@ -239,6 +239,7 @@ collections:
               - { label: "Nadpis", name: "title", widget: "string" }
               - { label: "Text", name: "text", widget: "text" }
               - { label: "Text tlačítka", name: "button", widget: "string" }
+              - { label: "Obrázek na pozadí", name: "image", widget: "image", required: false, hint: "Nepovinné. Prázdné = výchozí fotografie." }
           - label: "Dlaždice (4 rychlé odkazy)"
             name: "tiles"
             widget: "list"
@@ -247,6 +248,7 @@ collections:
             fields:
               - { label: "Název", name: "title", widget: "string" }
               - { label: "Adresa", name: "url", widget: "string" }
+              - { label: "Obrázek", name: "image", widget: "image", required: false, hint: "Nepovinné. Prázdné = výchozí fotografie dlaždice." }
           - label: "Blok O škole"
             name: "about"
             widget: "object"
@@ -256,10 +258,34 @@ collections:
               - { label: "Body", name: "points", widget: "list", field: { label: "Bod", name: "point", widget: "string" } }
               - { label: "Text tlačítka", name: "button", widget: "string" }
               - { label: "Odkaz tlačítka", name: "url", widget: "string" }
+          - label: "Nadpisy sekcí"
+            name: "sections"
+            widget: "object"
+            collapsed: true
+            fields:
+              - { label: "Aktuality – nadpis", name: "newsTitle", widget: "string" }
+              - { label: "Aktuality – odkaz na výpis", name: "newsMore", widget: "string" }
+              - { label: "Termíny – nadpis", name: "datesTitle", widget: "string" }
+              - { label: "Termíny – text odkazu", name: "datesMore", widget: "string" }
+              - { label: "Termíny – adresa odkazu", name: "datesMoreUrl", widget: "string" }
+              - { label: "Termíny – text, když žádný termín nezbývá", name: "datesEmpty", widget: "string" }
+              - { label: "Rychlý kontakt – nadpis", name: "contactTitle", widget: "string" }
+              - { label: "Rychlý kontakt – text tlačítka", name: "contactMore", widget: "string" }
+              - { label: "Rychlý kontakt – adresa tlačítka", name: "contactMoreUrl", widget: "string" }
+
+      - name: "aktualityPage"
+        label: "Stránka Aktuality – záhlaví"
+        file: "cms-static/src/_data/aktualityPage.json"
+        fields:
+          - { label: "Nadpis (a drobečková navigace článků)", name: "title", widget: "string" }
+          - { label: "Popis pro vyhledávače", name: "description", widget: "text" }
+          - { label: "Perex pod nadpisem", name: "lead", widget: "text", required: false }
+          - { label: "Obrázek v záhlaví (výpis i články)", name: "image", widget: "image", required: false, hint: "Prázdné = výchozí fotografie." }
+          - { label: "Text tlačítka pod článkem", name: "backLink", widget: "string" }
 
       - name: "archiv"
         label: "Archiv starších aktualit"
-        file: "src/_data/archiv.json"
+        file: "cms-static/src/_data/archiv.json"
         fields:
           - { label: "Nadpis", name: "title", widget: "string" }
           - { label: "Úvodní text", name: "intro", widget: "text", required: false }

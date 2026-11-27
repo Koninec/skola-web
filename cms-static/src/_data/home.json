@@ -34,5 +34,16 @@
     ],
     "button": "Více o škole",
     "url": "/zakladni-informace/"
+  },
+  "sections": {
+    "newsTitle": "Aktuality",
+    "newsMore": "Všechny aktuality",
+    "datesTitle": "Nejbližší termíny",
+    "datesMore": "Celý školní rok",
+    "datesMoreUrl": "/skolni-rok/",
+    "datesEmpty": "Další termíny zveřejníme brzy.",
+    "contactTitle": "Rychlý kontakt",
+    "contactMore": "Všechny kontakty",
+    "contactMoreUrl": "/kontakty/"
   }
 }

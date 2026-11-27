@@ -66,10 +66,10 @@ permalink: /kontakty/
 <div class="contact-grid">
   <div class="contact-card contact-card-wide">
     <p class="contact-role">Škola</p>
-    <h3>Základní škola Praha 5 - Smíchov, Podbělohorská 26/720, příspěvková organizace</h3>
-    <p>Podbělohorská 26/720<br>150 00 Praha 5 - Smíchov</p>
-    <p>E-mail: <a href="mailto:reditelna@podbelohorska.cz">reditelna@podbelohorska.cz</a></p>
-    <p>IČ: 69781885<br>IZO: 600038343<br>Datová schránka: wvsub7w</p>
+    <h3>{{ site.fullName }}</h3>
+    <p>{{ site.street }}<br>{{ site.city }}</p>
+    <p>E-mail: <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+    <p>IČ: {{ site.ico }}<br>IZO: {{ site.izo }}<br>Datová schránka: {{ site.datovaSchranka }}</p>
   </div>
 </div>
 <h2>Kde nás najdete</h2>

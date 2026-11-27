@@ -12,12 +12,48 @@ function toDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-// Školní rok: září–srpen (např. 15. 10. 2026 → 2026/2027)
-function schoolYear(value) {
+// Všechna data se vyhodnocují v pražském čase. Data bez času (2026-09-01 – tak je ukládá CMS)
+// jsou půlnoc UTC, tj. v Praze stále týž den; datum s časem a posunem (…T00:00+02:00) se tak
+// nezařadí omylem o den dřív.
+const TZ = "Europe/Prague";
+const partsFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", weekday: "short",
+});
+const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+function dateParts(d) {
+  const p = Object.fromEntries(partsFormat.formatToParts(d).map((x) => [x.type, x.value]));
+  return { y: Number(p.year), m: Number(p.month) - 1, day: Number(p.day), wd: WEEKDAY_INDEX[p.weekday] };
+}
+const pad = (n) => String(n).padStart(2, "0");
+function isoDay(value) {
   const d = toDate(value);
-  const y = d.getUTCFullYear();
-  const start = d.getUTCMonth() >= 8 ? y : y - 1;
+  if (!d) return "";
+  const { y, m, day } = dateParts(d);
+  return `${y}-${pad(m + 1)}-${pad(day)}`;
+}
+
+// Dnešní datum v Praze (v době sestavení webu). Pro testy lze přepsat proměnnou BUILD_DATE=RRRR-MM-DD.
+function todayIso() {
+  return /^\d{4}-\d{2}-\d{2}$/.test(process.env.BUILD_DATE || "")
+    ? process.env.BUILD_DATE
+    : isoDay(new Date());
+}
+
+// Školní rok: září–srpen (např. 15. 10. 2026 → 2026/2027, 1. 9. 2026 → 2026/2027)
+function schoolYear(value) {
+  const { y, m } = dateParts(toDate(value));
+  const start = m >= 8 ? y : y - 1;
   return { id: `rok-${start}-${start + 1}`, title: `${start}/${start + 1}` };
+}
+
+const escapeHtml = (value) => String(value ?? "")
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function telHref(value) {
+  const digits = String(value || "").replace(/[^\d+]/g, "");
+  if (digits.startsWith("+")) return digits;
+  if (digits.startsWith("00")) return "+" + digits.slice(2);
+  return "+420" + digits;
 }
 
 export default function (eleventyConfig) {
@@ -26,6 +62,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
   eleventyConfig.ignores.add("src/admin/**");
   eleventyConfig.ignores.add("src/assets/**");
+
 
   // Markdown: povolit HTML, vypnout „odsazený kód“ (obsah stránek je odsazené HTML)
   eleventyConfig.amendLibrary("md", (md) => {
@@ -39,12 +76,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("date", (value, format = "default") => {
     const d = toDate(value);
     if (!d) return "";
-    const day = d.getUTCDate();
-    const m = d.getUTCMonth();
-    const y = d.getUTCFullYear();
+    const { y, m, day, wd } = dateParts(d);
     switch (format) {
-      case "iso": return d.toISOString().slice(0, 10);
-      case "weekday": return `${WEEKDAYS[d.getUTCDay()]} ${day}. ${m + 1}. ${y}`;
+      case "iso": return `${y}-${pad(m + 1)}-${pad(day)}`;
+      case "weekday": return `${WEEKDAYS[wd]} ${day}. ${m + 1}. ${y}`;
       case "month": return `${MONTHS[m]} ${y}`;
       case "day": return `${day}.`;
       case "monthGen": return MONTHS_GEN[m];
@@ -54,11 +89,27 @@ export default function (eleventyConfig) {
   });
 
   // "774 115 292" → "+420774115292" (pro odkazy tel:)
-  eleventyConfig.addFilter("tel", (value) => {
-    const digits = String(value || "").replace(/[^\d+]/g, "");
-    if (digits.startsWith("+")) return digits;
-    if (digits.startsWith("00")) return "+" + digits.slice(2);
-    return "+420" + digits;
+  eleventyConfig.addFilter("tel", telHref);
+
+  // Nejbližší termíny: seřadit podle data a skrýt proběhlé (rozhoduje „Do“, jinak „Datum“).
+  // Vyhodnocuje se při sestavení webu – proto denní automatické sestavení (viz README-CMS.md).
+  eleventyConfig.addFilter("upcoming", (list) => {
+    const today = todayIso();
+    return (list || [])
+      .filter((t) => t && toDate(t.date))
+      .filter((t) => (isoDay(t.until) || isoDay(t.date)) >= today)
+      .sort((a, b) => toDate(a.date) - toDate(b.date));
+  });
+
+  // Údaje z „Nastavení → Kontakty a údaje školy“ lze vložit do textu stránky zápisem
+  // {{ site.ico }} nebo {{ site.phoneOffice | tel }} (jen tyto dva tvary, nic jiného se nespouští).
+  eleventyConfig.addPreprocessor("site-placeholders", "md", (data, content) => {
+    if (!content || !content.includes("{{")) return content;
+    return content.replace(/\{\{\s*site\.([A-Za-z0-9_]+)\s*(\|\s*tel\s*)?\}\}/g, (match, key, tel) => {
+      const value = data.site && data.site[key];
+      if (value === undefined || value === null || typeof value === "object") return match;
+      return escapeHtml(tel ? telHref(value) : value);
+    });
   });
 
   // Krátký výtah z HTML obsahu (pro karty aktualit bez vlastního perexu)
@@ -76,9 +127,13 @@ export default function (eleventyConfig) {
     return item.url !== "/" && url.startsWith(item.url);
   });
 
-  // Najde sekci menu podle názvu (front matter `section`)
-  eleventyConfig.addFilter("navSection", (menu, title) =>
-    (menu || []).find((item) => item.title === title));
+  // Najde sekci menu pro stránku: přednostně tu, jejíž podmenu obsahuje adresu stránky
+  // (funguje i po přejmenování nebo přesunu položek v CMS), jinak podle názvu z front matter `section`.
+  eleventyConfig.addFilter("navSection", (menu, url, title) => {
+    const items = menu || [];
+    return items.find((item) => (item.children || []).some((c) => c.url === url))
+      || (title ? items.find((item) => item.title === title) : undefined);
+  });
 
   eleventyConfig.addFilter("schoolYear", schoolYear);
 
