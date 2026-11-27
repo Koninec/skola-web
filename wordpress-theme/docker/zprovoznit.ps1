@@ -103,8 +103,18 @@ if (-not $installed) {
     }
     Invoke-Wp rewrite flush --hard | Out-Null
 } else {
-    Write-Host '==> WordPress už je nainstalovaný – jen jsem ho spustil.'
+    Write-Host '==> WordPress už je nainstalovaný.'
 }
+
+# Při každém spuštění: nejnovější WordPress a překlady, žádné nepoužívané pluginy
+# (šablona žádný plugin nepotřebuje – méně kódu = menší riziko).
+Write-Host '==> Kontroluji aktualizace WordPressu…'
+Invoke-Wp core update | Out-Null
+Invoke-Wp core update-db | Out-Null
+Test-Wp language core update | Out-Null
+Test-Wp plugin delete akismet hello wordpress-importer | Out-Null
+$version = "$(Invoke-Wp core version)".Trim()
+Write-Host "    WordPress $version, pluginy: žádné"
 
 Write-Host ''
 Write-Host "Hotovo. Web:            $Url/"
