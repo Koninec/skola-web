@@ -38,3 +38,27 @@ permalink: /gdpr/
     <p>Adresa pro osobní jednání:<br>Úřad městské části Praha 5<br>Štefánikova 236/13, 246/15<br>150 22 Praha 5<br>kancelář č. 209</p>
   </div>
 </div>
+
+<h2 id="osobni-udaje-na-webu">Osobní údaje na tomto webu</h2>
+
+<h3 id="navsteva-webu">Návštěva webu a hosting</h3>
+<p>Web nepoužívá analytické ani reklamní cookies, neobsahuje měření návštěvnosti a nesleduje návštěvníky. Prohlížeči návštěvníka neukládá žádné cookies ani jiná data (localStorage), takže souhlas s cookies není potřeba.</p>
+<p>Web je umístěn u poskytovatele hostingu <strong>Netlify, Inc.</strong> (USA). Při zobrazení stránky zpracovává poskytovatel hostingu v provozních záznamech IP adresu a technické údaje o prohlížeči a požadavku (např. čas, adresu stránky). Účelem je zajištění provozu a bezpečnosti webu; právním základem je plnění úkolu ve veřejném zájmu (čl. 6 odst. 1 písm. e) Nařízení). Netlify je zpracovatelem osobních údajů pro školu.</p>
+<p><mark>[DOPLNÍ ŠKOLA: smlouva o zpracování osobních údajů (DPA) s Netlify uzavřena dne … na účtu školy; právní titul předání do USA (rámec EU–USA pro ochranu osobních údajů – ověřit certifikaci na dataprivacyframework.gov – nebo standardní smluvní doložky); doba uchování provozních záznamů podle smlouvy s Netlify]</mark></p>
+
+<h3 id="externi-zdroje">Obsah načítaný od jiných poskytovatelů</h3>
+<p>Některé části stránek načítá prohlížeč návštěvníka přímo ze serverů jiných poskytovatelů. Tito poskytovatelé při tom získají IP adresu návštěvníka a technické údaje o prohlížeči (případně adresu stránky, ze které byl obsah vyžádán) a zpracovávají je podle vlastních pravidel:</p>
+<ul class="check-list">
+  <li><strong>Písmo Noto Sans</strong> ze služby Google Fonts (servery fonts.googleapis.com a fonts.gstatic.com společnosti Google) – na všech stránkách.</li>
+  <li><strong>Ilustrační fotografie</strong> ze služby Unsplash (server images.unsplash.com) – v záhlaví stránek a na úvodní stránce.</li>
+  <li><strong>Mapa</strong> ze služby OpenStreetMap (server www.openstreetmap.org, provozuje OpenStreetMap Foundation, Spojené království) – jen na stránce <a href="/kontakty/">Kontakty</a>.</li>
+</ul>
+
+<h3 id="sprava-obsahu">Správa obsahu webu (redaktoři)</h3>
+<p>Obsah webu je uložen v repozitáři ve službě <strong>GitHub</strong> (GitHub, Inc., USA). Redaktoři webu se do administrace přihlašují svým účtem GitHub; přihlášení zprostředkuje Netlify. Při ukládání změn se v historii repozitáře zaznamenává jméno nebo uživatelské jméno a e-mail redaktora a čas změny. Po přihlášení se v prohlížeči redaktora ukládá přihlašovací token – jde o technicky nezbytné úložiště pro službu, o kterou redaktor sám požádal, souhlas proto není potřeba. Návštěvníků webu se to netýká. GitHub je zpracovatelem osobních údajů pro školu.</p>
+<p><mark>[DOPLNÍ ŠKOLA: smlouva o zpracování osobních údajů (DPA) s GitHub uzavřena dne … na účtu (organizaci) školy; právní titul předání do USA; zápis agendy „Web školy“ do záznamů o činnostech zpracování]</mark></p>
+
+<h3 id="odkazy-a-zverejnovane-udaje">Odkazy na jiné weby a zveřejňované údaje</h3>
+<p>Odkazy na Facebook, Rajče.net, EduPage, Stravu.cz, Mapy.cz a další weby vedou na stránky jiných provozovatelů, kteří zpracovávají osobní údaje podle vlastních pravidel. Údaje se jim předávají až po kliknutí na odkaz.</p>
+<p>Na webu zveřejňujeme jména a pracovní kontakty zaměstnanců školy a členů školské rady v rozsahu nezbytném pro komunikaci s rodiči a veřejností (čl. 6 odst. 1 písm. e) Nařízení).</p>
+<p><mark>[DOPLNÍ ŠKOLA: potvrdit a doplnit pravidla zveřejňování fotografií žáků – např. „Fotografie žáků zveřejňujeme jen se souhlasem zákonných zástupců.“]</mark></p>

@@ -144,6 +144,63 @@ export default function (eleventyConfig) {
     });
   });
 
+  // Seznamy z „Nastavení → Povinné informace – žádosti (InfZ)“ (src/_data/infz.json) – zápis
+  // na samostatném řádku textu stránky:
+  //   {{ infz.vyrocniZpravy }}        → seznam výročních zpráv podle § 18 zákona č. 106/1999 Sb.
+  //   {{ infz.poskytnuteInformace }}  → tabulka informací poskytnutých na žádost (§ 5 odst. 3)
+  // Prázdný seznam zobrazí text pro prázdný stav.
+  const infzHref = (item) => {
+    const href = String((item && (item.soubor || item.url)) || "").trim();
+    return href ? escapeHtml(href.replace(/ /g, "%20")) : "";
+  };
+  const infzBadge = (href) => (/\.pdf($|[?#])/i.test(href) ? "PDF" : "Web");
+  const INFZ_RENDER = {
+    vyrocniZpravy(list) {
+      const items = list
+        .filter((z) => z && (z.rok || z.nazev))
+        .sort((a, b) => String(b.rok || "").localeCompare(String(a.rok || ""), "cs", { numeric: true }));
+      if (!items.length) {
+        return '<p><mark>[DOPLNÍ ŠKOLA: výroční zprávy o činnosti v oblasti poskytování informací za roky 2023–2025 (i nulové, např. „0 žádostí“) – vložte je v administraci: Nastavení → Povinné informace – žádosti (InfZ)]</mark></p>';
+      }
+      return '<ul class="doc-list">' + items.map((z) => {
+        const label = `${escapeHtml(z.nazev || "Výroční zpráva o činnosti v oblasti poskytování informací")}${z.rok ? ` za rok ${escapeHtml(z.rok)}` : ""}`;
+        const href = infzHref(z);
+        return href
+          ? `<li><a href="${href}"><span class="doc-badge">${infzBadge(href)}</span> ${label}</a></li>`
+          : `<li>${label} <mark>[DOPLNÍ ŠKOLA: soubor nebo odkaz]</mark></li>`;
+      }).join("") + "</ul>";
+    },
+    poskytnuteInformace(list) {
+      const items = list
+        .filter((i) => i && (i.predmet || i.datum))
+        .sort((a, b) => (toDate(b.datum) || 0) - (toDate(a.datum) || 0));
+      if (!items.length) {
+        return "<p>Zatím zde nejsou zveřejněny žádné informace poskytnuté na žádost.</p>";
+      }
+      const rows = items.map((i) => {
+        const d = toDate(i.datum);
+        const date = d ? (({ y, m, day }) => `${day}. ${m + 1}. ${y}`)(dateParts(d)) : "";
+        const href = infzHref(i);
+        const parts = [];
+        if (i.text) parts.push(escapeHtml(i.text).replace(/\r?\n/g, "<br>"));
+        if (href) parts.push(`<a href="${href}">${infzBadge(href) === "PDF" ? "Odpověď (PDF)" : "Odpověď"}</a>`);
+        return `<tr><td>${d ? `<time datetime="${isoDay(d)}">${date}</time>` : ""}</td>`
+          + `<th scope="row">${escapeHtml(i.predmet || "")}</th><td>${parts.join("<br>")}</td></tr>`;
+      }).join("");
+      return '<div class="table-wrap"><table class="data-table">'
+        + '<caption class="visually-hidden">Informace poskytnuté na žádost</caption>'
+        + '<thead><tr><th scope="col">Datum poskytnutí</th><th scope="col">Předmět žádosti</th><th scope="col">Poskytnutá informace</th></tr></thead>'
+        + `<tbody>${rows}</tbody></table></div>`;
+    },
+  };
+  eleventyConfig.addPreprocessor("infz-placeholders", "md", (data, content) => {
+    if (!content || !content.includes("{{")) return content;
+    return content.replace(/\{\{\s*infz\.(vyrocniZpravy|poskytnuteInformace)\s*\}\}/g, (match, key) => {
+      const list = data.infz && data.infz[key];
+      return Array.isArray(list) ? INFZ_RENDER[key](list) : INFZ_RENDER[key]([]);
+    });
+  });
+
   // Zástupná fotka karty aktuality (ph-a … ph-e) – vybírá se podle adresy článku, ne podle pořadí,
   // takže se po přidání nového článku u starších nemění.
   eleventyConfig.addFilter("phFor", (slug) => {
