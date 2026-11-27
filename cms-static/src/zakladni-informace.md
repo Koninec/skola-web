@@ -47,55 +47,55 @@ permalink: /zakladni-informace/
 </div>
 <h2>Školní vzdělávací programy</h2>
 <ul class="doc-list">
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/skolni_vzdelavaci_program.pdf"><span class="doc-badge">PDF</span> Školní vzdělávací program „Dobrý začátek vede k dobrému konci“</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/svp_pro_sd.pdf"><span class="doc-badge">PDF</span> Školní vzdělávací program ŠD</a></li>
+  <li><a href="/ke-stazeni/skolni_vzdelavaci_program.pdf"><span class="doc-badge">PDF</span> Školní vzdělávací program „Dobrý začátek vede k dobrému konci“</a></li>
+  <li><a href="/ke-stazeni/svp_pro_sd.pdf"><span class="doc-badge">PDF</span> Školní vzdělávací program ŠD</a></li>
 </ul>
 <h2>Výroční zprávy</h2>
 <ul class="doc-list">
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/vyrocni_zprava2526.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2025-26</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/vyrocni_zprava2425.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2024-25</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/vyrocni_zprava2324.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2023-24</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/vyrocni_zprava2223.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2022-23</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/vyrocni_zprava2122.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2021-22</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/vyrocni_zprava2021.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2020-21</a></li>
+  <li><a href="/ke-stazeni/vyrocni_zprava2526.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2025-26</a></li>
+  <li><a href="/ke-stazeni/vyrocni_zprava2425.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2024-25</a></li>
+  <li><a href="/ke-stazeni/vyrocni_zprava2324.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2023-24</a></li>
+  <li><a href="/ke-stazeni/vyrocni_zprava2223.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2022-23</a></li>
+  <li><a href="/ke-stazeni/vyrocni_zprava2122.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2021-22</a></li>
+  <li><a href="/ke-stazeni/vyrocni_zprava2021.pdf"><span class="doc-badge">PDF</span> Výroční zpráva 2020-21</a></li>
 </ul>
 <h2>Ekonomické ukazatele</h2>
 <h3>Rozpočty</h3>
 <ul class="doc-list">
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/rozpocet_2026.pdf"><span class="doc-badge">PDF</span> Rozpočet na rok 2026</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/rozpocet_2025.pdf"><span class="doc-badge">PDF</span> Rozpočet na rok 2025</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/rozpocet_2024.pdf"><span class="doc-badge">PDF</span> Rozpočet na rok 2024</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/rozpocet_2023.pdf"><span class="doc-badge">PDF</span> Rozpočet na rok 2023</a></li>
+  <li><a href="/ke-stazeni/rozpocet_2026.pdf"><span class="doc-badge">PDF</span> Rozpočet na rok 2026</a></li>
+  <li><a href="/ke-stazeni/rozpocet_2025.pdf"><span class="doc-badge">PDF</span> Rozpočet na rok 2025</a></li>
+  <li><a href="/ke-stazeni/rozpocet_2024.pdf"><span class="doc-badge">PDF</span> Rozpočet na rok 2024</a></li>
+  <li><a href="/ke-stazeni/rozpocet_2023.pdf"><span class="doc-badge">PDF</span> Rozpočet na rok 2023</a></li>
 </ul>
 <h3>Střednědobé výhledy</h3>
 <ul class="doc-list">
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/strednedoby_vyhled_2027_2028.pdf"><span class="doc-badge">PDF</span> Střednědobý výhled 2027-2028</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/strednedoby_vyhled_2026_2027.pdf"><span class="doc-badge">PDF</span> Střednědobý výhled 2026-2027</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/strednedoby_vyhled_2025_2026.pdf"><span class="doc-badge">PDF</span> Střednědobý výhled 2025-2026</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/strednedoby_vyhled_2024_2025.pdf"><span class="doc-badge">PDF</span> Střednědobý výhled 2024-2025</a></li>
+  <li><a href="/ke-stazeni/strednedoby_vyhled_2027_2028.pdf"><span class="doc-badge">PDF</span> Střednědobý výhled 2027-2028</a></li>
+  <li><a href="/ke-stazeni/strednedoby_vyhled_2026_2027.pdf"><span class="doc-badge">PDF</span> Střednědobý výhled 2026-2027</a></li>
+  <li><a href="/ke-stazeni/strednedoby_vyhled_2025_2026.pdf"><span class="doc-badge">PDF</span> Střednědobý výhled 2025-2026</a></li>
+  <li><a href="/ke-stazeni/strednedoby_vyhled_2024_2025.pdf"><span class="doc-badge">PDF</span> Střednědobý výhled 2024-2025</a></li>
 </ul>
 <h2>Minimální preventivní program</h2>
 <ul class="doc-list">
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/minimalni_preventivni_program_2024_2025.pdf"><span class="doc-badge">PDF</span> Minimální preventivní program – rok 2024-2025</a></li>
+  <li><a href="/ke-stazeni/minimalni_preventivni_program_2024_2025.pdf"><span class="doc-badge">PDF</span> Minimální preventivní program – rok 2024-2025</a></li>
 </ul>
 <h2>Stanovení výše úplaty za zájmové vzdělávání ve školních družinách pro školní rok 2026/2027</h2>
 <ul class="doc-list">
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/Stanoveni_vyse_uplaty_za_predskolni_gvzdelavani_26_27.pdf"><span class="doc-badge">PDF</span> Usnesení RMČ/23/464/2026</a></li>
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/Vyse_uplaty_za_predskolni_vzdelavani_26_27.pdf"><span class="doc-badge">PDF</span> Výše úplaty za předškolní vzdělávání a školské služby na školní rok 2026/2027</a></li>
+  <li><a href="/ke-stazeni/Stanoveni_vyse_uplaty_za_predskolni_gvzdelavani_26_27.pdf"><span class="doc-badge">PDF</span> Usnesení RMČ/23/464/2026</a></li>
+  <li><a href="/ke-stazeni/Vyse_uplaty_za_predskolni_vzdelavani_26_27.pdf"><span class="doc-badge">PDF</span> Výše úplaty za předškolní vzdělávání a školské služby na školní rok 2026/2027</a></li>
 </ul>
 <h2>Projekty spolufinancované EU</h2>
 <div class="panel">
   <h3>PROJEKT Šablony II OPJAK – ZŠ Podbělohorská</h3>
   <p>je spolufinancován Evropskou unií.</p>
   <p>Cílem projektu je personální podpora školního asistenta v ZŠ, vzdělávání pedagogů, realizace inovativního vzdělávání žáků v ZŠ a doučování v ŠD.</p>
-  <p><img src="https://www.podbelohorska.cz/pic/spolufinancovano_eu2024.png" alt="Spolufinancováno Evropskou unií" loading="lazy"></p>
+  <p><img src="/pic/spolufinancovano_eu2024.png" alt="Spolufinancováno Evropskou unií" loading="lazy"></p>
 </div>
 <div class="panel">
   <h3>PROJEKT Šablony I – ZŠ Podbělohorská</h3>
   <p>byl spolufinancován Evropskou unií.</p>
   <p>Cílem projektu je rozvoj v oblastech, které škola/školské zařízení určí jako prioritní pro svůj rozvoj a budoucí směřování.<br>
     Registrační číslo projektu: CZ.02.02.XX/00/22_002/0007658</p>
-  <p><img src="https://www.podbelohorska.cz/pic/spolufinancovano_eu2024.png" alt="Spolufinancováno Evropskou unií" loading="lazy"></p>
-  <p><img src="https://www.podbelohorska.cz/pic/Vzor%20publicity%20cil%20172%20distancni%20vyuka%202024.png" alt="Plakát povinné publicity EU – distanční výuka (2024)" loading="lazy"></p>
-  <p><img src="https://www.podbelohorska.cz/pic/Vzor%20publicity%20cil%20173%20a%20174%20soucasne%202024.png" alt="Plakát povinné publicity EU (2024)" loading="lazy"></p>
+  <p><img src="/pic/spolufinancovano_eu2024.png" alt="Spolufinancováno Evropskou unií" loading="lazy"></p>
+  <p><img src="/pic/Vzor%20publicity%20cil%20172%20distancni%20vyuka%202024.png" alt="Plakát povinné publicity EU – distanční výuka (2024)" loading="lazy"></p>
+  <p><img src="/pic/Vzor%20publicity%20cil%20173%20a%20174%20soucasne%202024.png" alt="Plakát povinné publicity EU (2024)" loading="lazy"></p>
 </div>

@@ -19,7 +19,7 @@
         {
           "date": "",
           "datetime": "",
-          "text": "Usnesení Rady MČ Praha 5 ke stanovení výše úplaty za předškolní vzdělávání a zájmové vzdělávání ve ŠD pro školní rok 2025/2026 (<a href=\"https://www.podbelohorska.cz/ke-stazeni/Usneseni%20-%20vyse%20uplaty%2025-26.pdf\">PDF</a>)"
+          "text": "Usnesení Rady MČ Praha 5 ke stanovení výše úplaty za předškolní vzdělávání a zájmové vzdělávání ve ŠD pro školní rok 2025/2026 (<a href=\"/ke-stazeni/Usneseni%20-%20vyse%20uplaty%2025-26.pdf\">PDF</a>)"
         },
         {
           "date": "",
@@ -497,7 +497,7 @@
         {
           "date": "13. 4. 2022",
           "datetime": "2022-04-13",
-          "text": "Účet MČ Praha 5 „Pětka dětem z Ukrajiny“ (<a href=\"https://www.podbelohorska.cz/ke-stazeni/petka%20detem%20z%20ukrajiny%2013.%204.%202022.pdf\">PDF</a>)"
+          "text": "Účet MČ Praha 5 „Pětka dětem z Ukrajiny“ (<a href=\"/ke-stazeni/petka%20detem%20z%20ukrajiny%2013.%204.%202022.pdf\">PDF</a>)"
         },
         {
           "date": "3. 6. 2022",
@@ -653,7 +653,7 @@
         {
           "date": "konec šk. roku 2020/2021",
           "datetime": "",
-          "text": "Výsledky anonymního dotazníkového šetření mezi rodiči žáků 1. a 2. ročníků (<a href=\"https://www.podbelohorska.cz/ke-stazeni/vyhonoceni%201.7.2021.pdf\">PDF</a>)"
+          "text": "Výsledky anonymního dotazníkového šetření mezi rodiči žáků 1. a 2. ročníků (<a href=\"/ke-stazeni/vyhonoceni%201.7.2021.pdf\">PDF</a>)"
         },
         {
           "date": "7. 6. 2021",
@@ -1441,25 +1441,25 @@
   "docs_title": "Odkazy na dokumenty ve starších aktualitách",
   "docs": [
     {
-      "url": "https://www.podbelohorska.cz/ke-stazeni/Usneseni%20-%20vyse%20uplaty%2025-26.pdf",
+      "url": "/ke-stazeni/Usneseni%20-%20vyse%20uplaty%2025-26.pdf",
       "badge": "PDF",
       "title": "Usnesení RMČ Praha 5 – výše úplaty 2025/26",
       "meta": ""
     },
     {
-      "url": "https://www.podbelohorska.cz/ke-stazeni/Vyse%20uplaty%20za%20predskovlni%20vzdelavani25-26.pdf",
+      "url": "/ke-stazeni/Vyse%20uplaty%20za%20predskovlni%20vzdelavani25-26.pdf",
       "badge": "PDF",
       "title": "Výše úplaty za předškolní vzdělávání a školské služby 2025/26",
       "meta": ""
     },
     {
-      "url": "https://www.podbelohorska.cz/ke-stazeni/petka%20detem%20z%20ukrajiny%2013.%204.%202022.pdf",
+      "url": "/ke-stazeni/petka%20detem%20z%20ukrajiny%2013.%204.%202022.pdf",
       "badge": "PDF",
       "title": "Pětka dětem z Ukrajiny",
       "meta": "13. 4. 2022"
     },
     {
-      "url": "https://www.podbelohorska.cz/ke-stazeni/vyhonoceni%201.7.2021.pdf",
+      "url": "/ke-stazeni/vyhonoceni%201.7.2021.pdf",
       "badge": "PDF",
       "title": "Vyhodnocení dotazníkového šetření",
       "meta": "1. 7. 2021"

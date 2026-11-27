@@ -63,6 +63,16 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("src/admin/**");
   eleventyConfig.ignores.add("src/assets/**");
 
+  // Dokumenty (PDF) a obrázky převzaté ze starého webu – stejné adresy /ke-stazeni/… a /pic/…
+  // jako dřív, takže staré odkazy na dokumenty fungují i na novém webu (viz README-CMS.md)
+  eleventyConfig.addPassthroughCopy({ "src/ke-stazeni": "ke-stazeni" });
+  eleventyConfig.addPassthroughCopy({ "src/pic": "pic" });
+  eleventyConfig.ignores.add("src/ke-stazeni/**");
+  eleventyConfig.ignores.add("src/pic/**");
+
+  // Přesměrování starých adres (*.php) – Netlify čte soubor _redirects z publikované složky
+  eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
+
 
   // Markdown: povolit HTML, vypnout „odsazený kód“ (obsah stránek je odsazené HTML)
   eleventyConfig.amendLibrary("md", (md) => {

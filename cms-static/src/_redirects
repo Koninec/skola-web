@@ -1,0 +1,17 @@
+# Přesměrování adres starého webu (PHP) na nové stránky – Netlify čte tento soubor
+# z publikované složky _site (kopíruje se tam beze změny, viz eleventy.config.js).
+# Dokumenty /ke-stazeni/… a obrázky /pic/… mají stejné adresy jako dřív, přesměrování nepotřebují.
+/index.php                /                      301
+/kontakty.php             /kontakty/             301
+/zakladni-informace.php   /zakladni-informace/   301
+/gdpr.php                 /gdpr/                 301
+/stiznosti.php            /stiznosti/            301
+/vedeni-skoly.php         /vedeni-skoly/         301
+/pedagogicky-sbor.php     /pedagogicky-sbor/     301
+/skolni-rok.php           /skolni-rok/           301
+/druzina.php              /druzina/              301
+/krouzky.php              /krouzky/              301
+/jidelna.php              /jidelna/              301
+/caste-dotazy.php         /caste-dotazy/         301
+/ke-stazeni.php           /dokumenty/            301
+/galerie.php              /fotogalerie/          301

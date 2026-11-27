@@ -8,7 +8,8 @@
         { "title": "Kontakty", "url": "/kontakty/" },
         { "title": "Základní informace", "url": "/zakladni-informace/" },
         { "title": "GDPR", "url": "/gdpr/" },
-        { "title": "Stížnosti", "url": "/stiznosti/" }
+        { "title": "Stížnosti", "url": "/stiznosti/" },
+        { "title": "Povinně zveřejňované informace", "url": "/povinne-zverejnovane-informace/" }
       ]
     },
     {
@@ -41,6 +42,8 @@
     { "title": "Info pro rodiče", "url": "/skolni-rok/" },
     { "title": "Dokumenty ke stažení", "url": "/dokumenty/" },
     { "title": "Fotogalerie", "url": "/fotogalerie/" },
-    { "title": "GDPR", "url": "/gdpr/" }
+    { "title": "GDPR", "url": "/gdpr/" },
+    { "title": "Povinně zveřejňované informace", "url": "/povinne-zverejnovane-informace/" },
+    { "title": "Prohlášení o přístupnosti", "url": "/prohlaseni-o-pristupnosti/" }
   ]
 }

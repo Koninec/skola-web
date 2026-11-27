@@ -143,6 +143,22 @@ Pro test jiného „dneška“ lze sestavit `BUILD_DATE=2027-01-15 npm run build
 Novou podstránku (nový soubor) přidává správce webu: zkopíruje např. `src/gdpr.md`, upraví
 `title`, `section`, `permalink`, přidá ji do menu a do seznamu `Stránky` v `src/admin/config.yml`.
 
+### Dokumenty ke stažení (PDF) a staré adresy
+
+Všechny dokumenty (ŠVP, výroční zprávy, rozpočty, střednědobé výhledy, školní řád, sazebník, GDPR…)
+jsou uložené přímo v projektu ve složce **`src/ke-stazeni/`**, obrázky ze starého webu (logo, plakáty
+publicity EU) v **`src/pic/`**. Kopírují se beze změny na adresy `/ke-stazeni/<název souboru>` a
+`/pic/<název>` – **stejné adresy jako na starém webu**, takže dosavadní odkazy na dokumenty fungují dál.
+Soubory proto nepřejmenovávejte. Škola je musí mít zveřejněné dálkovým přístupem (školský zákon,
+InfZ, rozpočtová pravidla) – nemažte je bez náhrady.
+
+Nový dokument: soubor PDF vložte do `src/ke-stazeni/` (název nejlépe bez diakritiky a mezer, např.
+`rozpocet_2027.pdf`), commitněte ho do repozitáře a na stránce na něj odkažte
+`<a href="/ke-stazeni/rozpocet_2027.pdf">…</a>` (mezery v názvu se v odkazu píší jako `%20`).
+
+Staré adresy stránek (`/kontakty.php`, `/ke-stazeni.php`, `/galerie.php` …) trvale (301) přesměrovává
+soubor `src/_redirects` – Netlify ho čte z publikované složky `_site/`.
+
 ## Struktura projektu
 
 ```
@@ -168,6 +184,9 @@ cms-static/
     │   ├── article.njk     # detail aktuality
     │   └── home.njk        # úvodní banner a dlaždice
     ├── assets/             # style.css, script.js, uploads/ (obrázky nahrané z CMS)
+    ├── ke-stazeni/         # dokumenty PDF (adresy /ke-stazeni/… jako na starém webu)
+    ├── pic/                # logo a obrázky ze starého webu (/pic/…)
+    ├── _redirects          # přesměrování starých adres *.php (Netlify)
     └── admin/              # Decap CMS: index.html + config.yml
 ```
 

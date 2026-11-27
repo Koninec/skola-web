@@ -13,7 +13,7 @@ permalink: /gdpr/
 <p>V relevantních případech je možné se na školu obracet za účelem uplatnění práva na přístup k osobním údajům, jejich opravu nebo výmaz, popřípadě omezení zpracování, vznést námitku proti zpracování, jakož i při uplatnění práva na přenositelnost údajů a dalších práv podle Nařízení. Rovněž se mohou subjekty údajů a jejich zákonní zástupci v případě údajů zpracovávaných na základě souhlasu na školu obracet za účelem odvolání souhlasu podle článku 7 odst. 3 Nařízení. Informace o Vašich právech a problematice oblasti ochrany osobních údajů naleznete v Prohlášení – poučení o zpracování osobních údajů (ke stažení níže).</p>
 <p>Za účelem splnění uvedených povinností škola jmenovala pověřence pro ochranu osobních údajů a v souladu s Nařízením informuje subjekty údajů o jejich právech, jejichž výkon je upraven vnitřním organizačním předpisem.</p>
 <ul class="doc-list">
-  <li><a href="https://www.podbelohorska.cz/ke-stazeni/prohlaseni%20-%20pouceni%20o%20zpracovani%20osobnich%20udaju.pdf"><span class="doc-badge">PDF</span> Prohlášení – poučení o zpracování osobních údajů</a></li>
+  <li><a href="/ke-stazeni/prohlaseni%20-%20pouceni%20o%20zpracovani%20osobnich%20udaju.pdf"><span class="doc-badge">PDF</span> Prohlášení – poučení o zpracování osobních údajů</a></li>
 </ul>
 <div class="two-col">
   <div class="panel">

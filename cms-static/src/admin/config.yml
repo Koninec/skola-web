@@ -126,6 +126,7 @@ collections:
       - { name: "zakladni-informace", label: "Základní informace", file: "cms-static/src/zakladni-informace.md", fields: *page_fields }
       - { name: "gdpr", label: "GDPR", file: "cms-static/src/gdpr.md", fields: *page_fields }
       - { name: "stiznosti", label: "Stížnosti", file: "cms-static/src/stiznosti.md", fields: *page_fields }
+      - { name: "povinne-zverejnovane-informace", label: "Povinně zveřejňované informace", file: "cms-static/src/povinne-zverejnovane-informace.md", fields: *page_fields }
       - { name: "vedeni-skoly", label: "Vedení školy", file: "cms-static/src/vedeni-skoly.md", fields: *page_fields }
       - { name: "pedagogicky-sbor", label: "Pedagogický sbor", file: "cms-static/src/pedagogicky-sbor.md", fields: *page_fields }
       - { name: "skolni-rok", label: "Školní rok", file: "cms-static/src/skolni-rok.md", fields: *page_fields }
@@ -135,6 +136,7 @@ collections:
       - { name: "caste-dotazy", label: "Časté dotazy", file: "cms-static/src/caste-dotazy.md", fields: *page_fields }
       - { name: "dokumenty", label: "Dokumenty ke stažení", file: "cms-static/src/dokumenty.md", fields: *page_fields }
       - { name: "fotogalerie", label: "Fotogalerie", file: "cms-static/src/fotogalerie.md", fields: *page_fields }
+      - { name: "prohlaseni-o-pristupnosti", label: "Prohlášení o přístupnosti", file: "cms-static/src/prohlaseni-o-pristupnosti.md", fields: *page_fields }
 
   # ------------------------------------------------------------------ NASTAVENÍ
   - name: "nastaveni"
