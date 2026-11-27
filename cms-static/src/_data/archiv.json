@@ -354,9 +354,9 @@
           "text": "Duben – měsíc bezpečnosti ve školní družině"
         },
         {
-          "date": "3.",
+          "date": "3.–5. 4. 2023",
           "datetime": "",
-          "text": "5. 4. 2023 – Barevné dny před Velikonocemi"
+          "text": "Barevné dny před Velikonocemi"
         },
         {
           "date": "28. 3. 2023",
@@ -404,9 +404,9 @@
           "text": "Florbalový turnaj"
         },
         {
-          "date": "6.",
+          "date": "6.–9. 12. 2022",
           "datetime": "",
-          "text": "9. 12. 2022 – Projekt „Paleodílny“"
+          "text": "Projekt „Paleodílny“"
         },
         {
           "date": "6. 12. 2022",
@@ -535,9 +535,9 @@
           "text": "Velikonoce v hornickém domku"
         },
         {
-          "date": "4.",
+          "date": "4.–8. 4. 2022",
           "datetime": "",
-          "text": "8. 4. 2022 – Tvořivé dílny v Klubu Klamovka"
+          "text": "Tvořivé dílny v Klubu Klamovka"
         },
         {
           "date": "30. 3. 2022",
@@ -550,9 +550,9 @@
           "text": "Den otevřených dveří"
         },
         {
-          "date": "7.",
+          "date": "7.–11. 2. 2022",
           "datetime": "",
-          "text": "11. 2. 2022 – Barevný týden inspirovaný XXIV. zimní olympiádou"
+          "text": "Barevný týden inspirovaný XXIV. zimní olympiádou"
         },
         {
           "date": "1. 2. 2022",
@@ -678,7 +678,7 @@
         {
           "date": "duben 2021",
           "datetime": "2021-04",
-          "text": "<a href=\"https://www.zpravodajpatak.cz/\">Zpravodaj Páťák</a>"
+          "text": "Zpravodaj Páťák (již není dostupné)"
         },
         {
           "date": "",
@@ -802,9 +802,9 @@
           "text": "Matematická olympiáda"
         },
         {
-          "date": "15.",
+          "date": "15.–23. 1. 2020",
           "datetime": "",
-          "text": "23. 1. 2020 – Návštěva knihovny"
+          "text": "Návštěva knihovny"
         },
         {
           "date": "16. 12. 2019",
@@ -1134,9 +1134,9 @@
           "text": "Beseda s myslivcem - ŠD"
         },
         {
-          "date": "12.",
+          "date": "12.–16. 2. 2018",
           "datetime": "",
-          "text": "16. 2. 2018 – Barevný týden - Olympiáda"
+          "text": "Barevný týden - Olympiáda"
         },
         {
           "date": "",
@@ -1469,18 +1469,6 @@
       "badge": "Web",
       "title": "Zápis žáků do základních škol - Praha 5",
       "meta": "aplikace pro zápis do 1. tříd"
-    },
-    {
-      "url": "https://skoly.praha.eu/Pro-skoly/Balicek-pomoci-Prazanum/area12354",
-      "badge": "Web",
-      "title": "Balíček pomoci Pražanům",
-      "meta": ""
-    },
-    {
-      "url": "https://www.zpravodajpatak.cz/",
-      "badge": "Web",
-      "title": "Zpravodaj Páťák",
-      "meta": ""
     }
   ]
 }

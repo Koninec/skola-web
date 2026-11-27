@@ -25,7 +25,8 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  /* --header-h nastavuje script.js podle skutečné výšky lepivé hlavičky; fallback = běžná výška */
+  scroll-padding-top: calc(var(--header-h, 60px) + 12px);
 }
 
 body {
@@ -431,7 +432,7 @@ a:hover { color: var(--accent-hover); }
   text-transform: uppercase;
   color: var(--text);
 }
-.contact-card a { overflow-wrap: anywhere; }
+.contact-card a { overflow-wrap: break-word; } /* e-maily: script.js vkládá <wbr> před „@“ */
 
 /* ---------- Patička ---------- */
 .site-footer {
@@ -472,7 +473,7 @@ a:hover { color: var(--accent-hover); }
    Tablet a výš (48em = 768px)
    ========================================================= */
 @media (min-width: 48em) {
-  html { scroll-padding-top: 140px; }
+  html { scroll-padding-top: calc(var(--header-h, 128px) + 12px); }
 
   h1 { font-size: 32px; }
   h2 { font-size: 24px; }
@@ -646,7 +647,8 @@ a:hover { color: var(--accent-hover); }
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose li { margin-bottom: .35em; }
 .prose img { max-width: 100%; height: auto; }
-.prose a { overflow-wrap: anywhere; }
+.prose a { overflow-wrap: break-word; } /* break-word nezmenšuje min. šířku – tabulky se posouvají místo lámání */
+a[href^="tel:"] { white-space: nowrap; }
 
 /* Datové tabulky */
 .table-wrap { overflow-x: auto; margin: 0 0 1.5em; -webkit-overflow-scrolling: touch; }
@@ -656,6 +658,12 @@ a:hover { color: var(--accent-hover); }
 .data-table thead th { background: var(--ink); color: #fff; font-size: 12px; text-transform: uppercase; border-bottom: 2px solid var(--accent); }
 .data-table tbody tr:nth-child(even) { background: #fafafa; }
 .data-table tbody th { color: var(--ink); }
+/* Telefony, e-maily, data a časy se nelámou uvnitř údaje – tabulka se raději posune v .table-wrap */
+.data-table td, .prose .data-table a { overflow-wrap: normal; word-break: keep-all; }
+.data-table a,
+.data-table td:first-child,
+.data-table th[scope="row"] ~ td,
+.data-table td.is-short { white-space: nowrap; }
 
 /* Upozornění / info box */
 .notice { margin: 0 0 1.5em; padding: 16px 20px; background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--accent); }
@@ -680,7 +688,7 @@ a:hover { color: var(--accent-hover); }
 .faq .faq-body > *:last-child { margin-bottom: 0; }
 
 /* Články (aktuality) */
-.article { padding: 24px; margin-bottom: 24px; background: #fff; border: 1px solid var(--border); border-top: 2px solid var(--accent); scroll-margin-top: 150px; }
+.article { padding: 24px; margin-bottom: 24px; background: #fff; border: 1px solid var(--border); border-top: 2px solid var(--accent); } /* odsazení pod hlavičku řeší scroll-padding-top na html */
 .article h2 { margin: 0 0 .3em; padding: 0; border: 0; font-size: 22px; }
 .article-date { margin-bottom: 1em; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text); }
 .year-heading { margin: 40px 0 16px; font-size: 14px; letter-spacing: .05em; text-transform: uppercase; color: var(--text); }
@@ -706,7 +714,7 @@ a:hover { color: var(--accent-hover); }
 @media (min-width: 64em) {
   .page-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
   .page-layout.no-sidebar { grid-template-columns: 1fr; }
-  .subnav { position: sticky; top: 150px; }
+  .subnav { position: sticky; top: calc(var(--header-h, 133px) + 17px); }
   .link-cards { grid-template-columns: repeat(3, 1fr); }
 }
 
@@ -788,7 +796,7 @@ a:hover { color: var(--accent-hover); }
   padding: 4px 0;
   font-size: 16px;
   font-weight: 700;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .contact-strip-btn { justify-self: start; }
 
@@ -843,12 +851,21 @@ a:hover { color: var(--accent-hover); }
 @media (max-width: 63.99em) {
   .subnav { border: 0; background: transparent; }
   .subnav-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .subnav > ul { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .subnav > ul { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scroll-padding-inline: 16px; }
   .subnav > ul > li { flex: none; }
   .subnav a { padding: 10px 14px; border: 1px solid var(--border); background: #fff; white-space: nowrap; border-bottom: 1px solid var(--border); }
   .subnav a[aria-current="page"] { background: var(--ink); color: #fff; box-shadow: none; border-color: var(--ink); }
   .subnav li li { display: none; } /* vnořené položky (roky v archivu) jen na desktopu */
+
+  /* Tabulky: při vodorovném posunu zůstává první sloupec (den, jméno, datum) vidět */
+  .data-table tr > :first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: inset -1px 0 0 var(--border); }
+  .data-table tbody tr:nth-child(even) > :first-child { background: #fafafa; }
+  .data-table thead tr > :first-child { background: var(--ink); }
 }
+
+/* Seznamy dokumentů a odrážek v textu: bez odsazení a omezení šířky z .prose ul */
+.prose .doc-list { padding-left: 0; max-width: none; }
+.prose .check-list { padding-left: 0; }
 
 /* Patička: na tabletu a výš už menu v 1 sloupci s kompaktnějšími řádky */
 @media (min-width: 48em) {
@@ -861,10 +878,11 @@ a:hover { color: var(--accent-hover); }
 .prose .panel h3 { margin-top: 0; }
 .prose .contact-grid { margin-bottom: 1.5em; }
 
-/* Rychlý kontakt na mobilu ve 2 sloupcích, e-mail přes celou šířku */
-.contact-strip-list { grid-template-columns: repeat(2, 1fr); }
-.contact-strip-item:last-child { grid-column: 1 / -1; }
-@media (min-width: 64em) { .contact-strip-item:last-child { grid-column: auto; } }
+/* Rychlý kontakt na mobilu a tabletu ve 2 sloupcích, e-mail přes celou šířku (desktop: jedna řada) */
+@media (max-width: 63.99em) {
+  .contact-strip-list { grid-template-columns: repeat(2, 1fr); }
+  .contact-strip-item:last-child { grid-column: 1 / -1; }
+}
 
 /* Velmi úzké telefony (do 360 px): termíny v jednom sloupci, ať se dlouhá slova nelámou */
 @media (max-width: 22.4em) {

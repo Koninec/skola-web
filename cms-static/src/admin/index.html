@@ -15,24 +15,72 @@
     // Náhled v editoru používá stejné styly jako web
     CMS.registerPreviewStyle("/assets/style.css");
 
-    // Náhled obsahu zabalený do stejných tříd jako na webu (.container .prose)
-    var ContentPreview = createClass({
+    // Náhledy kopírují šablony webu: _includes/page.njk (stránky) a _includes/article.njk (aktuality).
+    // Záhlaví = tmavý pruh .page-head s fotkou (--page-img); bez vlastní fotky zůstane výchozí z style.css.
+    function cssUrl(url) { return "url('" + String(url).replace(/'/g, "%27") + "')"; }
+    function pageHead(title, crumbs, lead, pageImg) {
+      var style = pageImg ? { "--page-img": pageImg } : undefined;
+      return h("section", { className: "page-head", style: style },
+        h("div", { className: "container" },
+          h("ol", { className: "breadcrumb" },
+            crumbs.map(function (c, i) { return h("li", { key: i }, h("a", { href: "#" }, c)); }),
+            h("li", { "aria-current": "page" }, title)),
+          h("h1", {}, title),
+          lead ? h("p", { className: "lead" }, lead) : null));
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value instanceof Date ? value.toISOString() : String(value));
+      return m ? Number(m[3]) + ". " + Number(m[2]) + ". " + m[1] : String(value);
+    }
+
+    // Fotka záhlaví článků je v Nastavení → Stránka Aktuality – záhlaví; převezmeme ji z hotové stránky /aktuality/.
+    var newsHeadImage = fetch("/aktuality/", { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (html) {
+        var head = new DOMParser().parseFromString(html, "text/html").querySelector(".page-head");
+        return (head && head.style.getPropertyValue("--page-img").trim()) || null;
+      })
+      .catch(function () { return null; });
+
+    var PagePreview = createClass({
       render: function () {
         var entry = this.props.entry;
         var image = entry.getIn(["data", "image"]);
-        var lead = entry.getIn(["data", "lead"]);
-        return h("div", { className: "container", style: { padding: "24px 0" } },
-          h("h1", {}, entry.getIn(["data", "title"])),
-          lead ? h("p", { className: "lead" }, lead) : null,
-          h("div", { className: "prose" },
-            image ? h("p", {}, h("img", { src: String(this.props.getAsset(image)), alt: entry.getIn(["data", "image_alt"]) || "" })) : null,
-            this.props.widgetFor("body")));
+        return h("div", {},
+          pageHead(entry.getIn(["data", "title"]), ["Úvod"], entry.getIn(["data", "lead"]),
+            image ? cssUrl(this.props.getAsset(image)) : null),
+          h("div", { className: "container page-layout no-sidebar" },
+            h("div", { className: "prose" }, this.props.widgetFor("body"))));
       }
     });
-    CMS.registerPreviewTemplate("aktuality", ContentPreview);
+
+    var ArticlePreview = createClass({
+      getInitialState: function () { return { headImage: null }; },
+      componentDidMount: function () {
+        var self = this;
+        newsHeadImage.then(function (url) { if (url) self.setState({ headImage: url }); });
+      },
+      render: function () {
+        var entry = this.props.entry;
+        var title = entry.getIn(["data", "title"]);
+        var image = entry.getIn(["data", "image"]);
+        var date = entry.getIn(["data", "date_label"]) || formatDate(entry.getIn(["data", "date"]));
+        return h("div", {},
+          pageHead(title, ["Úvod", "Aktuality"], null, this.state.headImage),
+          h("div", { className: "container page-layout no-sidebar" },
+            h("div", { className: "prose" },
+              h("article", { className: "article" },
+                date ? h("p", { className: "article-date" }, h("time", {}, date)) : null,
+                image ? h("p", {}, h("img", { src: String(this.props.getAsset(image)), alt: entry.getIn(["data", "image_alt"]) || title || "" })) : null,
+                this.props.widgetFor("body")))));
+      }
+    });
+    CMS.registerPreviewTemplate("aktuality", ArticlePreview);
     ["kontakty", "zakladni-informace", "gdpr", "stiznosti", "vedeni-skoly", "pedagogicky-sbor",
      "skolni-rok", "druzina", "krouzky", "jidelna", "caste-dotazy", "dokumenty", "fotogalerie"]
-      .forEach(function (name) { CMS.registerPreviewTemplate(name, ContentPreview); });
+      .forEach(function (name) { CMS.registerPreviewTemplate(name, PagePreview); });
   </script>
 </body>
 </html>

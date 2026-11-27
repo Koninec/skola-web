@@ -14,12 +14,12 @@ perex: "Vážení rodiče, od 14.00 do 16.30 Vás v pravidelných půlhodinovýc
       <tr><th scope="col">Čas</th><th scope="col">Provází</th></tr>
     </thead>
     <tbody>
-      <tr><td>14.00 – 14.30</td><td>Mgr. Šárka Levíčková</td></tr>
-      <tr><td>14.30 – 15.00</td><td>Mgr. Lada Markovičová</td></tr>
-      <tr><td>15.00 – 15.30</td><td>PaedDr. Zuzana Pešíková</td></tr>
-      <tr><td>15.30 – 16.00</td><td>Mgr. Eva Kočová</td></tr>
-      <tr><td>16.00 – 16.30</td><td>Mgr. Martin Krupa</td></tr>
-      <tr><td>16.30 – 17.00</td><td>Mgr. Šárka Levíčková</td></tr>
+      <tr><td>14.00&nbsp;–&nbsp;14.30</td><td>Mgr. Šárka Levíčková</td></tr>
+      <tr><td>14.30&nbsp;–&nbsp;15.00</td><td>Mgr. Lada Markovičová</td></tr>
+      <tr><td>15.00&nbsp;–&nbsp;15.30</td><td>PaedDr. Zuzana Pešíková</td></tr>
+      <tr><td>15.30&nbsp;–&nbsp;16.00</td><td>Mgr. Eva Kočová</td></tr>
+      <tr><td>16.00&nbsp;–&nbsp;16.30</td><td>Mgr. Martin Krupa</td></tr>
+      <tr><td>16.30&nbsp;–&nbsp;17.00</td><td>Mgr. Šárka Levíčková</td></tr>
     </tbody>
   </table>
 </div>

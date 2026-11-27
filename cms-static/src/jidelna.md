@@ -23,12 +23,12 @@ permalink: /jidelna/
   </table>
 </div>
 <p>Čip na obědy a na otevření branky stojí od května 2025 <strong>123,- Kč</strong>.</p>
-<p>Případné dotazy směřujte na pana Vocelku – <a href="tel:+420731485166">731 485 166</a> nebo na paní Dvořákovou – <a href="tel:+420774115292">774 115 292</a>.</p>
+<p>Případné dotazy směřujte na pana Vocelku – {{ site.phoneKitchen | odkaz }} nebo na paní Dvořákovou – {{ site.phoneOffice | odkaz }}.</p>
 <h2 id="jidelnicek">Jídelníček a přihlášení do systému</h2>
 <p>Aktuální jídelníček (na 14 dní dopředu) i objednávání a odhlašování stravy najdete v internetové aplikaci strava.cz – číslo jídelny <strong>6724</strong>.</p>
 <div class="link-cards">
-  <a class="link-card" href="https://www.strava.cz/istravne/?_zarizeni=6724&amp;_jidelnicek=A"><strong>Aktuální jídelníček</strong><span>strava.cz – jídelna č. 6724</span></a>
-  <a class="link-card" href="https://www.strava.cz/istravne/?_zarizeni=6724&amp;_prihlaseni=A"><strong>Přihlášení do systému</strong><span>Objednávky, odhlášky a změny menu</span></a>
+  <a class="link-card" href="https://app.strava.cz/jidelnicky?jidelna=6724"><strong>Aktuální jídelníček</strong><span>strava.cz – jídelna č. 6724</span></a>
+  <a class="link-card" href="https://app.strava.cz/"><strong>Přihlášení do systému</strong><span>Objednávky, odhlášky a změny menu – při přihlášení zadejte číslo jídelny 6724</span></a>
 </div>
 <p>Doporučujeme všem strávníkům používat aplikaci co nejvíce. Vyhnete se tak zbytečným telefonátům a možným lidským chybám. Podrobný postup najdete níže v části <a href="#navod">Návod k používání internetové aplikace</a>.</p>
 <h2 id="platby">Placení obědů</h2>
@@ -50,24 +50,24 @@ permalink: /jidelna/
   <li>Pokud si stravu nestihnete včas odhlásit, je první den nemoci možné si oběd vyzvednout od 11:30 hod. v naší škole. Na další dny musí být obědy odhlášeny.</li>
   <li>Neodhlášené obědy jsou započítány jako odebrané, a tudíž musí být uhrazeny.</li>
 </ul>
-<p>Ve výjimečných případech je možné dítě odhlásit v ZŠ (den předem do 13:30 hodin) na telefonu paní A. Dvořákové, tel. <a href="tel:+420774115292">774 115 292</a>, popřípadě ve školní kuchyni u pana L. Vocelky, tel. <a href="tel:+420731485166">731 485 166</a>. Později nebude možné stravu zrušit, ale rodič má možnost si zaplacený oběd první den nepřítomnosti odnést.</p>
+<p>Ve výjimečných případech je možné dítě odhlásit v ZŠ (den předem do 13:30 hodin) na telefonu paní A. Dvořákové, tel. {{ site.phoneOffice | odkaz }}, popřípadě ve školní kuchyni u pana L. Vocelky, tel. {{ site.phoneKitchen | odkaz }}. Později nebude možné stravu zrušit, ale rodič má možnost si zaplacený oběd první den nepřítomnosti odnést.</p>
 <h2 id="dodavatel">Dodavatel obědů</h2>
 <div class="contact-grid">
   <div class="contact-card">
     <p class="contact-role">Jídelna při MŠ Pod Lipkami</p>
     <h3>Luděk Vocelka</h3>
-    <p>Tel.: <a href="tel:+420731485166">731 485 166</a><br>
-      E-mail: <a href="mailto:kuchyne.podlipkami@seznam.cz">kuchyne.podlipkami@seznam.cz</a></p>
+    <p>Tel.: {{ site.phoneKitchen | odkaz }}<br>
+      E-mail: {{ site.emailKitchen | odkaz }}</p>
   </div>
   <div class="contact-card">
     <p class="contact-role">Kancelář školy</p>
     <h3>A. Dvořáková</h3>
-    <p>Tel.: <a href="tel:+420774115292">774 115 292</a></p>
+    <p>Tel.: {{ site.phoneOffice | odkaz }}</p>
   </div>
 </div>
 <h2 id="podrobne">Podrobné informace</h2>
 <div class="faq">
-  <details>
+  <details id="narok">
     <summary>Nárok na odebírání školních obědů</summary>
     <div class="faq-body">
       <p>Vážení rodiče,</p>
@@ -93,9 +93,9 @@ permalink: /jidelna/
         <li>Hotově v kanceláři naší školy</li>
       </ul>
       <h3>Upozornění</h3>
-      <p>Strávníci ZŠ jsou přihlášeni automaticky (po zaplacení) na měsíc dopředu a mají možnost si stravu odhlásit dle uvážení. Změny menu lze provádět nejpozději 3 dny před výdejním dnem do 13:30, jinak je automaticky vydáváno menu č. 1. Odhlášení lze provádět na internetu vždy do 13:30 na den následující. Pokud si stravu nestihnete včas odhlásit, je první den nemoci možné si oběd vyzvednout od 11:30 hod. v naší škole. Neodhlášené obědy jsou započítány jako odebrané, a tudíž musí být uhrazeny. Ve výjimečných případech je možné dítě odhlásit za stejných podmínek (den předem do 13:30 hodin) v ZŠ, na telefonu paní A. Dvořákové, tel. <a href="tel:+420774115292">774 115 292</a>, nebo v kuchyni u pana L. Vocelky, tel. <a href="tel:+420731485166">731 485 166</a>.</p>
+      <p>Strávníci ZŠ jsou přihlášeni automaticky (po zaplacení) na měsíc dopředu a mají možnost si stravu odhlásit dle uvážení. Změny menu lze provádět nejpozději 3 dny před výdejním dnem do 13:30, jinak je automaticky vydáváno menu č. 1. Odhlášení lze provádět na internetu vždy do 13:30 na den následující. Pokud si stravu nestihnete včas odhlásit, je první den nemoci možné si oběd vyzvednout od 11:30 hod. v naší škole. Neodhlášené obědy jsou započítány jako odebrané, a tudíž musí být uhrazeny. Ve výjimečných případech je možné dítě odhlásit za stejných podmínek (den předem do 13:30 hodin) v ZŠ, na telefonu paní A. Dvořákové, tel. {{ site.phoneOffice | odkaz }}, nebo v kuchyni u pana L. Vocelky, tel. {{ site.phoneKitchen | odkaz }}.</p>
       <h3>Prohlížení jídelníčku</h3>
-      <p>Na webu školy v sekci Info pro rodiče a dále Školní jídelna najdete položku <a href="https://www.strava.cz/istravne/?_zarizeni=6724&amp;_jidelnicek=A">Aktuální jídelníček</a>. Po kliknutí se vám zobrazí aktuální jídelní lístek naší školy. Jídelníček je společný pro MŠ i ZŠ. Strávníci ZŠ mohou pokračovat odkazem <a href="https://www.strava.cz/istravne/?_zarizeni=6724&amp;_prihlaseni=A">Přihlášení do systému</a>, kde lze provádět odhlášky a změny menu atd. Číslo naší jídelny je již předvyplněné. Při prvním přihlášení vyplníte položku uživatele, tj. Vaše evidenční číslo, dále vyplníte přidělené heslo pro první přihlášení, které obdržíte od hospodářky školy.</p>
+      <p>Na webu školy v sekci Info pro rodiče a dále Školní jídelna najdete položku <a href="https://app.strava.cz/jidelnicky?jidelna=6724">Aktuální jídelníček</a>. Po kliknutí se vám zobrazí aktuální jídelní lístek naší školy. Jídelníček je společný pro MŠ i ZŠ. Strávníci ZŠ mohou pokračovat odkazem <a href="https://app.strava.cz/">Přihlášení do systému</a>, kde lze provádět odhlášky a změny menu atd. Při přihlášení zadejte číslo naší jídelny 6724. Při prvním přihlášení vyplníte položku uživatele, tj. Vaše evidenční číslo, dále vyplníte přidělené heslo pro první přihlášení, které obdržíte od hospodářky školy.</p>
       <p>Po prvním přihlášení doporučujeme v menu nastavení provést tyto změny:</p>
       <ul>
         <li>Změnit si heslo, zadat vlastní.</li>

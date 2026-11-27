@@ -40,7 +40,9 @@ Díky volbě `local_backend: true` v `src/admin/config.yml` se změny zapisují 
 v `src/` a web se do ~1 s přegeneruje a otevřená stránka se sama obnoví.
 
 > **Jak funguje `npm start`:** spouští `scripts/dev.mjs` – sleduje celou složku `src/`, při každé
-> změně (nový článek, úprava, smazání, nastavení) sestaví web **načisto** a obnoví prohlížeč.
+> změně (nový článek, úprava, smazání, nastavení) sestaví web **načisto** do dočasné složky
+> `.cache/` a teprve hotový výsledek vymění za `_site` (web tedy během sestavení nevrací 404),
+> pak obnoví prohlížeč. Administrace `/admin/` se sama neobnovuje, takže rozepsaný formulář nezmizí.
 > Vestavěné `eleventy --serve` se nepoužívá, protože na Windows spolehlivě nezachytí soubory,
 > které zapíše decap-server. Server ukončíte **Ctrl+C** v jeho terminálu.
 
@@ -169,5 +171,5 @@ cms-static/
     └── admin/              # Decap CMS: index.html + config.yml
 ```
 
-Výsledný web vzniká ve složce `_site/` (negeneruje se do Gitu). `npm run build` i `npm start` ji před
-každým sestavením smažou, aby v ní nezůstaly stránky smazaných článků.
+Výsledný web vzniká ve složce `_site/` (negeneruje se do Gitu). `npm run build` ji před sestavením
+smaže a `npm start` ji pokaždé nahradí čerstvým sestavením, aby v ní nezůstaly stránky smazaných článků.

@@ -2,7 +2,6 @@
 layout: home.njk
 permalink: /
 ---
-{%- set phClasses = ["ph-a", "ph-b", "ph-c", "ph-d", "ph-e"] %}
 {%- set sx = home.sections or {} %}
 {%- set upcomingDates = terminy.terminy | upcoming %}
     <!-- AKTUALITY (5 nejnovějších článků ze složky src/aktuality) -->
@@ -19,7 +18,7 @@ permalink: /
             {%- if d.image %}
             <div class="card-img ph" style="background-image: url('{{ d.image }}')" role="img" aria-label="{{ d.image_alt or d.title }}"></div>
             {%- else %}
-            <div class="card-img ph {{ phClasses[loop.index0 % 5] }}" role="img" aria-label="{{ d.image_alt or ('Ilustrační obrázek – ' + d.title) }}"></div>
+            <div class="card-img ph {{ post.fileSlug | phFor }}" aria-hidden="true"></div>
             {%- endif %}
             <div class="card-body">
               <h3><a href="{{ post.url }}">{{ d.card_title or d.title }}</a></h3>
@@ -85,10 +84,14 @@ permalink: /
         <h2 class="contact-strip-title" id="kontakt-nadpis">{{ sx.contactTitle or "Rychlý kontakt" }}</h2>
         <ul class="contact-strip-list">
           {%- for c in site.quickContacts %}
+          {#- Telefon se bere z „Kontakty a údaje školy“ (phoneKey, např. phoneOffice); vlastní číslo jen když údaj není vybrán #}
+          {%- set phone = site[c.phoneKey] if c.phoneKey else c.phone %}
+          {%- if phone %}
           <li class="contact-strip-item">
             <span class="contact-strip-role">{{ c.role }}</span>
-            <a href="tel:{{ c.phone | tel }}">{{ c.phone }}</a>
+            <a href="tel:{{ phone | tel }}">{{ phone }}</a>
           </li>
+          {%- endif %}
           {%- endfor %}
           <li class="contact-strip-item">
             <span class="contact-strip-role">E-mail</span>

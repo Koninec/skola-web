@@ -12,35 +12,35 @@ permalink: /kontakty/
   <div class="contact-card">
     <p class="contact-role">Ředitel školy</p>
     <h3>Mgr. Martin Krupa</h3>
-    <p><a href="tel:+420774873763">774 873 763</a><br><a href="mailto:reditelna@podbelohorska.cz">reditelna@podbelohorska.cz</a></p>
+    <p>{{ site.phoneDirector | odkaz }}<br>{{ site.email | odkaz }}</p>
   </div>
   <div class="contact-card">
     <p class="contact-role">Zástupkyně ředitele školy</p>
     <h3>Mgr. Šárka Levíčková</h3>
-    <p><a href="tel:+420774115290">774 115 290</a><br><a href="mailto:levickova.sarka@podbelohorska.cz">levickova.sarka@podbelohorska.cz</a></p>
+    <p>{{ site.phoneDeputy | odkaz }}<br>{{ site.emailDeputy | odkaz }}</p>
   </div>
   <div class="contact-card">
     <p class="contact-role">Kancelář / hospodářka školy</p>
     <h3>Alena Dvořáková</h3>
-    <p><a href="tel:+420774115292">774 115 292</a><br><a href="mailto:hospodarka@podbelohorska.cz">hospodarka@podbelohorska.cz</a></p>
+    <p>{{ site.phoneOffice | odkaz }}<br>{{ site.emailOffice | odkaz }}</p>
   </div>
   <div class="contact-card">
     <p class="contact-role">Vedoucí vychovatelka ŠD</p>
     <h3>Jitka Fleková</h3>
-    <p><a href="tel:+420774115293">774 115 293</a><br><a href="mailto:vedoucidruziny@podbelohorska.cz">vedoucidruziny@podbelohorska.cz</a></p>
+    <p>{{ site.phoneSdHead | odkaz }}<br>{{ site.emailSdHead | odkaz }}</p>
   </div>
   <div class="contact-card">
     <p class="contact-role">Školní družina – oddělení</p>
     <h3>ŠD I., II., IV. a V. oddělení</h3>
-    <p>ŠD I.: <a href="tel:+420774115294">774 115 294</a><br>
-      ŠD II.: <a href="tel:+420774115291">774 115 291</a><br>
-      ŠD IV.: <a href="tel:+420720845218">720 845 218</a><br>
-      ŠD V.: <a href="tel:+420720845261">720 845 261</a></p>
+    <p>ŠD I.: {{ site.phoneSd1 | odkaz }}<br>
+      ŠD II.: {{ site.phoneSd2 | odkaz }}<br>
+      ŠD IV.: {{ site.phoneSd4 | odkaz }}<br>
+      ŠD V.: {{ site.phoneSd5 | odkaz }}</p>
   </div>
   <div class="contact-card">
     <p class="contact-role">Hospodář ŠJ (MŠ Pod Lipkami)</p>
     <h3>L. Vocelka</h3>
-    <p><a href="tel:+420731485166">731 485 166</a><br><a href="mailto:kuchyne.podlipkami@seznam.cz">kuchyne.podlipkami@seznam.cz</a></p>
+    <p>{{ site.phoneKitchen | odkaz }}<br>{{ site.emailKitchen | odkaz }}</p>
   </div>
 </div>
 <h2>Telefony</h2>
@@ -50,15 +50,15 @@ permalink: /kontakty/
       <tr><th scope="col">Kontakt</th><th scope="col">Telefon</th></tr>
     </thead>
     <tbody>
-      <tr><th scope="row">Ředitel</th><td><a href="tel:+420774873763">774 873 763</a></td></tr>
-      <tr><th scope="row">Zástupkyně ředitele školy</th><td><a href="tel:+420774115290">774 115 290</a></td></tr>
-      <tr><th scope="row">Kancelář (hospodářka školy)</th><td><a href="tel:+420774115292">774 115 292</a></td></tr>
-      <tr><th scope="row">ŠD I. oddělení</th><td><a href="tel:+420774115294">774 115 294</a></td></tr>
-      <tr><th scope="row">ŠD II. oddělení</th><td><a href="tel:+420774115291">774 115 291</a></td></tr>
-      <tr><th scope="row">ŠD III. oddělení (vedoucí vychovatelka)</th><td><a href="tel:+420774115293">774 115 293</a></td></tr>
-      <tr><th scope="row">ŠD IV. oddělení</th><td><a href="tel:+420720845218">720 845 218</a></td></tr>
-      <tr><th scope="row">ŠD V. oddělení</th><td><a href="tel:+420720845261">720 845 261</a></td></tr>
-      <tr><th scope="row">Hospodář ŠJ (MŠ Pod Lipkami)</th><td><a href="tel:+420731485166">731 485 166</a></td></tr>
+      <tr><th scope="row">Ředitel</th><td>{{ site.phoneDirector | odkaz }}</td></tr>
+      <tr><th scope="row">Zástupkyně ředitele školy</th><td>{{ site.phoneDeputy | odkaz }}</td></tr>
+      <tr><th scope="row">Kancelář (hospodářka školy)</th><td>{{ site.phoneOffice | odkaz }}</td></tr>
+      <tr><th scope="row">ŠD I. oddělení</th><td>{{ site.phoneSd1 | odkaz }}</td></tr>
+      <tr><th scope="row">ŠD II. oddělení</th><td>{{ site.phoneSd2 | odkaz }}</td></tr>
+      <tr><th scope="row">ŠD III. oddělení (vedoucí vychovatelka)</th><td>{{ site.phoneSdHead | odkaz }}</td></tr>
+      <tr><th scope="row">ŠD IV. oddělení</th><td>{{ site.phoneSd4 | odkaz }}</td></tr>
+      <tr><th scope="row">ŠD V. oddělení</th><td>{{ site.phoneSd5 | odkaz }}</td></tr>
+      <tr><th scope="row">Hospodář ŠJ (MŠ Pod Lipkami)</th><td>{{ site.phoneKitchen | odkaz }}</td></tr>
     </tbody>
   </table>
 </div>

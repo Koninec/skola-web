@@ -16,13 +16,13 @@ permalink: /druzina/
   <div class="panel">
     <h2>Kontakt</h2>
     <p>Vedoucí školní družiny: <strong>Jitka Fleková</strong><br>
-      <a href="mailto:vedoucidruziny@podbelohorska.cz">vedoucidruziny@podbelohorska.cz</a></p>
+      {{ site.emailSdHead | odkaz }}</p>
   </div>
 </div>
 <h2 id="prihlasovani">Přihlašování žáků do ŠD na školní rok 2026/2027</h2>
 <p class="article-date"><time datetime="2026-04-10">10. 4. 2026</time></p>
 <p>Žáci letošních 1. a 2. tříd, kteří jsou v tomto školním roce 2025/26 přihlášeni do ŠD, budou dostávat předběžné přihlášky v květnu.</p>
-<p>V případě zájmu o přijetí do ŠD u žáků letošních 3. a 4. tříd musí zákonní zástupci podat vlastní písemnou žádost o přijetí. Tu doručí k rukám vedoucí vychovatelky osobně nebo zašlou na e-mail <a href="mailto:vedoucidruziny@podbelohorska.cz">vedoucidruziny@podbelohorska.cz</a> do 26. 6. 2026.</p>
+<p>V případě zájmu o přijetí do ŠD u žáků letošních 3. a 4. tříd musí zákonní zástupci podat vlastní písemnou žádost o přijetí. Tu doručí k rukám vedoucí vychovatelky osobně nebo zašlou na e-mail {{ site.emailSdHead | odkaz }} do 26. 6. 2026.</p>
 <p>Ve školním roce 2026/2027 budou přednostně přijímáni žáci 1.–3. tříd.</p>
 <p>Žáci 4. tříd, případně i 5. tříd, budou přijímáni na volná místa ředitelem školy na základě vlastních písemných žádostí. Počet volných míst bude znám během prvního týdne v září.</p>
 <h2 id="platba">Stanovení platby za ŠD</h2>
@@ -98,6 +98,6 @@ permalink: /druzina/
 </div>
 <p>Vyzvedávání dětí ze ŠD – do 14.00 hod, dále pak po 15.00 hod.</p>
 <h2 id="o-druzine">O družině</h2>
-<p>Provoz školní družiny je denně od 6.30 do 17.30 hodin. Žáci jsou rozděleni do 5 oddělení. Vedoucí školní družiny je Jitka Fleková. V ostatních odděleních působí Hana Hájková, Ing. Pavla Hrušková, Tamara Haklová a Iveta Fejfarová. Školní družina bude ve školním roce 2025/2026 naplněna do max. počtu 150 dětí.</p>
+<p>Provoz školní družiny je denně od 6.30 do 17.30 hodin. Žáci jsou rozděleni do 5 oddělení. Vedoucí školní družiny je Jitka Fleková. V ostatních odděleních působí Hana Hájková, Ing. Pavla Hrušková, Tamara Haklová a Iveta Fejfarová. Školní družina bude ve školním roce 2025/2026 naplněna do max. počtu 150 dětí.<!-- OVĚŘIT U ŠKOLY: rok 2025/2026 vs 2026/2027 --></p>
 <p>Školní družina organizuje bezplatně specializované zájmové výtvarné a tvořivé činnosti (viz <a href="/krouzky/">Zájmové kroužky</a>).</p>
 <p>Obsáhlá žákovská knihovna je vedena p. Hanou Hájkovou a děti si zde mohou bezplatně zapůjčit vybrané knihy.</p>

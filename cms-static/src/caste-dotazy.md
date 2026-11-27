@@ -35,11 +35,7 @@ permalink: /caste-dotazy/
     <div class="faq-body">
       <p>První hodina začíná v <strong>8:00</strong>. Dopolední vyučování:</p>
       <ul>
-        <li>1. hodina 8:00–8:45</li>
-        <li>2. hodina 8:55–9:40</li>
-        <li>3. hodina 10:00–10:45</li>
-        <li>4. hodina 11:00–11:45</li>
-        <li>5. hodina 11:55–12:40</li>
+        {{ site.zvoneni | seznam }}
       </ul>
       <p><a href="/skolni-rok/#zvoneni">Zvonění ve škole a přestávky →</a></p>
     </div>
@@ -68,7 +64,7 @@ permalink: /caste-dotazy/
   <details>
     <summary>Jak přihlásit dítě do školní družiny?</summary>
     <div class="faq-body">
-      <p>Ve školním roce 2026/2027 jsou přednostně přijímáni žáci 1.–3. tříd. Žáci 4., případně 5. tříd jsou přijímáni na volná místa na základě vlastní písemné žádosti; žádosti se doručují vedoucí vychovatelce osobně nebo na <a href="mailto:vedoucidruziny@podbelohorska.cz">vedoucidruziny@podbelohorska.cz</a>. Počet volných míst je znám během prvního týdne v září.</p>
+      <p>Ve školním roce 2026/2027 jsou přednostně přijímáni žáci 1.–3. tříd. Žáci 4., případně 5. tříd jsou přijímáni na volná místa na základě vlastní písemné žádosti; žádosti se doručují vedoucí vychovatelce osobně nebo na {{ site.emailSdHead | odkaz }}. Počet volných míst je znám během prvního týdne v září.</p>
       <p><a href="/druzina/#prihlasovani">Přihlašování do ŠD →</a></p>
     </div>
   </details>
@@ -89,7 +85,7 @@ permalink: /caste-dotazy/
   <details>
     <summary>Jak odhlásit oběd?</summary>
     <div class="faq-body">
-      <p>Odhlášení se provádí v internetové aplikaci strava.cz (jídelna č. 6724) vždy do 13:30 na den následující. Ve výjimečných případech je možné dítě odhlásit den předem do 13:30 na telefonu paní A. Dvořákové (<a href="tel:+420774115292">774 115 292</a>) nebo u pana L. Vocelky (<a href="tel:+420731485166">731 485 166</a>). Neodhlášené obědy musí být uhrazeny.</p>
+      <p>Odhlášení se provádí v internetové aplikaci strava.cz (jídelna č. 6724) vždy do 13:30 na den následující. Ve výjimečných případech je možné dítě odhlásit den předem do 13:30 na telefonu paní A. Dvořákové ({{ site.phoneOffice | odkaz }}) nebo u pana L. Vocelky ({{ site.phoneKitchen | odkaz }}). Neodhlášené obědy musí být uhrazeny.</p>
       <p><a href="/jidelna/#odhlasovani">Odhlašování a změny stravy →</a></p>
     </div>
   </details>
@@ -97,13 +93,13 @@ permalink: /caste-dotazy/
     <summary>Dítě onemocnělo – mohu si vyzvednout jeho oběd?</summary>
     <div class="faq-body">
       <p>Ano, ale pouze první den neplánované nepřítomnosti, a to od 11:30 do 11:45 hod. ve škole. Další dny nemoci musí být obědy odhlášeny – na ně žák nárok nemá.</p>
-      <p><a href="/jidelna/#podrobne">Nárok na odebírání školních obědů →</a></p>
+      <p><a href="/jidelna/#narok">Nárok na odebírání školních obědů →</a></p>
     </div>
   </details>
   <details>
     <summary>Kde najdu jídelníček?</summary>
     <div class="faq-body">
-      <p>Aktuální jídelníček na 14 dní dopředu je v aplikaci <a href="https://www.strava.cz/istravne/?_zarizeni=6724&amp;_jidelnicek=A">strava.cz</a>, číslo jídelny 6724. Jídelníček je společný pro MŠ i ZŠ.</p>
+      <p>Aktuální jídelníček na 14 dní dopředu je v aplikaci <a href="https://app.strava.cz/jidelnicky?jidelna=6724">strava.cz</a>, číslo jídelny 6724. Jídelníček je společný pro MŠ i ZŠ.</p>
       <p><a href="/jidelna/#jidelnicek">Jídelníček a přihlášení do systému →</a></p>
     </div>
   </details>
@@ -123,5 +119,5 @@ permalink: /caste-dotazy/
   </details>
 </div>
 <div class="notice">
-  <p>Nenašli jste odpověď? Další dotazy můžete poslat na <a href="mailto:reditelna@podbelohorska.cz">reditelna@podbelohorska.cz</a> nebo zavolat do kanceláře školy na <a href="tel:+420774115292">774 115 292</a>. Další kontakty najdete na stránce <a href="/kontakty/">Kontakty</a>.</p>
+  <p>Nenašli jste odpověď? Další dotazy můžete poslat na {{ site.email | odkaz }} nebo zavolat do kanceláře školy na {{ site.phoneOffice | odkaz }}. Další kontakty najdete na stránce <a href="/kontakty/">Kontakty</a>.</p>
 </div>

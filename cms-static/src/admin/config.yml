@@ -54,7 +54,7 @@ collections:
     create: true
     delete: true
     slug: "{{slug}}"
-    summary: "{{title}} – {{date | date('D. M. YYYY')}}"
+    summary: "{{date | date('YYYY-MM-DD')}} · {{title}}"   # datum jen jednou (nadpisy ho často obsahují) a jako řadicí předpona
     sortable_fields: ["date", "title"]   # v administraci: „Seřadit podle → Datum“ (volba se zapamatuje)
     view_groups:
       - { label: "Rok", field: "date", pattern: "\\d{4}" }
@@ -160,6 +160,18 @@ collections:
           - { label: "E-mail", name: "email", widget: "string" }
           - { label: "Telefon – kancelář", name: "phoneOffice", widget: "string", hint: "Ve tvaru 774 115 292" }
           - { label: "Telefon – ředitel", name: "phoneDirector", widget: "string" }
+          - { label: "Telefon – pevná linka (GDPR)", name: "phoneLandline", widget: "string", required: false }
+          - { label: "E-mail kancelář/hospodářka", name: "emailOffice", widget: "string", required: false }
+          - { label: "Zástupkyně – telefon", name: "phoneDeputy", widget: "string", required: false }
+          - { label: "Zástupkyně – e-mail", name: "emailDeputy", widget: "string", required: false }
+          - { label: "Vedoucí ŠD – telefon", name: "phoneSdHead", widget: "string", required: false }
+          - { label: "Vedoucí ŠD – e-mail", name: "emailSdHead", widget: "string", required: false }
+          - { label: "Telefon ŠD I. oddělení", name: "phoneSd1", widget: "string", required: false }
+          - { label: "Telefon ŠD II. oddělení", name: "phoneSd2", widget: "string", required: false }
+          - { label: "Telefon ŠD IV. oddělení", name: "phoneSd4", widget: "string", required: false }
+          - { label: "Telefon ŠD V. oddělení", name: "phoneSd5", widget: "string", required: false }
+          - { label: "Hospodář ŠJ – telefon", name: "phoneKitchen", widget: "string", required: false }
+          - { label: "Hospodář ŠJ – e-mail", name: "emailKitchen", widget: "string", required: false }
           - { label: "IČ", name: "ico", widget: "string", hint: "Stránka Kontakty. (Stránky GDPR a Stížnosti mají údaje přímo v textu.)" }
           - { label: "IZO", name: "izo", widget: "string", hint: "Stránka Kontakty." }
           - { label: "Datová schránka", name: "datovaSchranka", widget: "string", hint: "Stránka Kontakty. (Stránky GDPR a Stížnosti mají údaje přímo v textu.)" }
@@ -169,10 +181,26 @@ collections:
           - label: "Rychlý kontakt (úvodní stránka)"
             name: "quickContacts"
             widget: "list"
-            summary: "{{fields.role}}: {{fields.phone}}"
+            summary: "{{fields.role}}"
+            hint: "Telefon se bere z údajů výše (Údaj z kontaktů). Vlastní číslo vyplňte jen tehdy, když údaj není vybrán."
             fields:
               - { label: "Kdo", name: "role", widget: "string" }
-              - { label: "Telefon", name: "phone", widget: "string" }
+              - label: "Údaj z kontaktů"
+                name: "phoneKey"
+                widget: "select"
+                required: false
+                options:
+                  - { label: "Telefon – kancelář", value: "phoneOffice" }
+                  - { label: "Telefon – ředitel", value: "phoneDirector" }
+                  - { label: "Telefon – pevná linka", value: "phoneLandline" }
+                  - { label: "Zástupkyně – telefon", value: "phoneDeputy" }
+                  - { label: "Vedoucí ŠD – telefon", value: "phoneSdHead" }
+                  - { label: "Telefon ŠD I. oddělení", value: "phoneSd1" }
+                  - { label: "Telefon ŠD II. oddělení", value: "phoneSd2" }
+                  - { label: "Telefon ŠD IV. oddělení", value: "phoneSd4" }
+                  - { label: "Telefon ŠD V. oddělení", value: "phoneSd5" }
+                  - { label: "Hospodář ŠJ – telefon", value: "phoneKitchen" }
+              - { label: "Vlastní telefon (jen bez vybraného údaje)", name: "phone", widget: "string", required: false }
           - label: "Zvonění (patička)"
             name: "zvoneni"
             widget: "list"
@@ -217,7 +245,7 @@ collections:
           - label: "Termíny"
             name: "terminy"
             widget: "list"
-            summary: "{{fields.date}} – {{fields.title}}"
+            summary: "{{fields.date | date('D. M. YYYY')}} – {{fields.title}}"
             hint: "Řadí se automaticky podle data. Proběhlé termíny (po datu „Do“, jinak po „Datum“) se na webu samy skryjí při nejbližším sestavení webu – smazat je můžete kdykoli."
             fields:
               - { label: "Datum", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true }
@@ -255,7 +283,7 @@ collections:
             fields:
               - { label: "Nadpis", name: "title", widget: "string" }
               - { label: "Text", name: "text", widget: "text" }
-              - { label: "Body", name: "points", widget: "list", field: { label: "Bod", name: "point", widget: "string" } }
+              - { label: "Body", name: "points", widget: "list", summary: "{{fields.point}}", field: { label: "Bod", name: "point", widget: "string" } }
               - { label: "Text tlačítka", name: "button", widget: "string" }
               - { label: "Odkaz tlačítka", name: "url", widget: "string" }
           - label: "Nadpisy sekcí"

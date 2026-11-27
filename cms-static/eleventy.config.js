@@ -101,15 +101,45 @@ export default function (eleventyConfig) {
       .sort((a, b) => toDate(a.date) - toDate(b.date));
   });
 
-  // Údaje z „Nastavení → Kontakty a údaje školy“ lze vložit do textu stránky zápisem
-  // {{ site.ico }} nebo {{ site.phoneOffice | tel }} (jen tyto dva tvary, nic jiného se nespouští).
+  // Údaje z „Nastavení → Kontakty a údaje školy“ lze vložit do textu stránky zápisem:
+  //   {{ site.ico }}                  → hodnota (69781885)
+  //   {{ site.phoneOffice | tel }}    → číslo pro odkaz (+420774115292)
+  //   {{ site.phoneOffice | odkaz }}  → celý odkaz: <a href="tel:+420774115292">774 115 292</a>
+  //   {{ site.email | odkaz }}        → celý odkaz: <a href="mailto:…">…</a>
+  //   {{ site.zvoneni | radky }}      → řádky tabulky zvonění (<tr>…</tr>)
+  //   {{ site.zvoneni | seznam }}     → položky seznamu zvonění (<li>1. hodina 8:00–8:45</li>)
+  // Jiné zápisy se nespouštějí a zůstanou v textu beze změny.
   eleventyConfig.addPreprocessor("site-placeholders", "md", (data, content) => {
     if (!content || !content.includes("{{")) return content;
-    return content.replace(/\{\{\s*site\.([A-Za-z0-9_]+)\s*(\|\s*tel\s*)?\}\}/g, (match, key, tel) => {
+    const inline = /\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(tel|odkaz|radky|seznam)\s*)?\}\}/g;
+    return content.replace(inline, (match, key, filter, offset, whole) => {
       const value = data.site && data.site[key];
-      if (value === undefined || value === null || typeof value === "object") return match;
-      return escapeHtml(tel ? telHref(value) : value);
+      if (value === undefined || value === null) return match;
+      // odsazení řádku se zápisem – další vygenerované řádky dostanou stejné
+      const lineStart = whole.lastIndexOf("\n", offset - 1) + 1;
+      const indent = /^[ \t]*/.exec(whole.slice(lineStart, offset))[0];
+      if (filter === "radky" || filter === "seznam") {
+        if (!Array.isArray(value)) return match;
+        return value.map((row) => filter === "radky"
+          ? `<tr><th scope="row">${escapeHtml(row.hodina)}</th><td>${escapeHtml(row.cas)}</td></tr>`
+          : `<li>${escapeHtml(row.hodina)} ${escapeHtml(row.cas)}</li>`).join("\n" + indent);
+      }
+      if (typeof value === "object") return match;
+      if (filter === "tel") return escapeHtml(telHref(value));
+      if (filter === "odkaz") {
+        const href = String(value).includes("@") ? `mailto:${value}` : `tel:${telHref(value)}`;
+        return `<a href="${escapeHtml(href)}">${escapeHtml(value)}</a>`;
+      }
+      return escapeHtml(value);
     });
+  });
+
+  // Zástupná fotka karty aktuality (ph-a … ph-e) – vybírá se podle adresy článku, ne podle pořadí,
+  // takže se po přidání nového článku u starších nemění.
+  eleventyConfig.addFilter("phFor", (slug) => {
+    let h = 0;
+    for (const ch of String(slug || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return "ph-" + "abcde"[h % 5];
   });
 
   // Krátký výtah z HTML obsahu (pro karty aktualit bez vlastního perexu)

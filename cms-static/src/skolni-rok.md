@@ -15,14 +15,14 @@ permalink: /skolni-rok/
       <tr><th scope="col">Období</th><th scope="col">Od</th><th scope="col">Do</th><th scope="col">Dny</th></tr>
     </thead>
     <tbody>
-      <tr><th scope="row">Začátek vyučování</th><td></td><td>1. 9. 2026</td><td>út</td></tr>
-      <tr><th scope="row">Podzimní prázdniny</th><td>29. 10. 2026</td><td>30. 10. 2026</td><td>čt–pá</td></tr>
-      <tr><th scope="row">Vánoční prázdniny</th><td>23. 12. 2026</td><td>3. 1. 2027</td><td>st–ne</td></tr>
-      <tr><th scope="row">Pololetní prázdniny</th><td></td><td>29. 1. 2027</td><td>pá</td></tr>
-      <tr><th scope="row">Jarní prázdniny</th><td>22. 2. 2027</td><td>28. 2. 2027</td><td>po–ne</td></tr>
-      <tr><th scope="row">Velikonoční prázdniny</th><td></td><td>25. 3. 2027</td><td>čt</td></tr>
-      <tr><th scope="row">Konec vyučování</th><td></td><td>30. 6. 2027</td><td>st</td></tr>
-      <tr><th scope="row">Hlavní prázdniny</th><td>1. 7. 2027</td><td>31. 8. 2027</td><td>čt–út</td></tr>
+      <tr><th scope="row">Začátek vyučování</th><td></td><td>1.&nbsp;9.&nbsp;2026</td><td>út</td></tr>
+      <tr><th scope="row">Podzimní prázdniny</th><td>29.&nbsp;10.&nbsp;2026</td><td>30.&nbsp;10.&nbsp;2026</td><td>čt–&#8288;pá</td></tr>
+      <tr><th scope="row">Vánoční prázdniny</th><td>23.&nbsp;12.&nbsp;2026</td><td>3.&nbsp;1.&nbsp;2027</td><td>st–&#8288;ne</td></tr>
+      <tr><th scope="row">Pololetní prázdniny</th><td></td><td>29.&nbsp;1.&nbsp;2027</td><td>pá</td></tr>
+      <tr><th scope="row">Jarní prázdniny</th><td>22.&nbsp;2.&nbsp;2027</td><td>28.&nbsp;2.&nbsp;2027</td><td>po–&#8288;ne</td></tr>
+      <tr><th scope="row">Velikonoční prázdniny</th><td></td><td>25.&nbsp;3.&nbsp;2027</td><td>čt</td></tr>
+      <tr><th scope="row">Konec vyučování</th><td></td><td>30.&nbsp;6.&nbsp;2027</td><td>st</td></tr>
+      <tr><th scope="row">Hlavní prázdniny</th><td>1.&nbsp;7.&nbsp;2027</td><td>31.&nbsp;8.&nbsp;2027</td><td>čt–&#8288;út</td></tr>
     </tbody>
   </table>
 </div>
@@ -47,11 +47,7 @@ permalink: /skolni-rok/
       <tr><th scope="col">Hodina</th><th scope="col">Čas</th></tr>
     </thead>
     <tbody>
-      <tr><th scope="row">1. hodina</th><td>8:00–8:45</td></tr>
-      <tr><th scope="row">2. hodina</th><td>8:55–9:40</td></tr>
-      <tr><th scope="row">3. hodina</th><td>10:00–10:45</td></tr>
-      <tr><th scope="row">4. hodina</th><td>11:00–11:45</td></tr>
-      <tr><th scope="row">5. hodina</th><td>11:55–12:40</td></tr>
+      {{ site.zvoneni | radky }}
     </tbody>
   </table>
 </div>
