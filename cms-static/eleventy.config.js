@@ -1,4 +1,5 @@
 // Eleventy (11ty v3) – konfigurace statického webu ZŠ Podbělohorská
+import { renderBlocks, headingAnchors } from "./lib/blocks.js";
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen",
   "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const MONTHS_GEN = ["ledna", "února", "března", "dubna", "května", "června",
@@ -56,10 +57,55 @@ function telHref(value) {
   return "+420" + digits;
 }
 
+// Krátký výtah z HTML obsahu (pro karty aktualit bez vlastního perexu)
+function excerptText(html, length = 200) {
+  const text = String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  if (text.length <= length) return text;
+  return text.slice(0, text.lastIndexOf(" ", length)) + "…";
+}
+
+// Počet karet aktualit na úvodní stránce
+const HOME_NEWS_COUNT = 5;
+
+// Zástupná fotka karty aktuality (ph-a … ph-e) – podle adresy článku (náhled v administraci počítá totéž)
+function phFor(slug) {
+  let h = 0;
+  for (const ch of String(slug || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return "ph-" + "abcde"[h % 5];
+}
+
+// Nahradí zápisy {{ site.klic }} / {{ site.klic | tel|odkaz|radky|seznam }} hodnotami ze site.json
+function replaceSitePlaceholders(content, site) {
+  if (!content || !content.includes("{{")) return content;
+  const inline = /\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(tel|odkaz|radky|seznam)\s*)?\}\}/g;
+  return content.replace(inline, (match, key, filter, offset, whole) => {
+    const value = site && site[key];
+    if (value === undefined || value === null) return match;
+    // odsazení řádku se zápisem – další vygenerované řádky dostanou stejné
+    const lineStart = whole.lastIndexOf("\n", offset - 1) + 1;
+    const indent = /^[ \t]*/.exec(whole.slice(lineStart, offset))[0];
+    if (filter === "radky" || filter === "seznam") {
+      if (!Array.isArray(value)) return match;
+      return value.map((row) => filter === "radky"
+        ? `<tr><th scope="row">${escapeHtml(row.hodina)}</th><td>${escapeHtml(row.cas)}</td></tr>`
+        : `<li>${escapeHtml(row.hodina)} ${escapeHtml(row.cas)}</li>`).join("\n" + indent);
+    }
+    if (typeof value === "object") return match;
+    if (filter === "tel") return escapeHtml(telHref(value));
+    if (filter === "odkaz") {
+      const href = String(value).includes("@") ? `mailto:${value}` : `tel:${telHref(value)}`;
+      return `<a href="${escapeHtml(href)}">${escapeHtml(value)}</a>`;
+    }
+    return escapeHtml(value);
+  });
+}
+
 export default function (eleventyConfig) {
   // Statické soubory a administrace CMS se jen kopírují
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
+  // Náhled v administraci vykresluje bloky stránek stejným kódem jako web
+  eleventyConfig.addPassthroughCopy({ "lib/blocks.js": "admin/blocks.js" });
   eleventyConfig.ignores.add("src/admin/**");
   eleventyConfig.ignores.add("src/assets/**");
 
@@ -75,9 +121,12 @@ export default function (eleventyConfig) {
 
 
   // Markdown: povolit HTML, vypnout „odsazený kód“ (obsah stránek je odsazené HTML)
+  let mdLib;
   eleventyConfig.amendLibrary("md", (md) => {
     md.set({ html: true, linkify: false, typographer: false });
     md.disable("code");
+    headingAnchors(md);
+    mdLib = md;
   });
 
   // Český formát data: {{ datum | date }} → 15. 12. 2026
@@ -119,30 +168,8 @@ export default function (eleventyConfig) {
   //   {{ site.zvoneni | radky }}      → řádky tabulky zvonění (<tr>…</tr>)
   //   {{ site.zvoneni | seznam }}     → položky seznamu zvonění (<li>1. hodina 8:00–8:45</li>)
   // Jiné zápisy se nespouštějí a zůstanou v textu beze změny.
-  eleventyConfig.addPreprocessor("site-placeholders", "md", (data, content) => {
-    if (!content || !content.includes("{{")) return content;
-    const inline = /\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(tel|odkaz|radky|seznam)\s*)?\}\}/g;
-    return content.replace(inline, (match, key, filter, offset, whole) => {
-      const value = data.site && data.site[key];
-      if (value === undefined || value === null) return match;
-      // odsazení řádku se zápisem – další vygenerované řádky dostanou stejné
-      const lineStart = whole.lastIndexOf("\n", offset - 1) + 1;
-      const indent = /^[ \t]*/.exec(whole.slice(lineStart, offset))[0];
-      if (filter === "radky" || filter === "seznam") {
-        if (!Array.isArray(value)) return match;
-        return value.map((row) => filter === "radky"
-          ? `<tr><th scope="row">${escapeHtml(row.hodina)}</th><td>${escapeHtml(row.cas)}</td></tr>`
-          : `<li>${escapeHtml(row.hodina)} ${escapeHtml(row.cas)}</li>`).join("\n" + indent);
-      }
-      if (typeof value === "object") return match;
-      if (filter === "tel") return escapeHtml(telHref(value));
-      if (filter === "odkaz") {
-        const href = String(value).includes("@") ? `mailto:${value}` : `tel:${telHref(value)}`;
-        return `<a href="${escapeHtml(href)}">${escapeHtml(value)}</a>`;
-      }
-      return escapeHtml(value);
-    });
-  });
+  eleventyConfig.addPreprocessor("site-placeholders", "md", (data, content) =>
+    replaceSitePlaceholders(content, data.site));
 
   // Seznamy z „Nastavení → Povinné informace – žádosti (InfZ)“ (src/_data/infz.json) – zápis
   // na samostatném řádku textu stránky:
@@ -193,28 +220,26 @@ export default function (eleventyConfig) {
         + `<tbody>${rows}</tbody></table></div>`;
     },
   };
-  eleventyConfig.addPreprocessor("infz-placeholders", "md", (data, content) => {
+  const replaceInfz = (content, infz) => {
     if (!content || !content.includes("{{")) return content;
     return content.replace(/\{\{\s*infz\.(vyrocniZpravy|poskytnuteInformace)\s*\}\}/g, (match, key) => {
-      const list = data.infz && data.infz[key];
+      const list = infz && infz[key];
       return Array.isArray(list) ? INFZ_RENDER[key](list) : INFZ_RENDER[key]([]);
     });
-  });
+  };
+  eleventyConfig.addPreprocessor("infz-placeholders", "md", (data, content) => replaceInfz(content, data.infz));
+
+  // Obsah stránek poskládaný z bloků v administraci (front matter `blocks`, viz lib/blocks.js).
+  // Zápisy {{ site.… }} a {{ infz.… }} fungují v blocích stejně jako dřív v textu stránky.
+  eleventyConfig.addFilter("renderBlocks", (blocks, site, infz) =>
+    renderBlocks(blocks, mdLib, (text) => replaceInfz(replaceSitePlaceholders(text, site), infz)));
 
   // Zástupná fotka karty aktuality (ph-a … ph-e) – vybírá se podle adresy článku, ne podle pořadí,
   // takže se po přidání nového článku u starších nemění.
-  eleventyConfig.addFilter("phFor", (slug) => {
-    let h = 0;
-    for (const ch of String(slug || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-    return "ph-" + "abcde"[h % 5];
-  });
+  eleventyConfig.addFilter("phFor", phFor);
 
   // Krátký výtah z HTML obsahu (pro karty aktualit bez vlastního perexu)
-  eleventyConfig.addFilter("excerpt", (html, length = 200) => {
-    const text = String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    if (text.length <= length) return text;
-    return text.slice(0, text.lastIndexOf(" ", length)) + "…";
-  });
+  eleventyConfig.addFilter("excerpt", excerptText);
 
   // Je položka menu (nebo některá její podpoložka) aktuální stránkou?
   eleventyConfig.addFilter("navActive", (item, url) => {
@@ -241,6 +266,41 @@ export default function (eleventyConfig) {
   // Aktuality – nejnovější první
   eleventyConfig.addCollection("aktuality", (api) =>
     api.getFilteredByGlob("src/aktuality/*.md").sort((a, b) => b.date - a.date));
+
+  // Aktuality na úvodní stránce (5 karet): nejdřív připnuté (homepage: "pin"), pak nejnovější;
+  // články s homepage: "hide" se na úvodní stránce nezobrazí (jsou jen ve výpisu /aktuality/).
+  // Stejné pravidlo používá náhled v administraci (src/admin/index.html → homeNewsOrder).
+  eleventyConfig.addCollection("homeNews", (api) => {
+    const posts = api.getFilteredByGlob("src/aktuality/*.md").sort((a, b) => b.date - a.date);
+    const pinned = posts.filter((p) => p.data.homepage === "pin");
+    const auto = posts.filter((p) => p.data.homepage !== "pin" && p.data.homepage !== "hide");
+    return [...pinned, ...auto].slice(0, HOME_NEWS_COUNT);
+  });
+
+  // Data pro náhledy v administraci (/admin/preview-data.json): seznam aktualit tak, jak je vidí
+  // web, aby náhled ukázal, které články budou na úvodní stránce a v jakém pořadí.
+  eleventyConfig.addGlobalData("homeNewsCount", HOME_NEWS_COUNT);
+  eleventyConfig.addFilter("previewPosts", (posts) => (posts || []).map((p) => ({
+    slug: p.page.fileSlug,
+    url: p.url,
+    date: isoDay(p.date),
+    title: p.data.title || "",
+    card_title: p.data.card_title || "",
+    card_date: p.data.card_date || "",
+    card_meta: p.data.card_meta || "",
+    date_label: p.data.date_label || "",
+    perex: p.data.perex || "",
+    excerpt: (() => { try { return excerptText(p.content, 200); } catch { return ""; } })(),
+    image: p.data.image || "",
+    homepage: p.data.homepage || "auto",
+    ph: phFor(p.page.fileSlug),
+  })));
+  eleventyConfig.addFilter("json", (value) => JSON.stringify(value));
+  eleventyConfig.addFilter("todayIso", () => todayIso());
+  eleventyConfig.addFilter("upcomingAll", (list) => (list || [])
+    .filter((t) => t && toDate(t.date))
+    .map((t) => ({ ...t, past: (isoDay(t.until) || isoDay(t.date)) < todayIso() }))
+    .sort((a, b) => toDate(a.date) - toDate(b.date)));
 
   // Aktuality seskupené podle školního roku
   eleventyConfig.addCollection("aktualityByYear", (api) => {

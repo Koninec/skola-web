@@ -54,6 +54,158 @@ slug:
   clean_accents: true
   sanitize_replacement: "-"
 
+# --- Bloky obsahu stránek (použito v kolekci „Stránky“ jako *blocks_field) -------------------
+# Vykresluje je lib/blocks.js (web) a BLOCK_PREVIEW v admin/index.html (náhled) – při přidání
+# nového typu bloku upravte všechna tři místa.
+# Texty jsou Markdown: **tučně**, *kurzíva*, [odkaz](/adresa/), seznamy „- “, nadpis „## “.
+# Kotva nadpisu pro odkazy (/jidelna/#platby): „## Placení obědů {#platby}“.
+x-blocks: &blocks_field
+  label: "Obsah stránky"
+  name: "blocks"
+  widget: "list"
+  typeKey: "type"
+  collapsed: true
+  label_singular: "blok"
+  hint: "Bloky se na stránce zobrazí pod sebou v tomto pořadí. Blok rozbalíte kliknutím, přesunete táhnutím za záhlaví. Údaje z Nastavení → Kontakty lze vložit zápisem {{ site.phoneOffice | odkaz }}, {{ site.email | odkaz }}, {{ site.ico }} apod."
+  types:
+    - label: "Text"
+      name: "text"
+      widget: "object"
+      summary: "{{fields.body | truncate(80)}}"
+      fields:
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Text", name: "body", hint: "Nadpisy, odstavce, seznamy, odkazy. Kotva nadpisu pro odkazy: „## Nadpis {#kotva}“." }
+    - label: "Upozornění (zvýrazněný rámeček)"
+      name: "notice"
+      widget: "object"
+      summary: "{{fields.body | truncate(80)}}"
+      fields:
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Text upozornění", name: "body" }
+    - label: "Rámeček (panel)"
+      name: "panel"
+      widget: "object"
+      summary: "{{fields.body | truncate(80)}}"
+      fields:
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Obsah rámečku", name: "body" }
+    - label: "Dva rámečky vedle sebe"
+      name: "two_col"
+      widget: "object"
+      summary: "{{fields.left | truncate(40)}} | {{fields.right | truncate(40)}}"
+      fields:
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Levý rámeček", name: "left" }
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Pravý rámeček", name: "right" }
+    - label: "Seznam s fajfkami"
+      name: "checklist"
+      widget: "object"
+      fields:
+        - { label: "Položky", name: "items", widget: "list", field: { label: "Položka", name: "item", widget: "string" }, hint: "V položce lze použít **tučně** a [odkaz](/adresa/)." }
+    - label: "Tabulka"
+      name: "table"
+      widget: "object"
+      summary: "{{fields.caption}} {{fields.data | truncate(60)}}"
+      fields:
+        - label: "Obsah tabulky"
+          name: "data"
+          widget: "text"
+          hint: "Každý řádek textu = řádek tabulky, buňky oddělte svislou čarou | (např. Kategorie | Cena). Můžete sem také vložit tabulku zkopírovanou z Excelu nebo Wordu. V buňce lze použít **tučně** a [odkaz](/adresa/). Prázdnou buňku zapište jako dvě svislé čáry za sebou."
+        - { label: "První řádek je záhlaví", name: "header", widget: "boolean", default: true, required: false }
+        - label: "Nadpisy řádků"
+          name: "row_headers"
+          widget: "select"
+          required: false
+          default: 0
+          options:
+            - { label: "Žádné", value: 0 }
+            - { label: "1. sloupec", value: 1 }
+            - { label: "2. sloupec", value: 2 }
+          hint: "Sloupec, jehož buňky pojmenovávají řádek (zobrazí se tučně, pomáhá čtečkám obrazovky)."
+        - { label: "Popis tabulky", name: "caption", widget: "string", required: false, hint: "Pro nevidomé (čtečky obrazovky). Na webu je skrytý, pokud nezaškrtnete volbu níže." }
+        - { label: "Zobrazit popis nad tabulkou", name: "caption_visible", widget: "boolean", default: false, required: false }
+    - label: "Seznam termínů (datum + text)"
+      name: "dates"
+      widget: "object"
+      fields:
+        - label: "Termíny"
+          name: "items"
+          widget: "list"
+          summary: "{{fields.date | date('D. M. YYYY')}} – {{fields.text}}"
+          hint: "Na webu se seřadí podle data."
+          fields:
+            - { label: "Datum", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true }
+            - { label: "Text", name: "text", widget: "string" }
+    - label: "Karty s odkazy"
+      name: "links"
+      widget: "object"
+      fields:
+        - label: "Karty"
+          name: "items"
+          widget: "list"
+          summary: "{{fields.title}}"
+          fields:
+            - { label: "Nadpis", name: "title", widget: "string" }
+            - { label: "Popis", name: "text", widget: "string", required: false }
+            - { label: "Adresa", name: "url", widget: "string", hint: "Např. /jidelna/ nebo https://…" }
+    - label: "Kontaktní karty"
+      name: "contacts"
+      widget: "object"
+      fields:
+        - label: "Karty"
+          name: "items"
+          widget: "list"
+          summary: "{{fields.role}} – {{fields.name}}"
+          fields:
+            - { label: "Funkce", name: "role", widget: "string", required: false }
+            - { label: "Jméno", name: "name", widget: "string", required: false }
+            - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Kontakt (telefon, e-mail…)", name: "body", required: false }
+            - { label: "Široká karta", name: "wide", widget: "boolean", default: false, required: false }
+    - label: "Časté dotazy (rozbalovací)"
+      name: "faq"
+      widget: "object"
+      fields:
+        - label: "Otázky"
+          name: "items"
+          widget: "list"
+          summary: "{{fields.question}}"
+          fields:
+            - { label: "Otázka", name: "question", widget: "string" }
+            - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Odpověď", name: "answer" }
+            - { label: "Kotva (nepovinné)", name: "anchor", widget: "string", required: false, hint: "Pro odkaz přímo na otázku, např. navod → /jidelna/#navod" }
+            - { label: "Otevřeno hned po načtení", name: "open", widget: "boolean", default: false, required: false }
+    - label: "Dokumenty ke stažení"
+      name: "docs"
+      widget: "object"
+      fields:
+        - label: "Dokumenty"
+          name: "items"
+          widget: "list"
+          summary: "{{fields.title}}"
+          fields:
+            - { label: "Název", name: "title", widget: "string" }
+            - { label: "Soubor", name: "file", widget: "file", required: false, hint: "Nahrajte PDF (uloží se do knihovny médií) – nebo vyplňte adresu níže." }
+            - { label: "Nebo adresa", name: "url", widget: "string", required: false, hint: "Např. /ke-stazeni/skolni-rad.pdf nebo https://…" }
+            - { label: "Poznámka", name: "meta", widget: "string", required: false, hint: "Drobný text za názvem, např. „platné od 1. 9. 2026“." }
+            - { label: "Štítek", name: "badge", widget: "string", required: false, hint: "Prázdné = podle souboru (PDF / DOC / Web)." }
+    - label: "Tlačítko"
+      name: "button"
+      widget: "object"
+      summary: "{{fields.text}}"
+      fields:
+        - { label: "Text tlačítka", name: "text", widget: "string" }
+        - { label: "Adresa", name: "url", widget: "string" }
+    - label: "Obrázek"
+      name: "image"
+      widget: "object"
+      summary: "{{fields.alt}}"
+      fields:
+        - { label: "Obrázek", name: "src", widget: "image" }
+        - { label: "Popis obrázku (pro nevidomé)", name: "alt", widget: "string" }
+        - { label: "Popisek pod obrázkem", name: "caption", widget: "string", required: false }
+    - label: "HTML (pokročilé)"
+      name: "html"
+      widget: "object"
+      summary: "{{fields.code | truncate(60)}}"
+      fields:
+        - { label: "HTML kód", name: "code", widget: "code", default_language: "html", output_code_only: true, allow_language_selection: false, hint: "Jen pro správce webu (mapa, vložené video…)." }
+
 collections:
   # ------------------------------------------------------------------ AKTUALITY
   - name: "aktuality"
@@ -81,6 +233,16 @@ collections:
         time_format: false
         picker_utc: true
         hint: "Datum akce nebo zveřejnění. Podle něj se články řadí a dělí do školních roků (září–srpen)."
+      - label: "Úvodní stránka"
+        name: "homepage"
+        widget: "select"
+        required: false
+        default: "auto"
+        options:
+          - { label: "Automaticky – když patří mezi 5 nejnovějších", value: "auto" }
+          - { label: "Připnout – vždy ukázat na úvodní stránce (nahoře)", value: "pin" }
+          - { label: "Skrýt – jen ve výpisu Aktuality, ne na úvodní stránce", value: "hide" }
+        hint: "Na úvodní stránce je 5 karet: nejdřív připnuté články, pak nejnovější. Náhled vpravo ukazuje, kde se článek objeví. Připnutí po akci zase zrušte."
       - label: "Vlastní text data"
         name: "date_label"
         widget: "string"
@@ -114,12 +276,11 @@ collections:
       - { label: "Text článku", name: "body", widget: "markdown" }
 
   # ------------------------------------------------------------------ STRÁNKY
-  # Obsah stránek je HTML (kvůli komponentám jako tabulky, karty kontaktů, FAQ).
-  # Editor proto výchozně otevírá režim „Markdown“, který HTML zachová beze změny.
+  # Obsah stránek se skládá z bloků (definice *blocks_field výše).
   - name: "stranky"
     label: "Stránky"
     label_singular: "Stránka"
-    description: "Podstránky webu. Nové stránky přidává správce webu (je potřeba je zařadit do menu)."
+    description: "Podstránky webu. Obsah je poskládaný z bloků – bloky lze přidávat, mazat a přesouvat. Nové stránky přidává správce webu."
     create: false
     delete: false
     editor:
@@ -133,7 +294,7 @@ collections:
           { label: "Sekce menu", name: "section", widget: "hidden", required: false },
           { label: "Obrázek v záhlaví", name: "image", widget: "image", required: false, hint: "Široká fotografie na pozadí záhlaví stránky." },
           { label: "Adresa stránky", name: "permalink", widget: "hidden" },
-          { label: "Obsah", name: "body", widget: "markdown", modes: ["raw", "rich_text"], hint: "Údaje z Nastavení → Kontakty a údaje školy lze vložit zápisem {{ site.ico }}, {{ site.email }} apod. – na webu se nahradí aktuální hodnotou." }
+          *blocks_field
         ] }
       - { name: "zakladni-informace", label: "Základní informace", file: "cms-static/src/zakladni-informace.md", fields: *page_fields }
       - { name: "gdpr", label: "GDPR", file: "cms-static/src/gdpr.md", fields: *page_fields }
@@ -157,7 +318,7 @@ collections:
     create: false
     delete: false
     editor:
-      preview: false
+      preview: true
     files:
       - name: "site"
         label: "Kontakty a údaje školy"

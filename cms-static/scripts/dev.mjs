@@ -153,5 +153,36 @@ fs.watch(SRC, { recursive: true }, (event, name) => {
   if (!name) return;
   schedule(`${event === "rename" ? "přidáno/smazáno" : "změna"}: ${name.split(path.sep).join("/")}`);
 });
+// Vykreslování bloků stránek (lib/) a konfigurace Eleventy – každé sestavení běží v novém procesu,
+// takže se změna projeví bez restartu.
+fs.watch("lib", { recursive: true }, (event, name) => name && schedule(`změna: lib/${name}`));
+fs.watch(".", (event, name) => name === "eleventy.config.js" && schedule("změna: eleventy.config.js"));
 
-process.on("SIGINT", async () => { await server.close(); process.exit(0); });
+// Proxy administrace (decap-server) na portu 8081 – spouští se sama, takže stačí jedno `npm start`.
+// Běží z kořene repozitáře (cesty v config.yml začínají cms-static/…). Vypnout: CMS_PROXY=0.
+let proxy;
+if (process.env.CMS_PROXY !== "0") {
+  const PROXY_CLI = path.join(process.cwd(), "node_modules", "decap-server", "dist", "index.js");
+  if (fs.existsSync(PROXY_CLI)) {
+    const repoRoot = path.resolve(process.cwd(), "..");
+    proxy = spawn(process.execPath, [PROXY_CLI], {
+      cwd: repoRoot,
+      env: { ...process.env, PORT: "8081", GIT_REPO_DIRECTORY: repoRoot, LOG_LEVEL: "warn" },
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+    proxy.on("exit", (code) => {
+      if (code) console.error(`[dev] Proxy administrace skončila (kód ${code}) – běží už jiná na portu 8081?`);
+    });
+    console.log("[dev] Administrace ukládá do souborů přes proxy na portu 8081 (bez přihlášení).");
+  } else {
+    console.log("[dev] decap-server není nainstalovaný (npm install) – administrace se nepřipojí.");
+  }
+}
+
+async function shutdown() {
+  proxy?.kill();
+  await server.close();
+  process.exit(0);
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

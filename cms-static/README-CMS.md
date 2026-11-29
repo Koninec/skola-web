@@ -21,21 +21,16 @@ Potřebujete [Node.js](https://nodejs.org/) 18 nebo novější (doporučeno 22).
 
 ```bash
 cd cms-static
-npm install        # jednou – stáhne Eleventy
-npm start          # web na http://localhost:8082 (sám se obnovuje při změnách)
+npm install        # jednou – stáhne Eleventy a decap-server
+npm start          # web na http://localhost:8082 + administrace na http://localhost:8082/admin/
 npm run build      # jen sestaví web do složky _site/
 ```
 
 ### Administrace lokálně (bez přihlašování)
 
-Potřebujete **dva terminály**, oba ve složce `cms-static`:
-
-```bash
-npm start          # 1. terminál – web na http://localhost:8082
-npm run cms        # 2. terminál – proxy Decap CMS na portu 8081
-```
-
-Pak otevřete <http://localhost:8082/admin/> a klikněte na „Přihlásit“ (lokálně bez hesla).
+Stačí `npm start` – spustí web i proxy administrace (`decap-server` na portu 8081).
+Otevřete <http://localhost:8082/admin/> a klikněte na „Přihlásit“ (lokálně bez hesla).
+(Proxy lze vypnout proměnnou `CMS_PROXY=0` a spustit zvlášť příkazem `npm run cms`.)
 Díky volbě `local_backend: true` v `src/admin/config.yml` se změny zapisují rovnou do souborů
 v `src/` a web se do ~1 s přegeneruje a otevřená stránka se sama obnoví.
 
@@ -142,25 +137,39 @@ objeví zhruba do minuty.
 2. Vyplňte **Nadpis**, **Datum** (podle data se článek zařadí do správného školního roku – září až srpen)
    a **Text článku**. Obrázek je nepovinný (nahraje se do knihovny médií).
 3. Nepovinně **Perex** – krátký text na kartě na úvodní stránce. Když chybí, použije se začátek článku.
-4. **Zveřejnit**. Článek dostane vlastní stránku `/aktuality/nazev-clanku/`, objeví se ve výpisu
-   Aktuality a pět nejnovějších článků se automaticky ukazuje na úvodní stránce.
+4. **Úvodní stránka** – na úvodní stránce je 5 karet: nejdřív *připnuté* články, pak nejnovější.
+   - *Automaticky* (výchozí) – článek tam je, dokud patří mezi 5 nejnovějších.
+   - *Připnout* – článek zůstane na úvodní stránce i po vydání novějších (např. zápis do 1. tříd).
+     Po akci připnutí zrušte.
+   - *Skrýt* – článek bude jen ve výpisu Aktuality (např. drobná zpráva).
+5. **Náhled vpravo** ukazuje, jak bude vypadat sekce Aktuality na úvodní stránce *po uložení*:
+   kolikátá bude karta tohoto článku (je orámovaná), nebo proč se tam neukáže, a který článek
+   z úvodní stránky vypadne. Pod tím je náhled celé stránky článku.
+6. **Zveřejnit**. Článek dostane vlastní stránku `/aktuality/nazev-clanku/` a objeví se ve výpisu Aktuality.
 
 ### Upravit stránku
 
 1. **Stránky** → vyberte stránku (např. *Školní jídelna*).
-2. Obsah stránek je kvůli tabulkám, kartám a rozbalovacím otázkám uložen jako **HTML**. Editor se proto
-   otevírá v režimu *Markdown* – měňte jen texty mezi značkami (`<p>text</p>`, `<td>text</td>` …),
-   značky samotné nechte být. Náhled vpravo ukazuje výsledek.
-3. Nový odstavec můžete napsat i obyčejným textem (oddělený prázdným řádkem nad i pod).
-4. Pole *Popis pro vyhledávače* a *Perex pod nadpisem* jsou texty pro Google a pod nadpisem stránky.
+2. Obsah stránky je složený z **bloků** (pole *Obsah stránky*): Text, Upozornění, Rámeček, Dva rámečky,
+   Seznam s fajfkami, Tabulka, Seznam termínů, Karty s odkazy, Kontaktní karty, Časté dotazy,
+   Dokumenty ke stažení, Tlačítko, Obrázek (a HTML pro správce). Blok rozbalíte kliknutím na šipku,
+   přesunete táhnutím za záhlaví (≡), nový přidáte tlačítkem **Přidat**, smažete křížkem.
+3. Text se píše jako ve Wordu (tučně, odkaz, nadpis, seznam). Kotva nadpisu pro odkazy typu
+   `/jidelna/#platby` se píše za nadpis: `Placení obědů {#platby}` – kotvy neměňte, odkazují na ně jiné stránky.
+4. **Tabulka**: každý řádek textu = řádek tabulky, buňky oddělené svislou čarou `|`
+   (`Kategorie | Cena za oběd`). Lze vložit i tabulku zkopírovanou z Excelu/Wordu.
+5. Telefon/e-mail z *Nastavení → Kontakty a údaje školy* vložíte zápisem `{{ site.phoneOffice | odkaz }}`
+   – v náhledu i na webu se zobrazí aktuální hodnota.
+6. Náhled vpravo ukazuje stránku přesně jako na webu.
 
 ### Co se kde upravuje
 
 | V administraci | Kde se to projeví na webu |
 | --- | --- |
-| **Aktuality** (nadpis, datum, obrázek, text) | vlastní stránka `/aktuality/adresa-z-nadpisu/`; výpis `/aktuality/` ve správném školním roce (září–srpen, nový rok i položka v bočním menu přibudou samy); 5 nejnovějších na úvodní stránce (bez obrázku se použije ilustrační foto). Smazání článek odstraní všude. |
+| **Aktuality** (nadpis, datum, obrázek, text) | vlastní stránka `/aktuality/adresa-z-nadpisu/`; výpis `/aktuality/` ve správném školním roce (září–srpen, nový rok i položka v bočním menu přibudou samy); na úvodní stránce připnuté + nejnovější, celkem 5 (bez obrázku se použije ilustrační foto). Smazání článek odstraní všude. |
+| Aktuality – *Úvodní stránka* (Automaticky / Připnout / Skrýt) | zda a kde je článek na úvodní stránce |
 | Aktuality – *Perex*, *Karta – kratší nadpis / text data / doplněk*, *Vlastní text data* | karta na úvodní stránce, popis pro vyhledávače, datum v článku |
-| **Stránky** (nadpis, popis, perex, obrázek, obsah) | nadpis a drobečková navigace stránky, titulek okna, popis pro Google, fotografie v záhlaví, obsah (HTML i Markdown) |
+| **Stránky** (nadpis, popis, perex, obrázek, bloky obsahu) | nadpis a drobečková navigace stránky, titulek okna, popis pro Google, fotografie v záhlaví, obsah stránky |
 | **Nastavení → Kontakty a údaje školy** | hlavička (adresa, telefon, e-mail, EduPage, název a podtitul, logo), patička (adresa, telefony, odkazy EduPage / Praha 5 / Facebook, zvonění, text dole), úvodní stránka (Rychlý kontakt, logo v bloku O škole), stránka Kontakty (box „Adresa a identifikační údaje“: úplný název, IČ, IZO, datová schránka) |
 | **Nastavení → Menu** | hlavní menu i mobilní menu, podmenu, boční menu a drobečková navigace podstránek (podle toho, v čím podmenu stránka je – přejmenování sekce se projeví samo), menu v patičce |
 | **Nastavení → Nejbližší termíny** | karty s daty na úvodní stránce; řadí se podle data a **proběhlé se samy skryjí** (po datu „Do“, jinak po „Datum“) |
@@ -201,8 +210,9 @@ Soubory proto nepřejmenovávejte. Škola je musí mít zveřejněné dálkovým
 InfZ, rozpočtová pravidla) – nemažte je bez náhrady.
 
 Nový dokument: soubor PDF vložte do `src/ke-stazeni/` (název nejlépe bez diakritiky a mezer, např.
-`rozpocet_2027.pdf`), commitněte ho do repozitáře a na stránce na něj odkažte
-`<a href="/ke-stazeni/rozpocet_2027.pdf">…</a>` (mezery v názvu se v odkazu píší jako `%20`).
+`rozpocet_2027.pdf`), commitněte ho do repozitáře a na stránce ho přidejte do bloku
+*Dokumenty ke stažení* s adresou `/ke-stazeni/rozpocet_2027.pdf`. Redaktor bez přístupu k repozitáři
+nahraje PDF přímo v bloku (pole *Soubor*) – uloží se do knihovny médií (`/assets/uploads/`).
 
 Staré adresy stránek (`/kontakty.php`, `/ke-stazeni.php`, `/galerie.php` …) trvale (301) přesměrovává
 soubor `src/_redirects` – Netlify ho čte z publikované složky `_site/`.
@@ -213,12 +223,14 @@ soubor `src/_redirects` – Netlify ho čte z publikované složky `_site/`.
 cms-static/
 ├── package.json            # skripty: npm start / npm run build
 ├── eleventy.config.js      # nastavení Eleventy, filtry `date` (česká data, pražský čas), `upcoming`, kolekce aktualit
+├── lib/blocks.js           # vykreslení bloků obsahu stránek (sdílí ho i náhled v administraci)
 ├── netlify.toml            # nastavení sestavení pro Netlify
 └── src/
-    ├── index.njk           # úvodní stránka (5 nejnovějších aktualit + termíny)
+    ├── index.njk           # úvodní stránka (aktuality: kolekce homeNews = připnuté + nejnovější, termíny)
+    ├── preview-data.njk    # /admin/preview-data.json – data pro náhledy v administraci
     ├── aktuality.njk       # výpis /aktuality/ po školních letech + archiv
-    ├── aktuality/*.md      # jednotlivé články (front matter: title, date, image, perex …)
-    ├── kontakty.md …       # podstránky (front matter + HTML obsah)
+    ├── aktuality/*.md      # jednotlivé články (front matter: title, date, homepage, image, perex …)
+    ├── kontakty.md …       # podstránky (front matter: title, lead, blocks – obsah z bloků)
     ├── _data/
     │   ├── site.json       # název, adresa, telefony, IČ/IZO, odkazy, zvonění
     │   ├── navigation.json # hlavní menu, podmenu a patička

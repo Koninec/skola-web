@@ -1,79 +1,86 @@
 ---
 layout: page.njk
-title: "Kontakty"
-description: "Kontakty na ZŠ Podbělohorská: telefony na vedení školy, kancelář, školní družinu a jídelnu, adresa, IČ, IZO a datová schránka."
-lead: "Telefony, e-maily, adresa a identifikační údaje Základní školy Praha 5 - Smíchov, Podbělohorská 26/720."
-section: "O škole"
-image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=60"
+title: Kontakty
+description: 'Kontakty na ZŠ Podbělohorská: telefony na vedení školy, kancelář, školní družinu a jídelnu, adresa, IČ, IZO a datová schránka.'
+lead: Telefony, e-maily, adresa a identifikační údaje Základní školy Praha 5 - Smíchov, Podbělohorská 26/720.
+section: O škole
+image: https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=60
 permalink: /kontakty/
+blocks:
+  - type: text
+    body: '## Kontaktní osoby'
+  - type: contacts
+    items:
+      - role: Ředitel školy
+        name: Mgr. Martin Krupa
+        body: |-
+          {{ site.phoneDirector | odkaz }}\
+          {{ site.email | odkaz }}
+      - role: Zástupkyně ředitele školy
+        name: Mgr. Šárka Levíčková
+        body: |-
+          {{ site.phoneDeputy | odkaz }}\
+          {{ site.emailDeputy | odkaz }}
+      - role: Kancelář / hospodářka školy
+        name: Alena Dvořáková
+        body: |-
+          {{ site.phoneOffice | odkaz }}\
+          {{ site.emailOffice | odkaz }}
+      - role: Vedoucí vychovatelka ŠD
+        name: Jitka Fleková
+        body: |-
+          {{ site.phoneSdHead | odkaz }}\
+          {{ site.emailSdHead | odkaz }}
+      - role: Školní družina – oddělení
+        name: ŠD I., II., IV. a V. oddělení
+        body: |-
+          ŠD I.: {{ site.phoneSd1 | odkaz }}\
+          ŠD II.: {{ site.phoneSd2 | odkaz }}\
+          ŠD IV.: {{ site.phoneSd4 | odkaz }}\
+          ŠD V.: {{ site.phoneSd5 | odkaz }}
+      - role: Hospodář ŠJ (MŠ Pod Lipkami)
+        name: L. Vocelka
+        body: |-
+          {{ site.phoneKitchen | odkaz }}\
+          {{ site.emailKitchen | odkaz }}
+  - type: text
+    body: '## Telefony'
+  - type: table
+    row_headers: 1
+    data: |-
+      Kontakt | Telefon
+      Ředitel | {{ site.phoneDirector | odkaz }}
+      Zástupkyně ředitele školy | {{ site.phoneDeputy | odkaz }}
+      Kancelář (hospodářka školy) | {{ site.phoneOffice | odkaz }}
+      ŠD I. oddělení | {{ site.phoneSd1 | odkaz }}
+      ŠD II. oddělení | {{ site.phoneSd2 | odkaz }}
+      ŠD III. oddělení (vedoucí vychovatelka) | {{ site.phoneSdHead | odkaz }}
+      ŠD IV. oddělení | {{ site.phoneSd4 | odkaz }}
+      ŠD V. oddělení | {{ site.phoneSd5 | odkaz }}
+      Hospodář ŠJ (MŠ Pod Lipkami) | {{ site.phoneKitchen | odkaz }}
+  - type: text
+    body: '## Adresa a identifikační údaje'
+  - type: contacts
+    items:
+      - role: Škola
+        name: '{{ site.fullName }}'
+        body: |-
+          {{ site.street }}\
+          {{ site.city }}
+
+          E-mail: [{{ site.email }}](<mailto:{{ site.email }}>)
+
+          IČ: {{ site.ico }}\
+          IZO: {{ site.izo }}\
+          Datová schránka: {{ site.datovaSchranka }}
+        wide: true
+  - type: text
+    body: '## Kde nás najdete'
+  - type: html
+    code: <iframe class="embed" title="Mapa – Podbělohorská 26/720, Praha 5" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=14.3875%2C50.0680%2C14.3995%2C50.0730&amp;layer=mapnik&amp;marker=50.0705%2C14.3935"></iframe>
+  - type: button
+    text: Zobrazit na mapě
+    url: https://mapy.cz/?q=Podb%C4%9Blohorsk%C3%A1%2026%2C%20Praha%205
+  - type: text
+    body: Další kontakty najdete na stránkách [Vedení školy](/vedeni-skoly/), [Školní družina](/druzina/) a [Školní jídelna](/jidelna/).
 ---
-<h2>Kontaktní osoby</h2>
-<div class="contact-grid">
-  <div class="contact-card">
-    <p class="contact-role">Ředitel školy</p>
-    <h3>Mgr. Martin Krupa</h3>
-    <p>{{ site.phoneDirector | odkaz }}<br>{{ site.email | odkaz }}</p>
-  </div>
-  <div class="contact-card">
-    <p class="contact-role">Zástupkyně ředitele školy</p>
-    <h3>Mgr. Šárka Levíčková</h3>
-    <p>{{ site.phoneDeputy | odkaz }}<br>{{ site.emailDeputy | odkaz }}</p>
-  </div>
-  <div class="contact-card">
-    <p class="contact-role">Kancelář / hospodářka školy</p>
-    <h3>Alena Dvořáková</h3>
-    <p>{{ site.phoneOffice | odkaz }}<br>{{ site.emailOffice | odkaz }}</p>
-  </div>
-  <div class="contact-card">
-    <p class="contact-role">Vedoucí vychovatelka ŠD</p>
-    <h3>Jitka Fleková</h3>
-    <p>{{ site.phoneSdHead | odkaz }}<br>{{ site.emailSdHead | odkaz }}</p>
-  </div>
-  <div class="contact-card">
-    <p class="contact-role">Školní družina – oddělení</p>
-    <h3>ŠD I., II., IV. a V. oddělení</h3>
-    <p>ŠD I.: {{ site.phoneSd1 | odkaz }}<br>
-      ŠD II.: {{ site.phoneSd2 | odkaz }}<br>
-      ŠD IV.: {{ site.phoneSd4 | odkaz }}<br>
-      ŠD V.: {{ site.phoneSd5 | odkaz }}</p>
-  </div>
-  <div class="contact-card">
-    <p class="contact-role">Hospodář ŠJ (MŠ Pod Lipkami)</p>
-    <h3>L. Vocelka</h3>
-    <p>{{ site.phoneKitchen | odkaz }}<br>{{ site.emailKitchen | odkaz }}</p>
-  </div>
-</div>
-<h2>Telefony</h2>
-<div class="table-wrap">
-  <table class="data-table">
-    <thead>
-      <tr><th scope="col">Kontakt</th><th scope="col">Telefon</th></tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">Ředitel</th><td>{{ site.phoneDirector | odkaz }}</td></tr>
-      <tr><th scope="row">Zástupkyně ředitele školy</th><td>{{ site.phoneDeputy | odkaz }}</td></tr>
-      <tr><th scope="row">Kancelář (hospodářka školy)</th><td>{{ site.phoneOffice | odkaz }}</td></tr>
-      <tr><th scope="row">ŠD I. oddělení</th><td>{{ site.phoneSd1 | odkaz }}</td></tr>
-      <tr><th scope="row">ŠD II. oddělení</th><td>{{ site.phoneSd2 | odkaz }}</td></tr>
-      <tr><th scope="row">ŠD III. oddělení (vedoucí vychovatelka)</th><td>{{ site.phoneSdHead | odkaz }}</td></tr>
-      <tr><th scope="row">ŠD IV. oddělení</th><td>{{ site.phoneSd4 | odkaz }}</td></tr>
-      <tr><th scope="row">ŠD V. oddělení</th><td>{{ site.phoneSd5 | odkaz }}</td></tr>
-      <tr><th scope="row">Hospodář ŠJ (MŠ Pod Lipkami)</th><td>{{ site.phoneKitchen | odkaz }}</td></tr>
-    </tbody>
-  </table>
-</div>
-<h2>Adresa a identifikační údaje</h2>
-<div class="contact-grid">
-  <div class="contact-card contact-card-wide">
-    <p class="contact-role">Škola</p>
-    <h3>{{ site.fullName }}</h3>
-    <p>{{ site.street }}<br>{{ site.city }}</p>
-    <p>E-mail: <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
-    <p>IČ: {{ site.ico }}<br>IZO: {{ site.izo }}<br>Datová schránka: {{ site.datovaSchranka }}</p>
-  </div>
-</div>
-<h2>Kde nás najdete</h2>
-<iframe class="embed" title="Mapa – Podbělohorská 26/720, Praha 5" loading="lazy"
-  src="https://www.openstreetmap.org/export/embed.html?bbox=14.3875%2C50.0680%2C14.3995%2C50.0730&amp;layer=mapnik&amp;marker=50.0705%2C14.3935"></iframe>
-<p><a class="btn" href="https://mapy.cz/?q=Podb%C4%9Blohorsk%C3%A1%2026%2C%20Praha%205">Zobrazit na mapě</a></p>
-<p>Další kontakty najdete na stránkách <a href="/vedeni-skoly/">Vedení školy</a>, <a href="/druzina/">Školní družina</a> a <a href="/jidelna/">Školní jídelna</a>.</p>
