@@ -24,7 +24,6 @@ blocks:
     items:
       - '**Dokumenty ve formátu PDF.** Většina dokumentů převzatých z předchozího webu školy (například školní řád, školní vzdělávací program, rozpočty a střednědobé výhledy, sazebník úhrad, poučení o zpracování osobních údajů) nemá značky struktury dokumentu ani nastavený jazyk, takže je čtečky obrazovky nemusí přečíst správně. Ze 37 zveřejněných dokumentů má značky struktury a nastavený jazyk jen 6. Tři dokumenty jsou naskenované obrázky bez textové vrstvy: Minimální preventivní program 2024/2025, ŠVP pro školní družinu a Výroční zpráva 2022/23. Dokumenty postupně nahradíme přístupnými verzemi do <mark>[DOPLNÍ ŠKOLA: termín nápravy]</mark>. Do té doby vám obsah kteréhokoli dokumentu na požádání poskytneme v přístupné podobě (viz Zpětná vazba a kontaktní údaje).'
       - '**Obrázky s textem.** Plakáty povinné publicity projektů EU na stránce [Základní informace](/zakladni-informace/) jsou obrázky, jejichž text není k dispozici v textové podobě; popis obrázku obsahuje jen jejich název.'
-      - '<mark>[DOPLNÍ ŠKOLA: případné další nedostatky zjištěné při posouzení]</mark>'
   - type: text
     body: |-
       ### b) Nepřiměřená zátěž
@@ -40,11 +39,11 @@ blocks:
     body: |-
       ## Vypracování tohoto prohlášení o přístupnosti {#vypracovani}
 
-      Prohlášení bylo vypracováno dne <mark>[DOPLNÍ ŠKOLA: datum vypracování]</mark>.
+      Prohlášení bylo vypracováno dne 27. 11. 2026.
 
       Pro vypracování prohlášení byla použita metoda vlastního posouzení. Posouzení zahrnovalo kontrolu šablon stránek (jazyk stránky, odkaz pro přeskočení na obsah, viditelné zaměření prvků klávesnicí, textové alternativy obrázků, záhlaví tabulek, kontrast barev, ovládání menu klávesnicí) a technických vlastností vzorku dokumentů PDF. Nezahrnovalo úplné ruční testování všech stránek se čtečkou obrazovky.
 
-      Prohlášení bylo naposledy přezkoumáno dne <mark>[DOPLNÍ ŠKOLA: datum posledního přezkoumání]</mark>.
+      Prohlášení bylo naposledy přezkoumáno dne 29. 11. 2026.
 
       ## Zpětná vazba a kontaktní údaje {#zpetna-vazba}
 
