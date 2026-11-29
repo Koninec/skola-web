@@ -62,7 +62,7 @@
   for (var i = 0; i < cells.length; i++) {
     if (cells[i].textContent.trim().length <= 20) cells[i].classList.add('is-short');
   }
-  var mails = document.querySelectorAll('.contact-card a[href^="mailto:"], .contact-strip a[href^="mailto:"]');
+  var mails = document.querySelectorAll('.contact-card a[href^="mailto:"], .panel a[href^="mailto:"], .contact-strip a[href^="mailto:"]');
   for (var j = 0; j < mails.length; j++) {
     var m = mails[j];
     if (m.childNodes.length !== 1 || m.firstChild.nodeType !== 3) continue;

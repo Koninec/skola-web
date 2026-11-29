@@ -378,7 +378,7 @@ a:hover { color: var(--accent-hover); }
 /* ---------- Školní rok / tabulky ---------- */
 .two-col {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .panel {
@@ -562,7 +562,7 @@ a:hover { color: var(--accent-hover); }
   .feature:nth-of-type(even) .feature-media { order: 2; }
   .feature-media { min-height: 280px; }
 
-  .two-col { grid-template-columns: 1fr 1fr; }
+  .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .contact-grid { grid-template-columns: repeat(2, 1fr); }
   .contact-card-wide { grid-column: 1 / -1; }
@@ -875,3 +875,7 @@ a:hover { color: var(--accent-hover); }
 @media (max-width: 22.4em) {
   .dates { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Dlouhé e-maily v kartách a rámečcích nesmí roztáhnout stránku na úzkém mobilu */
+.contact-card a,
+.panel a { overflow-wrap: break-word; }
