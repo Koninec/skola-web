@@ -23,7 +23,6 @@ blocks:
   - type: checklist
     items:
       - '**Dokumenty ve formátu PDF.** Většina dokumentů převzatých z předchozího webu školy (například školní řád, školní vzdělávací program, rozpočty a střednědobé výhledy, sazebník úhrad, poučení o zpracování osobních údajů) nemá značky struktury dokumentu ani nastavený jazyk, takže je čtečky obrazovky nemusí přečíst správně. Ze 37 zveřejněných dokumentů má značky struktury a nastavený jazyk jen 6. Tři dokumenty jsou naskenované obrázky bez textové vrstvy: Minimální preventivní program 2024/2025, ŠVP pro školní družinu a Výroční zpráva 2022/23. Dokumenty postupně nahradíme přístupnými verzemi do <mark>[DOPLNÍ ŠKOLA: termín nápravy]</mark>. Do té doby vám obsah kteréhokoli dokumentu na požádání poskytneme v přístupné podobě (viz Zpětná vazba a kontaktní údaje).'
-      - '**Obrázky s textem.** Plakáty povinné publicity projektů EU na stránce [Základní informace](/zakladni-informace/) jsou obrázky, jejichž text není k dispozici v textové podobě; popis obrázku obsahuje jen jejich název.'
   - type: text
     body: |-
       ### b) Nepřiměřená zátěž

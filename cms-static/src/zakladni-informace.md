@@ -129,7 +129,19 @@ blocks:
 
       ![Spolufinancováno Evropskou unií](/pic/spolufinancovano_eu2024.png)
 
-      ![Plakát povinné publicity EU – distanční výuka (2024)](/pic/Vzor%20publicity%20cil%20172%20distancni%20vyuka%202024.png)
+      #### Digitalizujeme školu
 
-      ![Plakát povinné publicity EU (2024)](/pic/Vzor%20publicity%20cil%20173%20a%20174%20soucasne%202024.png)
+      **Realizace investice Národního plánu obnovy – komponenta 3.1**
+
+      V rámci **Investice č. 2: Vybavení škol digitálními technologiemi** z *komponenty 3.1 Inovace ve vzdělávání v kontextu digitalizace* z *Národního plánu obnovy* vynaložila škola finanční prostředky:
+
+      - k dosažení cíle č. 172 zakoupením digitálních technologií a vybavení za účelem dálkového studia;
+      - k dosažení cíle č. 173 zakoupením IT zařízení do školního fondu mobilních digitálních zařízení pro znevýhodněné žáky (prevence digitální propasti);
+      - k dosažení cíle č. 174 zakoupením digitálních technologií a vybavení na podporu digitální gramotnosti a zavedením nových vzdělávacích programů v oblasti IT.
+
+      Financováno Evropskou unií – NextGenerationEU. Ministerstvo školství, mládeže a tělovýchovy. Národní plán obnovy.
+
+      ![Plakát Digitalizujeme školu – Národní plán obnovy, cíl č. 172, s logy EU NextGenerationEU, MŠMT a Národního plánu obnovy (text plakátu je uveden výše)](/pic/Vzor%20publicity%20cil%20172%20distancni%20vyuka%202024.png)
+
+      ![Plakát Digitalizujeme školu – Národní plán obnovy, cíle č. 173 a 174, s logy EU NextGenerationEU, MŠMT a Národního plánu obnovy (text plakátu je uveden výše)](/pic/Vzor%20publicity%20cil%20173%20a%20174%20soucasne%202024.png)
 ---

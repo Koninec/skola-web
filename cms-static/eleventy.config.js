@@ -1,4 +1,7 @@
 // Eleventy (11ty v3) – konfigurace statického webu ZŠ Podbělohorská
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { renderBlocks, headingAnchors } from "./lib/blocks.js";
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen",
   "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
@@ -100,6 +103,150 @@ function replaceSitePlaceholders(content, site) {
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Rozměry obrázků (width/height) a líné načítání – doplňuje transform „img-attrs“ níže.
+// Rozměry v HTML rezervují místo ještě před stažením obrázku, takže se stránka při načítání
+// neposouvá (CLS). Vzhled se nemění: styl `img { max-width: 100%; height: auto }` zůstává.
+const SRC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "src");
+// Adresa obrázku → soubor ve src/ (/pic/… → src/pic/…, /assets/… i /assets/uploads/… → src/assets/…)
+const LOCAL_IMG_DIRS = ["pic", "assets"];
+
+function readBytes(fd, position, length) {
+  const buf = Buffer.alloc(length);
+  return buf.subarray(0, fs.readSync(fd, buf, 0, length, position));
+}
+
+// Orientace z EXIF (APP1) – u hodnot 5–8 (otočení o 90°) prohlížeč zobrazí šířku a výšku prohozené
+function exifRotated(seg) {
+  if (seg.length < 14 || seg.toString("latin1", 0, 6) !== "Exif\0\0") return false;
+  const t = seg.subarray(6);
+  const le = t.toString("latin1", 0, 2) === "II";
+  if (!le && t.toString("latin1", 0, 2) !== "MM") return false;
+  const u16 = (o) => (le ? t.readUInt16LE(o) : t.readUInt16BE(o));
+  const ifd = le ? t.readUInt32LE(4) : t.readUInt32BE(4);
+  if (ifd + 2 > t.length) return false;
+  for (let i = 0, n = u16(ifd); i < n; i++) {
+    const entry = ifd + 2 + i * 12;
+    if (entry + 10 > t.length) break;
+    if (u16(entry) === 0x0112) return u16(entry + 8) >= 5 && u16(entry + 8) <= 8;
+  }
+  return false;
+}
+
+// Rozměry PNG, GIF, WebP a JPEG přímo z hlavičky souboru (bez další závislosti); jinak null
+function readImageSize(file) {
+  const fd = fs.openSync(file, "r");
+  try {
+    const h = readBytes(fd, 0, 32);
+    if (h.length >= 24 && h.readUInt32BE(0) === 0x89504e47 && h.toString("latin1", 12, 16) === "IHDR") {
+      return { width: h.readUInt32BE(16), height: h.readUInt32BE(20) };
+    }
+    if (h.length >= 10 && /^GIF8[79]a$/.test(h.toString("latin1", 0, 6))) {
+      return { width: h.readUInt16LE(6), height: h.readUInt16LE(8) };
+    }
+    if (h.length >= 30 && h.toString("latin1", 0, 4) === "RIFF" && h.toString("latin1", 8, 12) === "WEBP") {
+      const chunk = h.toString("latin1", 12, 16);
+      if (chunk === "VP8X") return { width: 1 + h.readUIntLE(24, 3), height: 1 + h.readUIntLE(27, 3) };
+      if (chunk === "VP8 ") return { width: h.readUInt16LE(26) & 0x3fff, height: h.readUInt16LE(28) & 0x3fff };
+      if (chunk === "VP8L") {
+        const bits = h.readUInt32LE(21);
+        return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >>> 14) & 0x3fff) };
+      }
+      return null;
+    }
+    if (h.length >= 4 && h[0] === 0xff && h[1] === 0xd8) {
+      // Projde segmenty JPEG až k SOF (rámec s rozměry); po cestě přečte orientaci z EXIF
+      let pos = 2;
+      let rotated = false;
+      for (;;) {
+        const m = readBytes(fd, pos, 9);
+        if (m.length < 2 || m[0] !== 0xff) return null;
+        const marker = m[1];
+        if (marker === 0xff) { pos += 1; continue; }
+        if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) { pos += 2; continue; }
+        if (marker === 0xd9 || marker === 0xda || m.length < 4) return null;
+        const len = m.readUInt16BE(2);
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+          if (m.length < 9) return null;
+          const size = { width: m.readUInt16BE(7), height: m.readUInt16BE(5) };
+          return rotated ? { width: size.height, height: size.width } : size;
+        }
+        if (marker === 0xe1 && !rotated) rotated = exifRotated(readBytes(fd, pos + 4, len - 2));
+        pos += 2 + len;
+      }
+    }
+    return null;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+// Mezipaměť podle cesty, času změny a velikosti souboru – při sledování změn se nahrazený obrázek přečte znovu
+const imageSizeCache = new Map();
+function localImageSize(src) {
+  let url = String(src || "").trim()
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0*39;|&#x0*27;/gi, "'")
+    .split(/[?#]/)[0];
+  if (!LOCAL_IMG_DIRS.some((dir) => url.startsWith(`/${dir}/`))) return null;
+  try { url = decodeURIComponent(url); } catch { return null; }
+  if (/\.svgz?$/i.test(url)) return null;
+  const file = path.join(SRC_DIR, url);
+  if (!LOCAL_IMG_DIRS.some((dir) => file.startsWith(path.join(SRC_DIR, dir) + path.sep))) return null;
+  let stat;
+  try { stat = fs.statSync(file); } catch { return null; }
+  if (!stat.isFile()) return null;
+  const key = `${file}|${stat.mtimeMs}|${stat.size}`;
+  if (!imageSizeCache.has(key)) {
+    let size = null;
+    try { size = readImageSize(file); } catch { size = null; }
+    imageSizeCache.set(key, size && size.width > 0 && size.height > 0 ? size : null);
+  }
+  return imageSizeCache.get(key);
+}
+
+const IMG_ATTR = /\s([^\s"'=<>\/`]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+// Doplní do značky <img> chybějící width/height (skutečné rozměry lokálního souboru) a uvnitř
+// <main> i loading="lazy" + decoding="async". Existující atributy se nikdy nepřepisují.
+function imgWithAttrs(tag, inMain) {
+  const attrs = new Map();
+  for (const [, name, dq, sq, bare] of tag.slice(4).matchAll(IMG_ATTR)) {
+    const key = name.toLowerCase();
+    if (!attrs.has(key)) attrs.set(key, dq ?? sq ?? bare ?? "");
+  }
+  const add = [];
+  if (!attrs.has("width") || !attrs.has("height")) {
+    const size = localImageSize(attrs.get("src"));
+    const num = (v) => (/^\s*\d+\s*$/.test(v ?? "") ? Number(v) : null);
+    if (size && !attrs.has("width") && !attrs.has("height")) {
+      add.push(`width="${size.width}"`, `height="${size.height}"`);
+    } else if (size && num(attrs.get("width"))) {
+      add.push(`height="${Math.round(num(attrs.get("width")) * size.height / size.width)}"`);
+    } else if (size && num(attrs.get("height"))) {
+      add.push(`width="${Math.round(num(attrs.get("height")) * size.width / size.height)}"`);
+    }
+  }
+  if (inMain) {
+    if (!attrs.has("loading")) add.push('loading="lazy"');
+    const lazy = !attrs.has("loading") || attrs.get("loading").trim().toLowerCase() === "lazy";
+    if (lazy && !attrs.has("decoding")) add.push('decoding="async"');
+  }
+  if (!add.length) return tag;
+  return tag.replace(/\s*(\/?)>$/, (end, slash) => ` ${add.join(" ")}${slash ? " /" : ""}>`);
+}
+
+// Skripty a komentáře se přeskočí celé – <img> v nich není obrázek stránky
+const IMG_SCAN = /<script\b[\s\S]*?<\/script\s*>|<!--[\s\S]*?-->|<img\b(?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
+function addImageAttrs(html) {
+  if (!html || !/<img\b/i.test(html)) return html;
+  const mainStart = html.search(/<main\b/i);
+  const mainEnd = mainStart < 0 ? -1 : html.indexOf("</main>", mainStart);
+  return html.replace(IMG_SCAN, (match, offset) => {
+    if (!/^<img/i.test(match)) return match;
+    return imgWithAttrs(match, mainStart >= 0 && offset > mainStart && (mainEnd < 0 || offset < mainEnd));
+  });
+}
+
 export default function (eleventyConfig) {
   // Statické soubory a administrace CMS se jen kopírují
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
@@ -122,6 +269,12 @@ export default function (eleventyConfig) {
   // Ikona webu v záložce prohlížeče (lvíček z loga školy; zdroj: src/pic/logo_2026.png)
   eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });
 
+  // Obrázky v hotových stránkách (z šablon, bloků i článků): chybějící width/height podle
+  // skutečného souboru a v <main> loading="lazy" + decoding="async" – viz addImageAttrs výše
+  eleventyConfig.addTransform("img-attrs", function (content) {
+    const out = this.page && this.page.outputPath;
+    return typeof out === "string" && out.endsWith(".html") ? addImageAttrs(content) : content;
+  });
 
   // Markdown: povolit HTML, vypnout „odsazený kód“ (obsah stránek je odsazené HTML)
   let mdLib;

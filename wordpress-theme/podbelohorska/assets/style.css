@@ -233,13 +233,16 @@ a:hover { color: var(--accent-hover); }
 }
 
 /* ---------- Hero ---------- */
+/* Fotku mění škola v administraci → kontrast textu (WCAG 1.4.3) musí platit i pro čistě bílou fotku:
+   černý překryv aspoň 0,6 všude pod textem (#fff 5,7 : 1, #eee 4,9 : 1). Mobil: jednotný překryv,
+   od 48em přechod zleva (viz media query níže). */
 .hero {
   display: flex;
   align-items: center;
   min-height: 360px;
   color: #fff;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, .75) 0%, rgba(0, 0, 0, .35) 60%, rgba(0, 0, 0, .15) 100%),
+    linear-gradient(rgba(0, 0, 0, .6), rgba(0, 0, 0, .6)),
     var(--hero-img, url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=70")) center / cover no-repeat,
     #141414;
 }
@@ -519,7 +522,7 @@ a:hover { color: var(--accent-hover); }
     font-size: 13px;
     line-height: 1.5;
   }
-  .header-contact a { text-decoration: none; font-weight: 700; }
+  .header-contact a { display: inline-block; min-height: 24px; line-height: 24px; text-decoration: none; font-weight: 700; } /* cíl min. 24 × 24 px (WCAG 2.5.8) */
   .header-contact a:hover { color: var(--accent-hover); }
 
   .header-btn { padding: 10px 24px; font-size: 14px; }
@@ -578,7 +581,14 @@ a:hover { color: var(--accent-hover); }
   }
   .submenu li:last-child a { border-bottom: 0; }
 
-  .hero { min-height: 500px; }
+  /* Překryv ≥ 0,6 až kousek za pravý okraj textu: text končí na 16 + 640 px od okraje kontejneru (max. 1140 px),
+     tj. na max(656px, 50% + 86px); vpravo od něj fotka prosvítá jako dřív. */
+  .hero {
+    min-height: 500px;
+    background-image:
+      linear-gradient(90deg, rgba(0, 0, 0, .75) 0%, rgba(0, 0, 0, .6) max(680px, 50% + 110px), rgba(0, 0, 0, .15) max(100%, 1000px)),
+      var(--hero-img, url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=70"));
+  }
 
   .tiles { grid-template-columns: repeat(4, 1fr); }
 
@@ -645,8 +655,10 @@ a:hover { color: var(--accent-hover); }
   position: relative;
   padding: 40px 0 32px;
   color: #fff;
+  /* Text může být přes celou šířku → překryv nikde pod 0,68: i na čistě bílé fotce
+     #fff 7,8 : 1, #eee 6,7 : 1, drobečková navigace #ccc 4,9 : 1 (WCAG 1.4.3) */
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, .8), rgba(0, 0, 0, .45)),
+    linear-gradient(90deg, rgba(0, 0, 0, .8), rgba(0, 0, 0, .68)),
     var(--page-img, url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=60")) center / cover no-repeat,
     #141414;
   border-bottom: 2px solid var(--accent);
