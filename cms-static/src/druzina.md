@@ -109,7 +109,7 @@ blocks:
 
       ## O družině {#o-druzine}
 
-      Provoz školní družiny je denně od 6.30 do 17.30 hodin. Žáci jsou rozděleni do 5 oddělení. Vedoucí školní družiny je Jitka Fleková. V ostatních odděleních působí Hana Hájková, Ing. Pavla Hrušková, Tamara Haklová a Iveta Fejfarová. Školní družina bude ve školním roce 2025/2026 naplněna do max. počtu 150 dětí. <!--OVĚŘIT U ŠKOLY: rok 2025/2026 vs 2026/2027-->
+      Provoz školní družiny je denně od 6.30 do 17.30 hodin. Žáci jsou rozděleni do 5 oddělení. Vedoucí školní družiny je Jitka Fleková. V ostatních odděleních působí Hana Hájková, Ing. Pavla Hrušková, Tamara Haklová a Iveta Fejfarová. Nejvyšší povolený počet žáků ve školní družině je 165, jednotlivá oddělení se naplňují nejvýše do počtu 30 žáků. <!--Zdroj: rejstřík škol a školských zařízení (isv.gov.cz/rssz, školní družina IZO 112400396, kapacita 165 žáků, stav k 29. 11. 2026), Kritéria pro přijímání žáků do ŠD a výroční zpráva 2025/2026 (max. 30 žáků v oddělení). Původní věta „Školní družina bude ve školním roce 2025/2026 naplněna do max. počtu 150 dětí.“ (web školy) platila pro 2025/2026; limit pro 2026/2027 škola veřejně neuvádí – OVĚŘIT U ŠKOLY, zda ho chce doplnit.-->
 
       Školní družina organizuje bezplatně specializované zájmové výtvarné a tvořivé činnosti (viz [Zájmové kroužky](/krouzky/)).
 

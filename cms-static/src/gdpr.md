@@ -50,7 +50,9 @@ blocks:
 
       Web je umístěn u poskytovatele hostingu **Netlify, Inc.** (USA). Při zobrazení stránky zpracovává poskytovatel hostingu v provozních záznamech IP adresu a technické údaje o prohlížeči a požadavku (např. čas, adresu stránky). Účelem je zajištění provozu a bezpečnosti webu; právním základem je plnění úkolu ve veřejném zájmu (čl. 6 odst. 1 písm. e) Nařízení). Netlify je zpracovatelem osobních údajů pro školu.
 
-      <mark>[DOPLNÍ ŠKOLA: smlouva o zpracování osobních údajů (DPA) s Netlify uzavřena dne … na účtu školy; právní titul předání do USA (rámec EU–USA pro ochranu osobních údajů – ověřit certifikaci na dataprivacyframework.gov – nebo standardní smluvní doložky); doba uchování provozních záznamů podle smlouvy s Netlify]</mark>
+      [Smlouva o zpracování osobních údajů s Netlify](https://www.netlify.com/pdf/netlify-dpa.pdf) (Data Processing Agreement) je podle Netlify [součástí jeho smluvních podmínek](https://www.netlify.com/gdpr-ccpa/) a vztahuje se i na záznamy o požadavcích návštěvníků webu. Předání údajů do USA probíhá na základě rámce EU–USA pro ochranu osobních údajů (EU-U.S. Data Privacy Framework), ke kterému je Netlify, Inc. [certifikován](https://www.dataprivacyframework.gov/list); pokud by rámec přestal platit, použijí se podle smlouvy standardní smluvní doložky.
+
+      <mark>[DOPLNÍ ŠKOLA: datum, kdy škola na svém účtu u Netlify přijala jeho smluvní podmínky; doba uchování provozních záznamů (smlouva s Netlify konkrétní lhůtu neuvádí); po 17. 12. 2026 ověřit, že Netlify obnovil certifikaci v rámci EU–USA]</mark>
 
       ### Obsah načítaný od jiných poskytovatelů {#externi-zdroje}
 
@@ -66,7 +68,9 @@ blocks:
 
       Obsah webu je uložen v repozitáři ve službě **GitHub** (GitHub, Inc., USA). Redaktoři webu se do administrace přihlašují svým účtem GitHub; přihlášení zprostředkuje Netlify. Při ukládání změn se v historii repozitáře zaznamenává jméno nebo uživatelské jméno a e-mail redaktora a čas změny. Po přihlášení se v prohlížeči redaktora ukládá přihlašovací token – jde o technicky nezbytné úložiště pro službu, o kterou redaktor sám požádal, souhlas proto není potřeba. Návštěvníků webu se to netýká. GitHub je zpracovatelem osobních údajů pro školu.
 
-      <mark>[DOPLNÍ ŠKOLA: smlouva o zpracování osobních údajů (DPA) s GitHub uzavřena dne … na účtu (organizaci) školy; právní titul předání do USA; zápis agendy „Web školy“ do záznamů o činnostech zpracování]</mark>
+      [Smlouva o zpracování osobních údajů s GitHubem](https://github.com/customer-terms/github-data-protection-agreement) (GitHub Data Protection Agreement) je součástí smlouvy GitHub Customer Agreement, kterou může za školu přijmout vlastník organizace v jejím nastavení. Předání údajů do USA probíhá na základě rámce EU–USA pro ochranu osobních údajů, ke kterému je GitHub [certifikován](https://www.dataprivacyframework.gov/list), případně na základě standardních smluvních doložek.
+
+      <mark>[DOPLNÍ ŠKOLA: datum, kdy organizace školy na GitHubu přijala GitHub Customer Agreement (bez ní platí jen obecné podmínky GitHubu pro jednotlivce); zápis agendy „Web školy“ do záznamů o činnostech zpracování]</mark>
 
       ### Odkazy na jiné weby a zveřejňované údaje {#odkazy-a-zverejnovane-udaje}
 
@@ -74,5 +78,5 @@ blocks:
 
       Na webu zveřejňujeme jména a pracovní kontakty zaměstnanců školy a členů školské rady v rozsahu nezbytném pro komunikaci s rodiči a veřejností (čl. 6 odst. 1 písm. e) Nařízení).
 
-      <mark>[DOPLNÍ ŠKOLA: potvrdit a doplnit pravidla zveřejňování fotografií žáků – např. „Fotografie žáků zveřejňujeme jen se souhlasem zákonných zástupců.“]</mark>
+      Fotografie žáků pořízené pro propagaci školy zpracováváme na základě informovaného souhlasu (viz [Prohlášení – poučení o zpracování osobních údajů](/ke-stazeni/prohlaseni%20-%20pouceni%20o%20zpracovani%20osobnich%20udaju.pdf)). Souhlas můžete kdykoli odvolat; odvolání nemá vliv na zákonnost zpracování před jeho odvoláním.
 ---
