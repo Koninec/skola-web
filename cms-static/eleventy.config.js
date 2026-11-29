@@ -119,6 +119,9 @@ export default function (eleventyConfig) {
   // Přesměrování starých adres (*.php) – Netlify čte soubor _redirects z publikované složky
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
 
+  // Ikona webu v záložce prohlížeče (lvíček z loga školy; zdroj: src/pic/logo_2026.png)
+  eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });
+
 
   // Markdown: povolit HTML, vypnout „odsazený kód“ (obsah stránek je odsazené HTML)
   let mdLib;
