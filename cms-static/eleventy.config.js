@@ -153,6 +153,9 @@ export default function (eleventyConfig) {
   // "774 115 292" → "+420774115292" (pro odkazy tel:)
   eleventyConfig.addFilter("tel", telHref);
 
+  // Absolutní adresa pro mapu webu a robots.txt: {{ site.url | absUrl("/kontakty/") }}
+  eleventyConfig.addFilter("absUrl", (base, urlPath = "/") => new URL(urlPath, String(base || "").replace(/\/*$/, "/")).href);
+
   // Nejbližší termíny: seřadit podle data a skrýt proběhlé (rozhoduje „Do“, jinak „Datum“).
   // Vyhodnocuje se při sestavení webu – proto denní automatické sestavení (viz README-CMS.md).
   eleventyConfig.addFilter("upcoming", (list) => {

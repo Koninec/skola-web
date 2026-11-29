@@ -1,0 +1,9 @@
+---
+permalink: /robots.txt
+eleventyExcludeFromCollections: true
+---
+# Pravidla pro vyhledávače. Adresa webu je v Nastavení → Kontakty a údaje školy → Adresa webu.
+User-agent: *
+Disallow: /admin/
+
+Sitemap: {{ site.url | absUrl("/sitemap.xml") }}

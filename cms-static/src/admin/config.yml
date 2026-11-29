@@ -325,6 +325,7 @@ collections:
         file: "cms-static/src/_data/site.json"
         fields:
           - { label: "Krátký název školy", name: "name", widget: "string" }
+          - { label: "Adresa webu", name: "url", widget: "string", hint: "Celá adresa webu včetně https://, např. https://www.podbelohorska.cz – používá se v mapě webu pro vyhledávače (sitemap.xml) a v robots.txt. Měňte jen při změně domény." }
           - { label: "Podtitul v hlavičce", name: "tagline", widget: "string", required: false, hint: "Nepovinné. Text vedle loga (jen na širokých obrazovkách). Prázdné = nezobrazí se." }
           - { label: "Úplný název", name: "fullName", widget: "string", hint: "Stránka Kontakty – box „Adresa a identifikační údaje“." }
           - { label: "Logo", name: "logo", widget: "image" }
