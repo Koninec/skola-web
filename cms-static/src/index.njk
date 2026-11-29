@@ -4,7 +4,7 @@ permalink: /
 ---
 {%- set sx = home.sections or {} %}
 {%- set upcomingDates = terminy.terminy | upcoming %}
-    <!-- AKTUALITY (5 nejnovějších článků ze složky src/aktuality) -->
+    <!-- AKTUALITY (připnuté + nejnovější články ze složky src/aktuality, viz kolekce homeNews) -->
     <section class="section" id="aktuality">
       <div class="container">
         <div class="section-head">
@@ -12,7 +12,7 @@ permalink: /
           <a class="more-link" href="/aktuality/">{{ sx.newsMore or "Všechny aktuality" }}</a>
         </div>
         <div class="news-grid">
-          {%- for post in collections.aktuality.slice(0, 5) %}
+          {%- for post in collections.homeNews %}
           {%- set d = post.data %}
           <article class="card{% if loop.first %} card-featured{% endif %}">
             {%- if d.image %}

@@ -31,6 +31,9 @@ layout: base.njk
       {%- endif %}
 
       <div class="prose">
+{%- if blocks and blocks.length %}
+{{ blocks | renderBlocks(site, infz) | safe }}
+{%- endif %}
 {{ content | safe }}
       </div>
     </div>

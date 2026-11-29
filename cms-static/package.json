@@ -7,10 +7,11 @@
   "scripts": {
     "start": "node scripts/dev.mjs",
     "build": "node -e \"require('fs').rmSync('_site',{recursive:true,force:true})\" && eleventy",
-    "cms": "cd .. && npx --yes decap-server"
+    "cms": "cd .. && node cms-static/node_modules/decap-server/dist/index.js"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.0.0"
+    "@11ty/eleventy": "^3.0.0",
+    "decap-server": "^3.11.6"
   },
   "engines": {
     "node": ">=18"
