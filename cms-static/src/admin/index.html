@@ -135,7 +135,7 @@
           h("h3", {}, h("a", { href: "#" }, p.card_title || p.title || "(bez nadpisu)")),
           h("p", { className: "card-date" }, h("time", {}, p.card_date || p.date_label || cz(p.date)), p.card_meta || ""),
           h("p", { className: "card-text" }, p.perex || p.excerpt || ""),
-          h("span", { className: "card-more" }, "Přečti si více →")));
+          h("span", { className: "card-more" }, "Přečtěte si více →")));
     }
 
     function newsSection(cards, sx, getAsset) {
@@ -191,7 +191,7 @@
         h("div", { className: "container header-top" },
           h("a", { className: "brand", href: "#" },
             h("img", { src: site.logo, alt: site.logoAlt, width: 56, height: 56 }),
-            h("span", { className: "brand-text" }, h("strong", {}, site.name), h("small", {}, site.tagline))),
+            h("span", { className: "brand-text" }, h("strong", {}, site.name), site.tagline ? h("small", {}, site.tagline) : null)),
           h("div", { className: "header-contact" },
             h("span", {}, site.headerAddress), h("a", { href: "#" }, site.phoneOffice), h("a", { href: "#" }, site.email)),
           h("a", { className: "btn header-btn", href: "#" }, "EduPage")),

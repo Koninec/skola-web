@@ -77,7 +77,7 @@ blocks:
   - type: text
     body: '## Kde nás najdete'
   - type: html
-    code: <iframe class="embed" title="Mapa – Podbělohorská 26/720, Praha 5" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=14.3875%2C50.0680%2C14.3995%2C50.0730&amp;layer=mapnik&amp;marker=50.0705%2C14.3935"></iframe>
+    code: <iframe class="embed" title="Mapa – Podbělohorská 26/720, Praha 5" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=14.3721%2C50.0707%2C14.3842%2C50.0757&amp;layer=mapnik&amp;marker=50.0732%2C14.3782"></iframe>
   - type: button
     text: Zobrazit na mapě
     url: https://mapy.cz/?q=Podb%C4%9Blohorsk%C3%A1%2026%2C%20Praha%205

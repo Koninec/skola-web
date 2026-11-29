@@ -325,7 +325,7 @@ collections:
         file: "cms-static/src/_data/site.json"
         fields:
           - { label: "Krátký název školy", name: "name", widget: "string" }
-          - { label: "Podtitul v hlavičce", name: "tagline", widget: "string" }
+          - { label: "Podtitul v hlavičce", name: "tagline", widget: "string", required: false, hint: "Nepovinné. Text vedle loga (jen na širokých obrazovkách). Prázdné = nezobrazí se." }
           - { label: "Úplný název", name: "fullName", widget: "string", hint: "Stránka Kontakty – box „Adresa a identifikační údaje“." }
           - { label: "Logo", name: "logo", widget: "image" }
           - { label: "Popis loga", name: "logoAlt", widget: "string" }

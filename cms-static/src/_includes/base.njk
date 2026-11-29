@@ -19,7 +19,9 @@
         <img src="{{ site.logo }}" alt="{{ site.logoAlt }}" width="56" height="56">
         <span class="brand-text">
           <strong>{{ site.name }}</strong>
+          {%- if site.tagline %}
           <small>{{ site.tagline }}</small>
+          {%- endif %}
         </span>
       </a>
       <div class="header-contact">

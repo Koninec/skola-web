@@ -128,7 +128,7 @@ Platí pro každou stránku webu `http://localhost:8082`.
 ### 4. Aktuality (1440×900)
 4.1 Posuň na sekci Aktuality. Ověř nadpis, odkaz „Všechny aktuality“, rozložení (velká karta vlevo přes 2 řádky, 4 menší vpravo 2×2) a obsah všech 5 karet dle tabulky (nadpis, řádek s datem, začátek textu, „PŘEČTI SI VÍCE →“). Všech 5 fotek načtených, karty stejně vysoké v řádku, text nepřetéká. **[foto]**
 4.2 Najeď myší na kartu → zprůhlední (ztlumí se). Kurzor ruka na celé ploše karty.
-4.3 Klikni na kartu 1 do **obrázku**, kartu 2 na **„Přečti si více →“**, karty 3–5 na **nadpis**. Vždy ověř adresu a H1 článku (H1 je plný nadpis článku, např. „Den otevřených dveří – úterý 24. 11. 2026“), vrať se Zpět.
+4.3 Klikni na kartu 1 do **obrázku**, kartu 2 na **„Přečtěte si více →“**, karty 3–5 na **nadpis**. Vždy ověř adresu a H1 článku (H1 je plný nadpis článku, např. „Den otevřených dveří – úterý 24. 11. 2026“), vrať se Zpět.
 4.4 Klikni „Všechny aktuality“ → /aktuality/, H1 „Aktuality“. Zpět.
 
 ### 5. O škole, termíny, rychlý kontakt (1440×900)
