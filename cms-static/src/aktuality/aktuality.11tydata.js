@@ -1,9 +1,27 @@
 // Společná data pro všechny články v src/aktuality/*.md
+
+// Popis pro vyhledávače a náhled při sdílení: nejvýš 160 znaků (Google delší text zkrátí)
+const shorten = (text, max = 160) => {
+  const t = String(text || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  return t.slice(0, t.lastIndexOf(" ", max - 1)).replace(/[\s.,;:–-]+$/, "") + "…";
+};
+
 export default {
   layout: "article.njk",
   permalink: (data) => `/aktuality/${data.page.fileSlug}/`,
   eleventyComputed: {
-    description: (data) =>
-      data.description || data.perex || `${data.title} – aktuality ZŠ Podbělohorská`,
+    // vlastní popis → perex → začátek textu článku (bez značek Markdownu) → nadpis
+    description: (data) => {
+      const own = data.description || data.perex;
+      if (own) return shorten(own);
+      const body = String(data.page?.rawInput || "")
+        .replace(/<[^>]+>/g, " ")                          // HTML značky
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")            // obrázky
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")           // odkazy → jen text
+        .replace(/\{#[^}]*\}|[#*_>`|\\]/g, " ");           // nadpisy, kotvy, zvýraznění
+      const text = shorten(body);
+      return text.length >= 60 ? text : `${data.title} – aktuality ZŠ Podbělohorská`;
+    },
   },
 };

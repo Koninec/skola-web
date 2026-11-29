@@ -3,8 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if fullTitle %}{{ fullTitle }}{% else %}{{ title }} – {{ site.name }}{% endif %}</title>
+  {#- Titulek okna: „Nadpis – ZŠ Podbělohorská“; u dlouhých nadpisů jen nadpis (Google zobrazí ~60 znaků) #}
+  {%- set docTitle = fullTitle if fullTitle else (title ~ " – " ~ site.name) %}
+  {%- if not fullTitle and docTitle.length > 65 %}{% set docTitle = title %}{% endif %}
+  {%- set isArticle = page.url and page.url.startsWith("/aktuality/") and page.url != "/aktuality/" %}
+  {%- set pageUrl = site.url | absUrl(page.url or "/") %}
+  {%- set ogImage = image if (isArticle and image) else "/assets/og-default.png" %}
+  <title>{{ docTitle }}</title>
   <meta name="description" content="{{ description }}">
+  {%- if page.url and not page.url.endsWith(".html") %}
+  <link rel="canonical" href="{{ pageUrl }}">
+  {%- endif %}
+  {#- Náhled při sdílení odkazu (Facebook, WhatsApp, Teams…). Obrázek: fotka článku, jinak logo školy. #}
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:type" content="{{ 'article' if isArticle else 'website' }}">
+  <meta property="og:title" content="{{ title if title else docTitle }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ pageUrl }}">
+  <meta property="og:image" content="{{ site.url | absUrl(ogImage) }}">
+  <meta property="og:image:alt" content="{{ (image_alt or title) if (isArticle and image) else site.logoAlt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {%- if page.url == "/" %}
+  {#- Strukturovaná data pro vyhledávače (schema.org): název, adresa, kontakty školy #}
+  {%- set postal = site.city.match(r/^\d{3}\s?\d{2}/) %}
+  <script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@type": "ElementarySchool",
+    "name": site.fullName,
+    "alternateName": site.name,
+    "url": site.url | absUrl("/"),
+    "logo": site.url | absUrl(site.logo),
+    "image": site.url | absUrl("/assets/og-default.png"),
+    "email": site.email,
+    "telephone": site.phoneOffice | tel,
+    "identifier": "IČO " ~ site.ico,
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": site.street,
+      "postalCode": postal[0] if postal else "",
+      "addressLocality": site.city | replace(r/^\d{3}\s?\d{2}\s*/, ""),
+      "addressCountry": "CZ"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": 50.0732, "longitude": 14.3782 },
+    "sameAs": [site.facebookUrl]
+  } | json | safe }}</script>
+  {%- endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
