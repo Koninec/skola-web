@@ -24,7 +24,7 @@ permalink: /
               <h3><a href="{{ post.url }}">{{ d.card_title or d.title }}</a></h3>
               <p class="card-date"><time datetime="{{ post.date | date('iso') }}">{{ d.card_date or d.date_label or (post.date | date) }}</time>{{ d.card_meta }}</p>
               <p class="card-text">{{ d.perex or (post.content | excerpt(200)) }}</p>
-              <span class="card-more">Přečti si více →</span>
+              <span class="card-more">Přečtěte si více →</span>
             </div>
           </article>
           {%- endfor %}

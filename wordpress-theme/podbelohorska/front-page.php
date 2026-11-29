@@ -89,7 +89,7 @@ $podbelohorska_hero_button = podbelohorska_mod( 'hero_button_text' );
 							<h3><a href="<?php echo esc_url( get_permalink() ); ?>"><?php echo esc_html( $podbelohorska_title ); ?></a></h3>
 							<p class="card-date"><?php echo podbelohorska_post_date_html( $podbelohorska_post, trim( (string) get_post_meta( $podbelohorska_post->ID, 'karta_datum', true ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapováno ve funkci. ?><?php echo esc_html( (string) get_post_meta( $podbelohorska_post->ID, 'karta_doplnek', true ) ); ?></p>
 							<p class="card-text"><?php echo esc_html( podbelohorska_card_text( $podbelohorska_post ) ); ?></p>
-							<span class="card-more"><?php esc_html_e( 'Přečti si více →', 'podbelohorska' ); ?></span>
+							<span class="card-more"><?php esc_html_e( 'Přečtěte si více →', 'podbelohorska' ); ?></span>
 						</div>
 					</article>
 					<?php

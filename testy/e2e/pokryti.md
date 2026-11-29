@@ -189,7 +189,7 @@ vanocni-dilny-2026 · den-otevrenych-dveri-2026 (tabulka) · co-nas-ceka-v-listo
 | 14 | Plynulé posouvání na kotvu + cíl neschovaný pod hlavičkou | 01, 02, 04, 06 |
 | 15 | Vložená mapa – posun, zoom, kolečko | 03 |
 | 16 | Vložená mapa – žádná past na klávesnici | 07 |
-| 17 | Celá karta aktuality klikací (obrázek, text, „Přečti si více“) | 01, 02 |
+| 17 | Celá karta aktuality klikací (obrázek, text, „Přečtěte si více“) | 01, 02 |
 | 18 | Hover efekty (karty, dlaždice, termíny, PDF řádky) | 01, 05 |
 | 19 | Vodorovný posun tabulek uvnitř rámečku na mobilu | 03, 04, 06 |
 | 20 | Skip link „Přeskočit na obsah“ | 07 |

@@ -1,8 +1,38 @@
 {
   "terminy": [
-    { "date": "2026-12-15", "title": "Vánoční dílny", "meta": "úterý, 16.00–19.00", "until": "", "url": "/aktuality/vanocni-dilny-2026/" },
-    { "date": "2026-12-23", "title": "Vánoční prázdniny", "meta": "", "until": "2027-01-03", "url": "/skolni-rok/#organizace" },
-    { "date": "2027-01-14", "title": "Pololetní třídní schůzky", "meta": "čtvrtek, I.–V. třídy", "until": "", "url": "/skolni-rok/#tridni-schuzky" },
-    { "date": "2027-01-29", "title": "Pololetní prázdniny", "meta": "pátek", "until": "", "url": "/skolni-rok/#organizace" }
+    {
+      "date": "2026-12-15",
+      "title": "Vánoční dílny",
+      "meta": "úterý, 16.00–19.00",
+      "until": "",
+      "url": "/aktuality/vanocni-dilny-2026/"
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Vánoční prázdniny",
+      "meta": "",
+      "until": "2027-01-03",
+      "url": "/skolni-rok/#organizace"
+    },
+    {
+      "date": "2027-01-14",
+      "title": "Pololetní třídní schůzky",
+      "meta": "čtvrtek, I.–V. třídy",
+      "until": "",
+      "url": "/skolni-rok/#tridni-schuzky"
+    },
+    {
+      "date": "2027-01-29",
+      "title": "Pololetní prázdniny",
+      "meta": "pátek",
+      "until": "",
+      "url": "/skolni-rok/#organizace"
+    },
+    {
+      "until": "",
+      "date": "2026-12-29",
+      "title": "TEST",
+      "meta": "TEST"
+    }
   ]
 }
