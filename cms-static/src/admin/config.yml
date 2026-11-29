@@ -211,7 +211,7 @@ collections:
   - name: "aktuality"
     label: "Aktuality"
     label_singular: "Aktualita"
-    description: "Novinky a pozvánky. Pět nejnovějších se automaticky zobrazí na úvodní stránce."
+    description: "Novinky a pozvánky. Na úvodní stránce je 5 karet: nejdřív připnuté, pak nejnovější (pole „Úvodní stránka“ u článku)."
     folder: "cms-static/src/aktuality"
     extension: "md"
     format: "frontmatter"
