@@ -20,7 +20,11 @@ blocks:
 
       Škola je příspěvkovou organizací, jejímž zřizovatelem je městská část Praha 5. Od 1. 1. 2000 je škola v právní subjektivitě. Hlavním účelem školy je poskytování základního vzdělávání na I. stupni (1.–5. ročník) podle zákona č. 561/2004 Sb., školský zákon. Součástí školy je školní družina.
 
-      <mark>[DOPLNÍ ŠKOLA: zřizovací listina – datum vydání, usnesení zastupitelstva MČ Praha 5, vymezení hlavního účelu a předmětu činnosti, případná doplňková činnost a odkaz na PDF zřizovací listiny (/ke-stazeni/…)]</mark>
+      **Zřizovací listina:** podle inspekčních zpráv České školní inspekce vydala městská část Praha 5 škole zřizovací listinu ze dne 22. 12. 1999 ([inspekční zpráva z prosince 2000](https://portal.csicr.cz/Files/Get/8AD8B8D2-BD9A-432A-AA06-C5BB8F4C6818?db=Archive)). Nyní platí zřizovací listina č. 24/0/OŠK/2006 ve znění dodatků, naposledy Dodatku č. 4 č. 24/4/OŠK/2006 ze dne 22. 5. 2020 (inspekční zprávy [čj. ČŠIA-404/16-A](https://portal.csicr.cz/Files/Get/b209ccd6bd3c47539800178ef33ab3b4) a [čj. ČŠIA-1206/25-A](https://portal.csicr.cz/Files/Get/531e006c98814d2da7fafe0f49259354)).
+
+      **Doplňková činnost:** škola má od 6. 12. 2000 živnostenské oprávnění k živnosti volné s obory činnosti „Výchova a mimoškolní vzdělávání“ a „Pronájem nebytových prostor a pozemků včetně poskytování jiných než základních služeb“ (živnostenský rejstřík, [ARES](https://ares.gov.cz/ekonomicke-subjekty?ico=69781885)). V rozpočtu doplňkové činnosti jsou výnosy z pronájmu (viz bod 8.2).
+
+      <mark>[DOPLNÍ ŠKOLA: číslo a datum usnesení Zastupitelstva MČ Praha 5, kterým byla zřizovací listina vydána, vymezení hlavního účelu, předmětu činnosti a okruhů doplňkové činnosti podle zřizovací listiny a PDF jejího úplného znění (/ke-stazeni/…) – veřejně se je dohledat nepodařilo]</mark>
   - type: checklist
     items:
       - '**Zřizovatel:** Městská část Praha 5, Úřad městské části Praha 5, Štefánikova 236/13, 246/15, 150 22 Praha 5, [www.praha5.cz](https://www.praha5.cz/)'
@@ -172,7 +176,7 @@ blocks:
     body: |-
       Další dokumenty a formuláře jsou na stránce [Dokumenty ke stažení](/dokumenty/).
 
-      <mark>[DOPLNÍ ŠKOLA: zřizovací listina, případně koncepce nebo strategie rozvoje školy, pokud existuje]</mark>
+      <mark>[DOPLNÍ ŠKOLA: PDF zřizovací listiny (č. 24/0/OŠK/2006 ve znění dodatků, viz bod 2) a koncepce rozvoje školy – Česká školní inspekce v roce 2025 uvádí, že ředitel naplňuje „koncepci a vizi dalšího rozvoje školy“, dokument ale není veřejně dostupný]</mark>
 
       ### 8.2 Rozpočet {#bod-8-2}
 
@@ -201,7 +205,11 @@ blocks:
         url: /ke-stazeni/strednedoby_vyhled_2024_2025.pdf
   - type: text
     body: |-
-      <mark>[DOPLNÍ ŠKOLA: případné změny rozpočtu 2025 a 2026 (datum, kdo je schválil), pokud nejsou uvedeny v dokumentech výše]</mark>
+      Rozpočet na rok 2025 a střednědobý výhled na roky 2026 a 2027 schválila Rada městské části Praha 5 usnesením č. [RMČ/48/1328/2024](https://usneseni.praha5.cz/usneseni/usneseni/103701) ze dne 16. 12. 2024. Rozpočet na rok 2026 a střednědobý výhled na roky 2027 a 2028 schválila usnesením č. [RMČ/62/1252/2025](https://usneseni.praha5.cz/usneseni/usneseni/107110) ze dne 8. 12. 2025.
+
+      **Změny rozpočtu:** Rada městské části Praha 5 škole navýšila neinvestiční příspěvek na provoz v roce 2025 o 9 800 Kč na vzdělávání pedagogů (usnesení č. [RMČ/24/486/2025](https://usneseni.praha5.cz/usneseni/usneseni/105254)) a o 30 000 Kč na akce pro žáky (usnesení č. [RMČ/24/487/2025](https://usneseni.praha5.cz/usneseni/usneseni/105255)), obojí ze dne 26. 5. 2025. V roce 2026 jej navýšila o 31 000 Kč na vzdělávání pedagogů (usnesení č. [RMČ/23/466/2026](https://usneseni.praha5.cz/usneseni/usneseni/108933)) a o 25 000 Kč na akce pro žáky (usnesení č. [RMČ/23/465/2026](https://usneseni.praha5.cz/usneseni/usneseni/108932)), obojí ze dne 25. 5. 2026.
+
+      <mark>[DOPLNÍ ŠKOLA: případné další změny rozpočtu 2025 a 2026 (např. změny odpisového plánu nebo použití fondů schválené zřizovatelem), které se v usneseních Rady MČ Praha 5 dohledat nepodařilo]</mark>
 
       ## 9\. Žádosti o informace {#bod-9}
 
@@ -293,7 +301,7 @@ blocks:
 
       {{ infz.vyrocniZpravy }}
 
-      <mark>[DOPLNÍ ŠKOLA: zprávu za rok 2026 zveřejnit nejpozději do 1. 3. 2027; ověřit, zda údaje podle § 18 nejsou součástí výroční zprávy o činnosti školy – pak uvést odkaz na ni]</mark>
+      <mark>[DOPLNÍ ŠKOLA: výroční zprávy podle § 18 za předchozí roky – ve výročních zprávách o činnosti školy ani na webu školy nejsou; zprávu za rok 2026 zveřejnit nejpozději do 1. 3. 2027]</mark>
 
       ## Informace poskytnuté na žádost (§ 5 odst. 3) {#poskytnute-informace}
 
