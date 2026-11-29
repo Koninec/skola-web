@@ -10,7 +10,7 @@ blocks:
     body: |-
       Informace jsou uvedeny v pořadí, s označením a uvozovacím textem položek podle přílohy č. 1 k vyhlášce č. 515/2020 Sb., o struktuře informací zveřejňovaných o povinném subjektu a o osnově popisu úkonů vykonávaných v rámci agendy.
 
-      <mark>[DOPLNÍ ŠKOLA: datum poslední aktualizace této stránky]</mark>
+      Stránka byla naposledy aktualizována 29. 11. 2026.
 
       ## 1\. Název {#bod-1}
 
@@ -24,7 +24,7 @@ blocks:
   - type: checklist
     items:
       - '**Zřizovatel:** Městská část Praha 5, Úřad městské části Praha 5, Štefánikova 236/13, 246/15, 150 22 Praha 5, [www.praha5.cz](https://www.praha5.cz/)'
-      - '**Nadřízené orgány:** <mark>[DOPLNÍ ŠKOLA: nadřízený orgán (zřizovatel) a orgány, pokud se liší přímé vedení od metodického – např. metodické vedení Ministerstvo školství, mládeže a tělovýchovy; ověřit, který orgán je nadřízeným orgánem pro odvolání a stížnosti podle zákona č. 106/1999 Sb.]</mark>'
+      - '**Nadřízené orgány:** zřizovatelem je městská část Praha 5. O odvolání proti rozhodnutí ředitele školy o odmítnutí žádosti o informace rozhoduje Magistrát hlavního města Prahy, odbor školství, mládeže a sportu (podle směrnice školy [Vyřizování stížností a žádostí o poskytnutí informací](/ke-stazeni/Vyrizovani%20stiznosti.pdf)). Ústředním orgánem státní správy ve školství je Ministerstvo školství, mládeže a tělovýchovy.'
   - type: text
     body: '## 3\. Organizační struktura {#bod-3}'
   - type: checklist
@@ -39,7 +39,7 @@ blocks:
     body: |-
       Kontakty na vedení školy jsou na stránce [Vedení školy](/vedeni-skoly/), školská rada na stránce [Základní informace](/zakladni-informace/).
 
-      <mark>[DOPLNÍ ŠKOLA: organizační schéma nebo organizační řád (útvary, podřízenost, provozní zaměstnanci)]</mark>
+      **Organizační struktura:** školu řídí ředitel školy, kterého zastupuje statutární zástupkyně ředitele. Součástmi školy jsou základní škola (I. stupeň, 11 tříd), školní družina (5 oddělení, vede ji vedoucí vychovatelka) a školní jídelna – výdejna. Ekonomické a administrativní činnosti zajišťuje hospodářka školy v kanceláři školy. Podle [výroční zprávy o činnosti školy za školní rok 2025/2026](/ke-stazeni/vyrocni_zprava2526.pdf) pracovalo ve škole k 30. 6. 2026 31 pedagogických a 9 nepedagogických pracovníků.
 
       ## 4\. Kontaktní spojení {#bod-4}
 
@@ -60,11 +60,11 @@ blocks:
       Smíchov\
       150 00 Praha 5
 
-      <mark>[DOPLNÍ ŠKOLA: upřesnění umístění kanceláře (budova, vchod, patro)]</mark>
+      Žádosti o informace, podání a stížnosti se osobně přijímají v ředitelně školy (u ředitele školy nebo jeho zástupkyně).
 
       ### 4.3 Úřední hodiny {#bod-4-3}
 
-      <mark>[DOPLNÍ ŠKOLA: úřední hodiny kanceláře školy / podatelny (dny a časy)]</mark>
+      Každý pracovní den od 8.00 do 14.00 hodin. V této době se v ředitelně školy přijímají žádosti o poskytnutí informací a stížnosti (směrnice školy [Vyřizování stížností a žádostí o poskytnutí informací](/ke-stazeni/Vyrizovani%20stiznosti.pdf)).
 
       ### 4.4 Telefonní čísla {#bod-4-4}
   - type: checklist
@@ -87,11 +87,11 @@ blocks:
       Podbělohorská 720/26\
       150 00 Praha 5
 
-      <mark>[DOPLNÍ ŠKOLA: kde se podání přijímají osobně (např. kancelář školy) a přehled technických nosičů dat, na kterých škola přijímá dokumenty v elektronické podobě (např. USB disk, CD/DVD), případně že je nepřijímá]</mark>
+      Podání lze učinit osobně v ředitelně školy v úředních hodinách, písemně poštou na adresu výše, elektronicky (viz body 4.7 a 4.8) nebo na technickém nosiči dat (CD, DVD, USB disk).
 
       ### 4.7 Elektronická adresa podatelny {#bod-4-7}
 
-      <mark>[DOPLNÍ ŠKOLA: elektronická adresa podatelny – potvrdit, zda je jí {{ site.email }}, nebo uvést samostatnou adresu]</mark>
+      Škola nemá samostatnou elektronickou podatelnu. Elektronická podání přijímá e-mailem na adrese {{ site.email | odkaz }} a do datové schránky (bod 4.8).
 
       Další elektronické adresy:
   - type: checklist
@@ -113,7 +113,7 @@ blocks:
       - '**Obědy:** neplatí se škole, ale na účet vývařovny Pod Lipkami 115-774290267/0100 (Komerční banka, a.s.) s variabilním symbolem strávníka; ve výjimečných případech lze zaplatit hotově v kanceláři školy – viz [Placení obědů](/jidelna/#platby).'
   - type: text
     body: |-
-      <mark>[DOPLNÍ ŠKOLA: potvrdit, že účet 19-130892369/0800 je účtem školy pro všechny platby od veřejnosti (např. škola v přírodě, úhrady za poskytnutí informací), případně doplnit další účty, účel platby a symboly (konstantní, specifický)]</mark>
+      **Úhrada za poskytnutí informací:** podle [sazebníku úhrad](/ke-stazeni/Sazebnik%20uhrad%20za%20poskytovani%20informaci%20a%20k%20vyrizeni%20stiznosti.pdf) ji žadatel zaplatí při převzetí informací; náklady do 300 Kč na jednu žádost se neúčtují.
 
       ## 6\. IČO {#bod-6}
 
@@ -121,7 +121,7 @@ blocks:
 
       ## 7\. Plátce daně z přidané hodnoty {#bod-7}
 
-      <mark>[DOPLNÍ ŠKOLA: je-li škola plátcem DPH, uvést DIČ; jinak uvést „Škola není plátcem daně z přidané hodnoty.“]</mark>
+      Škola není plátcem daně z přidané hodnoty.
 
       ## 8\. Dokumenty {#bod-8}
 
@@ -221,7 +221,7 @@ blocks:
       - '**Stížnost na postup při vyřizování žádosti** (např. když škola neposkytla informaci ve lhůtě, poskytla ji jen částečně, nebo žadatel nesouhlasí s výší úhrady) lze podat písemně nebo ústně u školy do 30 dnů (§ 16a zákona č. 106/1999 Sb.). O stížnosti rozhoduje nadřízený orgán.'
   - type: text
     body: |-
-      <mark>[DOPLNÍ ŠKOLA: nadřízený orgán, který rozhoduje o odvolání a stížnosti (viz bod 2)]</mark>
+      Nadřízeným orgánem je Magistrát hlavního města Prahy, odbor školství, mládeže a sportu. Odvolání se podává prostřednictvím ředitele školy do 15 dnů ode dne doručení rozhodnutí (směrnice školy [Vyřizování stížností a žádostí o poskytnutí informací](/ke-stazeni/Vyrizovani%20stiznosti.pdf)).
 
       ## 10\. Příjem podání a podnětů {#bod-10}
 
@@ -256,7 +256,7 @@ blocks:
       - '[Zákon č. 99/2019 Sb.](https://www.e-sbirka.cz/sb/2019/99), o přístupnosti internetových stránek a mobilních aplikací'
   - type: text
     body: |-
-      Předpisy jsou veřejně přístupné v elektronické Sbírce zákonů ([e-Sbírka](https://www.e-sbirka.cz/)). <mark>[DOPLNÍ ŠKOLA: potvrdit, že je lze na požádání nahlédnout v kanceláři školy v úředních hodinách]</mark>
+      Předpisy jsou veřejně přístupné v elektronické Sbírce zákonů ([e-Sbírka](https://www.e-sbirka.cz/)). Předpisy a vnitřní normy školy jsou k nahlédnutí v ředitelně školy každý pracovní den od 8.00 do 14.00 hodin.
 
       ### 11.2 Vydané právní předpisy {#bod-11-2}
 
@@ -315,5 +315,5 @@ blocks:
 
       Oznámení o možném protiprávním jednání podle zákona č. 171/2023 Sb., o ochraně oznamovatelů, lze podat Ministerstvu spravedlnosti prostřednictvím jeho [externího oznamovacího systému](https://oznamovatel.justice.cz/).
 
-      <mark>[DOPLNÍ ŠKOLA: má-li škola 50 a více zaměstnanců, doplnit informace o vnitřním oznamovacím systému – příslušná osoba, telefon, e-mail, způsoby podání oznámení a zda škola přijímá oznámení od osob mimo školu]</mark>
+      Škola zaměstnává méně než 50 zaměstnanců (podle výroční zprávy 2025/2026 31 pedagogických a 9 nepedagogických pracovníků), a podle § 8 odst. 1 písm. a) bodu 2 zákona č. 171/2023 Sb. proto nemá povinnost zavést vnitřní oznamovací systém.
 ---
