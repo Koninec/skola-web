@@ -1,0 +1,144 @@
+/* Návrh E – noviny / magazín */
+:root {
+  --paper: #f3efe6;
+  --ink: #1a1a1a;
+  --muted: #555;
+  --red: #a3101a;
+  --serif: Fraunces, Georgia, "Times New Roman", serif;
+  --sans: Inter, "Noto Sans", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--red); }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 200; padding: 8px 12px; background: var(--ink); color: #fff; }
+.skip-link:focus { top: 8px; }
+h1, h2, h3 { margin: 0 0 .4em; font-family: var(--serif); font-weight: 900; line-height: 1.05; letter-spacing: -.01em; }
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.kicker { margin: 0 0 .5em; color: var(--red); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.arrow-link { font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--red); }
+
+/* Hlavička jako titulek novin */
+.mast-top {
+  display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: center;
+  padding-top: 10px; padding-bottom: 10px; font-size: 13px; color: var(--muted);
+}
+.mast-top a { text-decoration: none; font-weight: 600; color: var(--ink); }
+.mast-edu { color: var(--red) !important; }
+.mast-name {
+  display: grid; justify-items: center; gap: 4px;
+  padding-top: 16px; padding-bottom: 18px;
+  border-top: 1px solid var(--ink); border-bottom: 4px double var(--ink);
+  text-align: center;
+}
+.mast-logo img { width: 56px; height: auto; mix-blend-mode: multiply; }
+.mast-title { margin: 0; font: 900 clamp(44px, 10vw, 120px)/.95 var(--serif); letter-spacing: -.03em; }
+.mast-title a { text-decoration: none; }
+.mast-sub { margin: 0; font: italic 400 clamp(15px, 2vw, 20px)/1.3 var(--serif); color: var(--muted); }
+.mast-nav { border-bottom: 1px solid var(--ink); }
+.mast-nav ul {
+  display: flex; gap: 0; margin: 0; padding: 0; list-style: none;
+  overflow-x: auto; justify-content: flex-start;
+}
+.mast-nav a {
+  display: block; padding: 12px 14px; white-space: nowrap;
+  font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+}
+.mast-nav li + li a { border-left: 1px solid #bbb3a3; }
+
+/* Úvodník */
+.lead { display: grid; gap: 28px; padding-top: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--ink); }
+.lead h1 { font-size: clamp(40px, 7vw, 92px); }
+.lede { margin: 0 0 1.2em; font: 400 clamp(19px, 2.2vw, 24px)/1.45 var(--serif); }
+.lead-fig { margin: 0; }
+.lead-fig img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(.35) contrast(1.05); }
+.lead-fig figcaption { padding-top: 6px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--ink); padding-bottom: 6px; }
+
+/* Rubriky */
+.rubriky { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: 1px solid var(--ink); }
+.rubriky a {
+  display: flex; flex-direction: column; gap: 4px; padding: 20px 16px 20px 0;
+  font: 700 22px/1.15 var(--serif); text-decoration: none;
+}
+.rubriky .num { font: 700 12px var(--sans); color: var(--red); letter-spacing: .1em; }
+
+/* Aktuality */
+.sec-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
+  padding-top: 40px; margin-bottom: 20px; border-bottom: 1px solid var(--ink);
+}
+.sec-head h2 { font-size: clamp(30px, 4vw, 48px); margin: 0; }
+.sec-head a { font-size: 14px; font-weight: 700; }
+.news-grid { display: grid; gap: 24px; padding-bottom: 40px; border-bottom: 1px solid var(--ink); }
+.story h3 { font-size: 22px; }
+.story h3 a { text-decoration: none; }
+.story p { margin: 0 0 .6em; color: #333; font-size: 15px; }
+.story-lead { display: grid; gap: 20px; }
+.story-lead h3 { font-size: clamp(28px, 3.4vw, 40px); }
+.story-lead p { font: 400 18px/1.5 var(--serif); }
+.story-img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+
+/* O škole */
+.about { display: grid; gap: 32px; padding-top: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--ink); }
+.about h2 { font-size: clamp(30px, 4vw, 48px); }
+.dropcap { font: 400 19px/1.6 var(--serif); }
+.dropcap::first-letter { float: left; margin: 6px 10px 0 0; font: 900 76px/.8 var(--serif); color: var(--red); }
+.about-points { margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.about-points li {
+  counter-increment: p; position: relative; padding: 16px 0 16px 64px; border-top: 1px solid var(--ink);
+  font: italic 400 20px/1.4 var(--serif);
+}
+.about-points li::before {
+  content: counter(p); position: absolute; left: 0; top: 6px;
+  font: 900 48px/1 var(--serif); color: var(--red);
+}
+
+/* Kalendárium */
+.cal { margin: 0 0 40px; padding: 0; list-style: none; }
+.cal li { display: grid; gap: 2px 24px; padding: 14px 0; border-bottom: 1px solid #bbb3a3; }
+.cal-date { font: 900 26px/1.1 var(--serif); }
+.cal-title { font-weight: 700; font-size: 18px; text-decoration: none; }
+.cal-meta { color: var(--muted); font-size: 14px; }
+
+/* Kontakt */
+.contact { width: calc(100% - 40px); max-width: 1160px; margin-bottom: 56px; padding-top: 28px; padding-bottom: 28px; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; }
+.contact h2 { font-size: 32px; }
+.contact dl { display: grid; gap: 12px 32px; margin: 0 0 20px; }
+.contact dt { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.contact dd { margin: 0; font: 700 22px/1.3 var(--serif); overflow-wrap: anywhere; }
+.contact dd a { text-decoration: none; }
+
+/* Patička */
+.foot { background: var(--ink); color: #e9e4d8; font-size: 14px; padding-top: 48px; }
+.foot a { color: #fff; }
+.foot a:hover { color: #ffb3b8; }
+.foot-grid { display: grid; gap: 32px; }
+.foot-name { margin: 0 0 .4em; font: 900 36px/1 var(--serif); color: #fff; }
+.foot-links { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 24px; }
+.foot-links a { display: inline-block; padding: 6px 0; text-decoration: none; }
+.bells { width: 100%; border-collapse: collapse; }
+.bells caption { text-align: left; padding-bottom: 8px; font: 700 20px var(--serif); color: #fff; }
+.bells th, .bells td { padding: 6px 0; border-bottom: 1px solid #444; text-align: left; font-weight: 400; }
+.bells td { text-align: right; }
+.foot-note { margin: 32px auto 0; padding-top: 16px; padding-bottom: 20px; border-top: 1px solid #444; font-size: 12px; color: #bdb6a6; }
+
+@media (min-width: 48em) {
+  .mast-nav ul { justify-content: center; }
+  .lead { grid-template-columns: 7fr 5fr; align-items: end; gap: 48px; }
+  .rubriky { grid-template-columns: repeat(4, 1fr); }
+  .rubriky a { padding: 24px 20px; }
+  .rubriky a + a { border-left: 1px solid var(--ink); }
+  .rubriky a:first-child { padding-left: 0; }
+  .news-grid { grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .story { padding: 0 20px; }
+  .story:nth-child(n+3) { border-left: 1px solid #bbb3a3; }
+  .story:nth-child(2) { padding-left: 0; }
+  .story-lead { grid-column: 1 / -1; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 32px; padding: 0 0 28px; margin-bottom: 28px; border-bottom: 1px solid #bbb3a3; }
+  .about { grid-template-columns: 1fr 1fr; gap: 64px; }
+  .cal li { grid-template-columns: 200px 1fr auto; align-items: baseline; }
+  .contact { padding-left: 32px; padding-right: 32px; }
+  .contact dl { grid-template-columns: repeat(4, auto); justify-content: start; }
+  .foot-grid { grid-template-columns: 1.2fr 1.4fr 1fr; }
+}

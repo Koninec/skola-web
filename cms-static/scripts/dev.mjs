@@ -138,12 +138,20 @@ function adminWithoutReload({ url }) {
   });
 }
 
+// Textové soubory s češtinou (llms.txt, robots.txt) s kódováním UTF-8 – dev server posílá jen „text/plain“
+// a prohlížeč pak diakritiku rozsype. Na Netlify totéž zajišťuje soubor src/_headers.
+function txtUtf8({ url }) {
+  let body;
+  try { body = fs.readFileSync(path.join(OUT, url.pathname)); } catch { return; }
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
 let server;
 await build("start");
 server = EleventyDevServer.getServer("skola-web", OUT, {
   liveReload: true,
   domDiff: false,
-  onRequest: { "/admin/*": adminWithoutReload },
+  onRequest: { "/admin/*": adminWithoutReload, "/llms.txt": txtUtf8, "/robots.txt": txtUtf8 },
 });
 server.serve(PORT);
 console.log(`[dev] Web: http://localhost:${PORT}/   Administrace: http://localhost:${PORT}/admin/`);

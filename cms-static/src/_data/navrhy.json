@@ -1,0 +1,17 @@
+{
+  "_info": "Ilustrační fotky pro návrhy vzhledu /e/ /f/ /g/ (stejné jako výchozí fotky v assets/style.css). Fotka nastavená v administraci má přednost.",
+  "hero": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=70",
+  "tiles": [
+    "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=70",
+    "https://images.unsplash.com/photo-1588075592806-bbe6da990469?auto=format&fit=crop&w=600&q=70",
+    "https://images.unsplash.com/photo-1596997000103-e597b3ca50df?auto=format&fit=crop&w=600&q=70",
+    "https://images.unsplash.com/photo-1510127034890-ba27508e9f1c?auto=format&fit=crop&w=600&q=70"
+  ],
+  "ph": {
+    "ph-a": "https://images.unsplash.com/photo-1545048702-79362596cdc9?auto=format&fit=crop&w=800&q=70",
+    "ph-b": "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=70",
+    "ph-c": "https://images.unsplash.com/photo-1633526543814-9718c8922b7a?auto=format&fit=crop&w=600&q=70",
+    "ph-d": "https://images.unsplash.com/photo-1506917728037-b6af01a7d403?auto=format&fit=crop&w=600&q=70",
+    "ph-e": "https://images.unsplash.com/photo-1549896869-ca27eeffe4fb?auto=format&fit=crop&w=600&q=70"
+  }
+}

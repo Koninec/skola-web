@@ -40,9 +40,14 @@
   <link rel="icon" href="/assets/icon-512.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/style.css">
+  {%- if variant %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/assets/varianty.css">
+  {%- endif %}
 </head>
-<body>
+<body{% if variant %} class="v-{{ variant }}"{% endif %}>
   <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+  {%- if variant %}{% include "variant-bar.njk" %}{% endif %}
 
   <header class="site-header">
     <div class="container header-top">

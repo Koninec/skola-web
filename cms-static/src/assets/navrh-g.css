@@ -1,0 +1,203 @@
+/* Návrh G – hravý pastelový */
+:root {
+  --cream: #fffaf0;
+  --ink: #2b2d42;
+  --yellow: #ffd23f;
+  --pink: #ff9eb5;
+  --blue: #7cc9ee;
+  --mint: #a8e6a1;
+  --purple: #5b3ee0;   /* bílý text 6,4 : 1 */
+  --round: "Fredoka", "Nunito", Arial, sans-serif;
+  --shadow: 4px 4px 0 var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 17px/1.6 Nunito, "Noto Sans", Arial, sans-serif; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+a:hover { color: var(--purple); }
+:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 200; padding: 8px 12px; background: var(--ink); color: #fff; }
+.skip-link:focus { top: 8px; }
+h1, h2, h3 { margin: 0 0 .4em; font-family: var(--round); font-weight: 700; line-height: 1.1; }
+h2 { font-size: clamp(30px, 4vw, 44px); }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+.btn {
+  display: inline-block; padding: 12px 24px; border: 3px solid var(--ink); border-radius: 16px;
+  background: #fff; color: var(--ink); box-shadow: var(--shadow);
+  font: 600 17px/1.2 var(--round); text-decoration: none;
+  transition: transform .15s, box-shadow .15s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); color: var(--ink); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn-purple { background: var(--purple); color: #fff; }
+.btn-purple:hover { color: #fff; }
+.btn-small { padding: 8px 16px; font-size: 15px; }
+
+/* Vlnky mezi sekcemi */
+.wave { display: block; width: 100%; height: 40px; fill: var(--cream); }
+.wave-flip .wave { transform: rotate(180deg); }
+
+/* Hlavička */
+.top { position: sticky; top: 0; z-index: 50; padding: 10px 0; background: var(--yellow); }
+.top-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding: 8px 12px; border: 3px solid var(--ink); border-radius: 24px; background: #fff; box-shadow: var(--shadow);
+  max-width: 1180px;
+}
+.brand img { width: 52px; height: auto; }
+.top nav { order: 3; flex: 1 1 100%; }
+.pills { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
+.pills a {
+  display: block; padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  font: 600 15px/1.2 var(--round); text-decoration: none;
+}
+.pills li:nth-child(4n+1) a:hover { background: var(--yellow); }
+.pills li:nth-child(4n+2) a:hover { background: var(--pink); }
+.pills li:nth-child(4n+3) a:hover { background: var(--blue); }
+.pills li:nth-child(4n+4) a:hover { background: var(--mint); }
+.pills a:hover { color: var(--ink); }
+.top .btn-purple { margin-left: auto; padding: 8px 18px; box-shadow: 3px 3px 0 var(--ink); }
+
+/* Hero */
+.hero { background: var(--yellow); }
+.hero-grid { display: grid; gap: 32px; align-items: center; padding-top: 32px; padding-bottom: 24px; }
+.hero h1 { font-size: clamp(40px, 6.5vw, 76px); }
+.hl { background: linear-gradient(transparent 62%, #fff 62%, #fff 88%, transparent 88%); }
+.hero-text { max-width: 30em; margin: 0 0 28px; font-size: 20px; }
+.blob-wrap { position: relative; padding: 20px; }
+.blob {
+  width: 100%; aspect-ratio: 1; object-fit: cover;
+  border: 4px solid var(--ink); border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%;
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.dot { position: absolute; border: 3px solid var(--ink); border-radius: 50%; }
+.dot-1 { top: 4%; right: 6%; width: 64px; height: 64px; background: var(--pink); }
+.dot-2 { bottom: 6%; left: 2%; width: 44px; height: 44px; background: var(--blue); }
+.dot-3 { bottom: 20%; right: 0; width: 26px; height: 26px; background: var(--mint); }
+
+/* Dlaždice */
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 16px; margin-bottom: 56px; }
+.tile {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 12px;
+  border: 3px solid var(--ink); border-radius: 24px; box-shadow: var(--shadow);
+  font: 700 20px/1.2 var(--round); text-align: center; text-decoration: none;
+  transition: transform .2s;
+}
+.tile img { width: 72%; aspect-ratio: 1; object-fit: cover; border: 3px solid var(--ink); border-radius: 50%; }
+.tile-1 { background: var(--pink); transform: rotate(-2deg); }
+.tile-2 { background: var(--blue); transform: rotate(1.5deg); }
+.tile-3 { background: var(--mint); transform: rotate(-1deg); }
+.tile-4 { background: var(--yellow); transform: rotate(2deg); }
+.tile:hover { transform: rotate(0) scale(1.04); color: var(--ink); }
+
+/* Aktuality – polaroidy */
+.sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 28px; }
+.sec-head h2 { margin: 0; }
+.polaroids { display: grid; gap: 28px; margin-bottom: 48px; }
+.polaroid {
+  position: relative; padding: 12px 12px 16px; background: #fff;
+  border: 3px solid var(--ink); border-radius: 8px; box-shadow: var(--shadow);
+}
+.polaroid:nth-child(3n+1) { transform: rotate(-1.2deg); }
+.polaroid:nth-child(3n+2) { transform: rotate(1deg); }
+.polaroid:nth-child(3n) { transform: rotate(-.5deg); }
+.polaroid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+.polaroid h3 { margin-top: 14px; font-size: 22px; }
+.polaroid h3 a { text-decoration: none; }
+.polaroid h3 a::after { content: ""; position: absolute; inset: 0; }
+.polaroid:focus-within { outline: 3px solid var(--purple); outline-offset: 4px; }
+.polaroid h3 a:focus-visible { outline: none; }
+.polaroid p { margin: 0; font-size: 15px; color: #45475e; }
+.sticker {
+  position: absolute; top: -12px; right: -8px; padding: 6px 12px;
+  border: 3px solid var(--ink); border-radius: 999px; background: var(--yellow);
+  font: 700 14px/1 var(--round); transform: rotate(6deg);
+}
+.polaroid:nth-child(2n) .sticker { background: var(--pink); }
+
+/* O škole */
+.about { background: var(--blue); }
+.about-grid { display: grid; gap: 28px; align-items: center; padding-top: 24px; padding-bottom: 24px; }
+.about-logo {
+  justify-self: center; display: grid; place-items: center; width: 220px; aspect-ratio: 1;
+  border: 4px solid var(--ink); border-radius: 50%; background: #fff; box-shadow: 8px 8px 0 var(--ink);
+}
+.about-logo img { width: 70%; }
+.bubbles { margin: 0 0 24px; padding: 0; list-style: none; counter-reset: b; }
+.bubbles li {
+  counter-increment: b; position: relative; margin-bottom: 10px; padding: 10px 16px 10px 56px;
+  border: 3px solid var(--ink); border-radius: 18px; background: #fff; font-weight: 700;
+}
+.bubbles li::before {
+  content: counter(b); position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 50%;
+  background: var(--yellow); font: 700 16px/1 var(--round);
+}
+.bubbles li:nth-child(2)::before { background: var(--pink); }
+.bubbles li:nth-child(3)::before { background: var(--mint); }
+
+/* Termíny – trhací kalendář */
+.dates { padding-top: 40px; }
+.calendar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0 0 56px; padding: 0; list-style: none; }
+.calendar li { display: flex; }
+.cal {
+  flex: 1; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 14px;
+  border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: var(--shadow);
+  text-align: center; text-decoration: none;
+}
+.cal time { display: block; }
+.cal-month { display: block; padding: 6px; border-bottom: 3px solid var(--ink); background: var(--pink); font: 700 14px/1.2 var(--round); text-transform: uppercase; letter-spacing: .06em; }
+.calendar li:nth-child(4n+2) .cal-month { background: var(--blue); }
+.calendar li:nth-child(4n+3) .cal-month { background: var(--mint); }
+.calendar li:nth-child(4n+4) .cal-month { background: var(--yellow); }
+.cal-day { display: block; padding: 8px 0 4px; font: 700 52px/1 var(--round); }
+.cal-title { padding: 0 10px; font: 700 17px/1.25 var(--round); }
+.cal-meta { padding: 4px 10px 0; color: #45475e; font-size: 13px; }
+.cal:hover { color: var(--ink); transform: translateY(-3px); }
+
+/* Kontakt */
+.contact {
+  width: calc(100% - 40px); max-width: 1140px; margin-bottom: 64px; padding-top: 28px; padding-bottom: 28px;
+  border: 3px solid var(--ink); border-radius: 28px; background: var(--pink); box-shadow: 8px 8px 0 var(--ink);
+}
+.contact ul { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+.contact li { display: flex; flex-direction: column; padding: 10px 16px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; }
+.contact li span { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #45475e; }
+.contact li a { font: 700 20px/1.3 var(--round); text-decoration: none; overflow-wrap: anywhere; }
+
+/* Patička */
+.foot { background: var(--ink); color: #f1efe6; font-size: 15px; }
+.foot a { color: #fff; }
+.foot a:hover { color: var(--yellow); }
+.foot .wave-flip { background: var(--ink); }
+.foot-grid { display: grid; gap: 32px; padding-top: 32px; }
+.foot-name { margin: 0 0 .4em; font: 700 30px/1 var(--round); color: var(--yellow); }
+.foot-links { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 24px; }
+.foot-links a { display: inline-block; padding: 6px 0; text-decoration: none; }
+.bells { width: 100%; border-collapse: collapse; }
+.bells caption { padding-bottom: 8px; text-align: left; font: 700 22px var(--round); color: var(--yellow); }
+.bells th, .bells td { padding: 6px 0; border-bottom: 2px dashed #555870; text-align: left; font-weight: 400; }
+.bells td { text-align: right; font-weight: 700; }
+.foot-note { margin: 32px auto 0; padding-top: 16px; padding-bottom: 24px; border-top: 2px dashed #555870; font-size: 13px; color: #c9c7bd; }
+
+@media (min-width: 48em) {
+  .top nav { order: 0; flex: 1 1 auto; }
+  .top .btn-purple { margin-left: 0; }
+  .hero-grid { grid-template-columns: 1.1fr 1fr; padding-top: 48px; }
+  .tiles { grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .polaroids { grid-template-columns: repeat(2, 1fr); }
+  .about-grid { grid-template-columns: 280px 1fr; gap: 56px; }
+  .about-logo { width: 260px; }
+  .contact { padding-left: 36px; padding-right: 36px; }
+  .foot-grid { grid-template-columns: 1.2fr 1.4fr 1fr; }
+}
+@media (min-width: 64em) {
+  .polaroids { grid-template-columns: repeat(3, 1fr); gap: 36px; }
+  .polaroid:first-child { grid-column: span 2; grid-row: span 2; }
+  .polaroid:first-child h3 { font-size: 30px; }
+  .calendar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tile, .cal { transition: none; }
+}

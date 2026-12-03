@@ -248,6 +248,8 @@ cms-static/
     ├── ke-stazeni/         # dokumenty PDF (adresy /ke-stazeni/… jako na starém webu)
     ├── pic/                # logo a obrázky ze starého webu (/pic/…)
     ├── _redirects          # přesměrování starých adres *.php (Netlify)
+    ├── _headers            # hlavičky HTTP – kódování UTF-8 pro llms.txt a robots.txt (Netlify)
+    ├── llms.njk            # /llms.txt – souhrn webu pro AI asistenty (generuje se z dat)
     └── admin/              # Decap CMS: index.html + config.yml
 ```
 
