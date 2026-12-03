@@ -65,8 +65,9 @@ v `src/` a web se do ~1 s přegeneruje a otevřená stránka se sama obnoví.
 Administrace používá backend **`github`** Decap CMS (`src/admin/config.yml`): redaktor se přihlásí
 **svým účtem GitHub** a změny se ukládají jako commity přímo do repozitáře. Přihlášení (OAuth)
 zprostředkuje malý **Cloudflare Worker** ze složky [`cms-oauth/`](../cms-oauth/README.md) – funguje
-na GitHub Pages, Netlify i vlastní doméně. Nastavení workeru a GitHub OAuth App je v
-`cms-oauth/README.md`.
+na GitHub Pages, Netlify i vlastní doméně. Redaktor se může přihlásit i **e-mailem a heslem**
+bez účtu GitHub – účty zakládá správce skriptem `cms-oauth/redaktori.mjs`. Nastavení workeru,
+GitHub OAuth App a správa redaktorů jsou v `cms-oauth/README.md`.
 
 ```yaml
 backend:
