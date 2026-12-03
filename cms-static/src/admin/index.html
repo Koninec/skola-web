@@ -5,12 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Správa obsahu – ZŠ Podbělohorská</title>
-  <!-- Přihlášení přes GitHub (backend github, OAuth přes Netlify) – skript Netlify Identity
-       není potřeba. Vrátit ho sem jen při návratu ke starší variantě git-gateway (viz config.yml). -->
+  <!-- Přihlášení (backend github) zprostředkuje Cloudflare Worker z cms-oauth/: v jeho okně si redaktor
+       vybere účet GitHub nebo e-mail a heslo. Skript Netlify Identity není potřeba. -->
+  <style>
+    /* Bez loga GitHubu na přihlašovacím tlačítku (viz text tlačítka níže) */
+    [class*="LoginButtonIcon"] { display: none !important; }
+  </style>
 </head>
 <body>
   <!-- Decap CMS z CDN; konfigurace je v souboru config.yml vedle tohoto souboru -->
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script>
+    // Tlačítko na přihlašovací obrazovce: „Přihlásit se“ místo „Přihlásit přes GitHub“
+    // (okno workeru pak nabídne GitHub i e-mail a heslo).
+    (function () {
+      var cs = CMS.getLocale && CMS.getLocale("cs");
+      if (!cs) return;
+      var auth = Object.assign({}, cs.auth, { loginWithGitHub: "Přihlásit se" });
+      CMS.registerLocale("cs", Object.assign({}, cs, { auth: auth }));
+    })();
+  </script>
   <!-- Markdown pro náhled bloků stránek (na webu převádí Markdown markdown-it v Eleventy) -->
   <script src="https://unpkg.com/marked@12.0.2/marked.min.js"></script>
   <script type="module">
