@@ -1,6 +1,12 @@
 ---
 layout: home.njk
-permalink: /
+# Úvodní stránka + návrhy vzhledu /a/ /b/ /c/ (stejný obsah, jiné barvy a rozložení – assets/varianty.css)
+variants: ["", "a", "b", "c"]
+pagination:
+  data: variants
+  size: 1
+  alias: variant
+permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
 ---
 {%- set sx = home.sections or {} %}
 {%- set upcomingDates = terminy.terminy | upcoming %}

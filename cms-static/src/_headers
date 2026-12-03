@@ -1,0 +1,7 @@
+# Hlavičky HTTP pro Netlify – čte se z publikované složky _site (kopíruje se tam beze změny, viz eleventy.config.js).
+# Textové soubory s češtinou musí mít uvedené kódování, jinak je prohlížeč i část robotů
+# (včetně AI vyhledávačů) přečte jako Latin-1 / Windows-1250 a diakritika se rozsype.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/robots.txt
+  Content-Type: text/plain; charset=utf-8

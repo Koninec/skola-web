@@ -1,0 +1,8 @@
+<style>
+  .variant-bar { position: relative; z-index: 100; padding: 6px 16px; background: #141414; color: #ccc; font: 13px/1.6 "Noto Sans", Arial, sans-serif; text-align: center; }
+  .variant-bar a { display: inline-block; padding: 2px 8px; color: #fff; font-weight: 700; }
+  .variant-bar a[aria-current] { background: #fff; color: #141414; border-radius: 4px; text-decoration: none; }
+</style>
+<nav class="variant-bar" aria-label="Návrhy vzhledu">Návrh vzhledu:
+  <a href="/">původní</a>{% for v in ["a", "b", "c", "e", "f", "g", "h"] %} <a href="/{{ v }}/"{% if v == variant %} aria-current="page"{% endif %}>{{ v | upper }}</a>{% endfor %}
+</nav>

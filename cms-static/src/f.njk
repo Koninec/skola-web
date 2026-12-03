@@ -1,0 +1,149 @@
+---
+# Návrh vzhledu F – tmavý boční panel s menu + „bento“ mřížka dlaždic
+layout: navrh.njk
+permalink: /f/
+eleventyExcludeFromCollections: true
+variant: f
+css: /assets/navrh-f.css
+fonts: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
+---
+{%- set sx = home.sections or {} %}
+{%- set upcomingDates = terminy.terminy | upcoming %}
+{%- set next = upcomingDates[0] %}
+<div class="app">
+  <aside class="side">
+    <a class="side-brand" href="/f/">
+      <span class="side-logo"><img src="{{ site.logo }}" alt="{{ site.logoAlt }}" width="48" height="48"></span>
+      <span><strong>{{ site.name }}</strong><small>Praha 5 – Smíchov</small></span>
+    </a>
+    {#- Na mobilu se menu sbalí do <details> – funguje bez JavaScriptu #}
+    <details class="side-menu">
+      <summary>Menu</summary>
+      <nav aria-label="Hlavní menu">
+        <ul>
+          {%- for item in navigation.menu %}
+          <li>
+            <a href="{{ item.url }}">{{ item.title }}</a>
+            {%- if item.children and item.children.length %}
+            <ul>
+              {%- for child in item.children %}
+              <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+          </li>
+          {%- endfor %}
+        </ul>
+      </nav>
+      <a class="side-btn" href="{{ site.edupageUrl }}">EduPage</a>
+      <p class="side-contact">{{ site.street }}<br>{{ site.city }}<br><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+    </details>
+    <script>if (matchMedia("(min-width: 64em)").matches) document.querySelector(".side-menu").open = true;</script>
+  </aside>
+
+  <main id="obsah" class="bento">
+    <section class="box hero" style="--img: url('{{ home.hero.image or navrhy.hero }}')">
+      <h1>{{ home.hero.title }}</h1>
+      <p>{{ home.hero.text }}</p>
+      <a class="btn" href="#o-skole">{{ home.hero.button }}</a>
+    </section>
+
+    <section class="box next" aria-labelledby="next-h">
+      <h2 id="next-h" class="label">Nejbližší akce</h2>
+      {%- if next %}
+      <time class="next-day" datetime="{{ next.date | date('iso') }}">{{ next.date | date('day') }}<span>{{ next.date | date('monthGen') }}</span></time>
+      <a class="next-title" href="{{ next.url or '/skolni-rok/' }}">{{ next.title }}</a>
+      <p class="muted">{{ next.meta }}{% if next.meta and next.until %}, {% endif %}{% if next.until %}do {{ next.until | date }}{% endif %}</p>
+      {%- else %}
+      <p>{{ sx.datesEmpty or "Další termíny zveřejníme brzy." }}</p>
+      {%- endif %}
+    </section>
+
+    <section class="box bells" aria-labelledby="bells-h">
+      <h2 id="bells-h" class="label">Zvonění</h2>
+      <table>
+        <tbody>
+          {%- for row in site.zvoneni %}
+          <tr><th scope="row">{{ row.hodina }}</th><td>{{ row.cas }}</td></tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    {%- for tile in home.tiles %}
+    <a class="box tile" href="{{ tile.url }}">
+      <img src="{{ tile.image or navrhy.tiles[loop.index0] }}" alt="">
+      <span>{{ tile.title }}</span>
+      <span class="tile-arrow" aria-hidden="true">↗</span>
+    </a>
+    {%- endfor %}
+
+    <section class="box news" aria-labelledby="news-h">
+      <div class="box-head">
+        <h2 id="news-h">{{ sx.newsTitle or "Aktuality" }}</h2>
+        <a href="/aktuality/">{{ sx.newsMore or "Všechny aktuality" }} →</a>
+      </div>
+      <ul class="news-list">
+        {%- for post in collections.homeNews %}
+        {%- set d = post.data %}
+        <li>
+          <img src="{{ d.image or navrhy.ph[post.fileSlug | phFor] }}" alt="">
+          <div>
+            <a href="{{ post.url }}">{{ d.card_title or d.title }}</a>
+            <time class="muted" datetime="{{ post.date | date('iso') }}">{{ d.card_date or d.date_label or (post.date | date) }}</time>
+          </div>
+        </li>
+        {%- endfor %}
+      </ul>
+    </section>
+
+    <section class="box dates" aria-labelledby="dates-h">
+      <div class="box-head">
+        <h2 id="dates-h">{{ sx.datesTitle or "Nejbližší termíny" }}</h2>
+      </div>
+      <ul class="date-list">
+        {%- for t in upcomingDates %}
+        <li>
+          <time datetime="{{ t.date | date('iso') }}">{{ t.date | date }}</time>
+          <a href="{{ t.url or '/skolni-rok/' }}">{{ t.title }}</a>
+        </li>
+        {%- endfor %}
+      </ul>
+      <a class="more" href="{{ sx.datesMoreUrl or '/skolni-rok/' }}">{{ sx.datesMore or "Celý školní rok" }} →</a>
+    </section>
+
+    <section class="box about" id="o-skole" aria-labelledby="about-h">
+      <h2 id="about-h">{{ home.about.title }}</h2>
+      <p>{{ home.about.text }}</p>
+      <ul class="chips">
+        {%- for point in home.about.points %}
+        <li>{{ point }}</li>
+        {%- endfor %}
+      </ul>
+      <a class="btn btn-ghost" href="{{ home.about.url }}">{{ home.about.button }}</a>
+    </section>
+
+    <section class="box contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">{{ sx.contactTitle or "Rychlý kontakt" }}</h2>
+      <ul>
+        {%- for c in site.quickContacts %}
+        {%- set phone = site[c.phoneKey] if c.phoneKey else c.phone %}
+        {%- if phone %}
+        <li><span class="label">{{ c.role }}</span><a href="tel:{{ phone | tel }}">{{ phone }}</a></li>
+        {%- endif %}
+        {%- endfor %}
+        <li><span class="label">E-mail</span><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+      </ul>
+      <a class="more" href="{{ sx.contactMoreUrl or '/kontakty/' }}">{{ sx.contactMore or "Všechny kontakty" }} →</a>
+    </section>
+
+    <footer class="box foot">
+      <ul>
+        {%- for item in navigation.footer %}
+        <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+        {%- endfor %}
+      </ul>
+      <p class="muted">{{ site.footerNote | safe }} · <a href="{{ site.facebookUrl }}">Facebook</a> · <a href="{{ site.praha5Url }}">MČ Praha 5</a></p>
+    </footer>
+  </main>
+</div>
