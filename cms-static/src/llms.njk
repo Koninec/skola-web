@@ -1,0 +1,53 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+eleventyImport:
+  collections: ["all", "aktuality"]
+---
+{#- Souhrn webu pro AI asistenty a AI vyhledávače (ChatGPT, Claude, Perplexity, Gemini…) podle návrhu llmstxt.org.
+    Generuje se při každém sestavení z dat v administraci – ručně se neupravuje.
+    Hodnoty mají | safe: je to prostý text (Markdown), ne HTML, takže se znaky jako & nemají převádět. -#}
+# {{ site.fullName | safe }}
+
+> {{ home.description | safe }} {{ home.about.text | safe }}
+
+{% for point in home.about.points %}- {{ point | safe }}
+{% endfor %}
+## Základní údaje
+
+- Název: {{ site.fullName | safe }} (zkráceně {{ site.name | safe }})
+- Adresa: {{ site.street | safe }}, {{ site.city | safe }}
+- Kancelář školy: {{ site.phoneOffice }}, e-mail {{ site.email }}
+- Ředitel: {{ site.phoneDirector }}
+{%- for c in site.quickContacts %}{% set phone = site[c.phoneKey] if c.phoneKey else c.phone %}{% if phone and phone != site.phoneOffice and phone != site.phoneDirector %}
+- {{ c.role | safe }}: {{ phone }}{% endif %}{% endfor %}
+- IČO: {{ site.ico }}, IZO: {{ site.izo }}, datová schránka: {{ site.datovaSchranka }}
+- Komunikace s rodiči (omluvenky, známky): EduPage {{ site.edupageUrl }}
+- Web: {{ site.url | absUrl("/") }}
+
+## Zvonění
+
+{% for row in site.zvoneni %}- {{ row.hodina | safe }}: {{ row.cas | safe }}
+{% endfor %}
+## Nejbližší termíny
+{% set upcomingDates = terminy.terminy | upcoming %}
+{% for t in upcomingDates %}- {{ t.date | date }}{% if t.until %} – {{ t.until | date }}{% endif %}: {{ t.title | safe }}{% if t.meta %} ({{ t.meta | safe }}){% endif %}
+{% else %}- {{ (home.sections.datesEmpty or "Další termíny zveřejníme brzy.") | safe }}
+{% endfor %}
+## Stránky webu
+
+{% for item in collections.all | sort(false, true, "url") -%}
+{%- set u = item.url or "" -%}
+{%- if u.endsWith("/") and u != "/" and item.data.title and not item.data.variant and not (u.startsWith("/aktuality/") and u != "/aktuality/") -%}
+- [{{ item.data.title | safe }}]({{ site.url | absUrl(u) }}){% if item.data.description %}: {{ item.data.description | safe }}{% endif %}
+{% endif -%}
+{%- endfor %}
+## Aktuality (nejnovější)
+
+{% for post in collections.aktuality.slice(0, 10) -%}
+- [{{ post.data.title | safe }}]({{ site.url | absUrl(post.url) }}) ({{ post.date | date }}){% if post.data.perex %}: {{ post.data.perex | safe }}{% endif %}
+{% endfor %}
+## Optional
+
+- [Mapa webu]({{ site.url | absUrl("/sitemap.xml") }})
+- [Facebook školy]({{ site.facebookUrl }})

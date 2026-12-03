@@ -3,6 +3,10 @@ permalink: /robots.txt
 eleventyExcludeFromCollections: true
 ---
 # Pravidla pro vyhledávače. Adresa webu je v Nastavení → Kontakty a údaje školy → Adresa webu.
+# Pravidlo platí pro všechny roboty včetně AI vyhledávačů (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot,
+# Google-Extended…), takže AI asistenti mohou odpovídat podle aktuálních údajů z webu.
+# Zakázat konkrétního robota: přidat blok „User-agent: GPTBot“ + „Disallow: /“.
+# Stručný souhrn webu pro AI: {{ site.url | absUrl("/llms.txt") }}
 User-agent: *
 Disallow: /admin/
 

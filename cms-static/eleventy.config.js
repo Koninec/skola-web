@@ -67,6 +67,15 @@ function excerptText(html, length = 200) {
   return text.slice(0, text.lastIndexOf(" ", length)) + "…";
 }
 
+// Nejbližší termíny: seřadit podle data a skrýt proběhlé (rozhoduje „Do“, jinak „Datum“)
+function upcomingDates(list) {
+  const today = todayIso();
+  return (list || [])
+    .filter((t) => t && toDate(t.date))
+    .filter((t) => (isoDay(t.until) || isoDay(t.date)) >= today)
+    .sort((a, b) => toDate(a.date) - toDate(b.date));
+}
+
 // Počet karet aktualit na úvodní stránce
 const HOME_NEWS_COUNT = 5;
 
@@ -311,13 +320,7 @@ export default function (eleventyConfig) {
 
   // Nejbližší termíny: seřadit podle data a skrýt proběhlé (rozhoduje „Do“, jinak „Datum“).
   // Vyhodnocuje se při sestavení webu – proto denní automatické sestavení (viz README-CMS.md).
-  eleventyConfig.addFilter("upcoming", (list) => {
-    const today = todayIso();
-    return (list || [])
-      .filter((t) => t && toDate(t.date))
-      .filter((t) => (isoDay(t.until) || isoDay(t.date)) >= today)
-      .sort((a, b) => toDate(a.date) - toDate(b.date));
-  });
+  eleventyConfig.addFilter("upcoming", upcomingDates);
 
   // Údaje z „Nastavení → Kontakty a údaje školy“ lze vložit do textu stránky zápisem:
   //   {{ site.ico }}                  → hodnota (69781885)
@@ -392,6 +395,105 @@ export default function (eleventyConfig) {
   // Zápisy {{ site.… }} a {{ infz.… }} fungují v blocích stejně jako dřív v textu stránky.
   eleventyConfig.addFilter("renderBlocks", (blocks, site, infz) =>
     renderBlocks(blocks, mdLib, (text) => replaceInfz(replaceSitePlaceholders(text, site), infz)));
+
+  // Strukturovaná data schema.org (JSON-LD) – podle nich vyhledávače a AI asistenti (Google, Bing/Copilot,
+  // ChatGPT, Perplexity…) poznají školu, její kontakty, akce, články a odpovědi na časté dotazy.
+  // Volá se v base.njk pro každou stránku: {{ { … údaje stránky … } | jsonLd(site, infz, terminy) }}
+  eleventyConfig.addFilter("jsonLd", (p, site, infz, terminy) => {
+    const abs = (u) => new URL(u || "/", String(site.url).replace(/\/*$/, "/")).href;
+    const text = (md) => excerptText(mdLib.render(replaceInfz(replaceSitePlaceholders(String(md || ""), site), infz)), 2000)
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+      .replace(/\s+([.,;:!?])/g, "$1"); // mezera po odstraněné značce před tečkou („2027 .“)
+    const postal = String(site.city || "").match(/^\d{3}\s?\d{2}/);
+    const address = {
+      "@type": "PostalAddress",
+      streetAddress: site.street,
+      postalCode: postal ? postal[0] : "",
+      addressLocality: String(site.city || "").replace(/^\d{3}\s?\d{2}\s*/, ""),
+      addressCountry: "CZ",
+    };
+    const schoolId = abs("/") + "#skola";
+    const school = { "@id": schoolId };
+    const graph = [];
+
+    if (p.url === "/") {
+      graph.push({
+        "@type": "ElementarySchool",
+        "@id": schoolId,
+        name: site.fullName,
+        alternateName: site.name,
+        description: p.description,
+        url: abs("/"),
+        logo: abs(site.logo),
+        image: abs("/assets/og-default.png"),
+        email: site.email,
+        telephone: telHref(site.phoneOffice),
+        identifier: "IČO " + site.ico,
+        address,
+        geo: { "@type": "GeoCoordinates", latitude: 50.0732, longitude: 14.3782 },
+        sameAs: [site.facebookUrl].filter(Boolean),
+        contactPoint: (site.quickContacts || [])
+          .map((c) => ({ c, phone: c.phoneKey ? site[c.phoneKey] : c.phone }))
+          .filter(({ phone }) => phone)
+          .map(({ c, phone }) => ({ "@type": "ContactPoint", contactType: c.role, telephone: telHref(phone) })),
+        event: upcomingDates(terminy && terminy.terminy).map((t) => ({
+          "@type": "Event",
+          name: t.title,
+          startDate: isoDay(t.date),
+          endDate: isoDay(t.until) || isoDay(t.date),
+          ...(t.meta ? { description: t.meta } : {}),
+          url: abs(t.url || "/skolni-rok/"),
+          eventStatus: "https://schema.org/EventScheduled",
+          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+          location: { "@type": "Place", name: site.name, address },
+          organizer: school,
+        })),
+      });
+    } else {
+      // Drobečková navigace – stejná jako viditelná na stránce (page.njk / article.njk)
+      const crumbs = [{ name: "Úvod", url: "/" }];
+      if (p.isArticle) crumbs.push({ name: p.newsTitle || "Aktuality", url: "/aktuality/" });
+      else if (p.sec && p.sec.url) crumbs.push({ name: p.sec.title, url: p.sec.url });
+      crumbs.push({ name: p.title, url: p.url });
+      graph.push({
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: abs(c.url) })),
+      });
+    }
+
+    if (p.isArticle) {
+      graph.push({
+        "@type": "NewsArticle",
+        headline: p.title,
+        description: p.description,
+        datePublished: isoDay(p.date),
+        image: abs(p.image || "/assets/og-default.png"),
+        url: abs(p.url),
+        mainEntityOfPage: abs(p.url),
+        inLanguage: "cs",
+        author: { "@type": "Organization", "@id": schoolId, name: site.fullName, url: abs("/") },
+        publisher: { "@type": "Organization", "@id": schoolId, name: site.fullName, logo: { "@type": "ImageObject", url: abs(site.logo) } },
+      });
+    }
+
+    // Časté dotazy (bloky „faq“) → FAQPage; odpověď jako prostý text (Markdown a {{ site.… }} vyhodnocené)
+    const questions = (p.blocks || []).filter((b) => b && b.type === "faq").flatMap((b) => b.items || [])
+      .filter((q) => q && q.question && q.answer);
+    if (questions.length) {
+      graph.push({
+        "@type": "FAQPage",
+        url: abs(p.url),
+        mainEntity: questions.map((q) => ({
+          "@type": "Question",
+          name: q.question,
+          acceptedAnswer: { "@type": "Answer", text: text(q.answer) },
+        })),
+      });
+    }
+
+    // „<“ jako < – text z CMS nesmí ukončit <script>
+    return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  });
 
   // Zástupná fotka karty aktuality (ph-a … ph-e) – vybírá se podle adresy článku, ne podle pořadí,
   // takže se po přidání nového článku u starších nemění.
