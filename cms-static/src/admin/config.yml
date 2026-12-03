@@ -15,6 +15,8 @@ backend:
   branch: main
   base_url: https://skola-web-cms-oauth.davidzdimera007.workers.dev
   auth_endpoint: auth
+  # GitHub API přes worker – umožní i přihlášení e-mailem a heslem (účty viz cms-oauth/redaktori.mjs).
+  api_root: https://skola-web-cms-oauth.davidzdimera007.workers.dev/api
   commit_messages:
     create: "Nový obsah {{collection}}: {{slug}}"
     update: "Úprava {{collection}}: {{slug}}"
