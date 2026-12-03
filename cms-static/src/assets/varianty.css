@@ -1,0 +1,174 @@
+/* =========================================================
+   Návrhy vzhledu úvodní stránky – /a/ /b/ /c/
+   Načítá se jen na těchto adresách (base.njk), přepisuje style.css.
+   A = zelená, světlá, zaoblená · B = modrá, dělené hero, serif nadpisy · C = teplá oranžová, hravá
+   ========================================================= */
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Nunito:wght@400;700;900&display=swap");
+
+/* ---------- A: zelená, světlá, zaoblená ---------- */
+.v-a {
+  --accent: #2e7d32;
+  --accent-btn: #1b5e20;
+  --accent-hover: #0d3b12;
+  --accent-on-dark: #a5d6a7;
+  --bg: #f4f8f2;
+  --nav: #e3efe0;
+  --band: #e3efe0;
+  --border: #c5d8c0;
+  --panel: #eef5ec;
+  background: var(--bg);
+}
+.v-a h1, .v-a h2, .v-a h3 { text-transform: none; }
+.v-a .btn { border-radius: 999px; }
+.v-a .hero { text-align: center; }
+.v-a .hero h1, .v-a .hero p { margin-left: auto; margin-right: auto; }
+.v-a .tiles-band, .v-a .contact-band, .v-a .site-footer { background-image: none; }
+.v-a .tile { border-radius: 16px; }
+.v-a .tile-caption { justify-content: center; border-top: 0; background: rgba(27, 94, 32, .85); }
+.v-a .card {
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+}
+.v-a .card h3, .v-a .card h3 a { color: var(--ink); }
+.v-a .card-date { color: #555; }
+.v-a .card-text { color: #444; }
+.v-a .card-more { color: var(--accent-btn); }
+.v-a .feature-media:has(.feature-logo), .v-a .date-card { border-radius: 16px; border-top-width: 1px; }
+.v-a .contact-band { border-top: 0; }
+@media (min-width: 48em) {
+  /* Zelený překryv; 0,75 drží kontrast bílého textu ≥ 4,5 : 1 i na bílé fotce */
+  .v-a .hero {
+    background-image:
+      linear-gradient(rgba(13, 59, 18, .75), rgba(13, 59, 18, .75)),
+      var(--hero-img, url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=70"));
+  }
+}
+
+/* ---------- B: modrá, dělené hero, serif nadpisy ---------- */
+.v-b {
+  --accent: #1d4ed8;
+  --accent-btn: #1e3a8a;
+  --accent-hover: #172554;
+  --accent-on-dark: #93c5fd;
+  --bg: #f7f9fd;
+  --band: #e6ecf8;
+  --border: #c7d2ea;
+  --panel: #eef2fb;
+  background: var(--bg);
+}
+.v-b h1, .v-b h2, .v-b h3 { font-family: Merriweather, Georgia, serif; text-transform: none; }
+.v-b .hero { background: #0f1f4a; }
+.v-b .tiles-band { background: var(--band); }
+/* Dlaždice bez fotek – plné modré bloky (!important kvůli fotce z administrace v atributu style) */
+.v-b .tile { aspect-ratio: auto; background: #1e3a8a !important; transition: background-color .3s var(--ease); }
+.v-b .tile:hover { background-color: #172554 !important; }
+.v-b .tile::before { display: none; }
+.v-b .tile-caption {
+  position: static;
+  justify-content: center;
+  min-height: 88px;
+  border-top: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-align: center;
+}
+.v-b .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; text-align: left; border-bottom: 2px solid var(--accent); }
+.v-b .card { background: #fff; color: var(--text); border: 1px solid var(--border); border-top: 4px solid var(--accent); }
+.v-b .card h3, .v-b .card h3 a { color: var(--ink); }
+.v-b .card-date { color: #555; }
+.v-b .card-text { color: #444; }
+.v-b .card-more { color: var(--accent-btn); }
+.v-b .contact-band { background: var(--band); }
+.v-b .site-footer { background: #0f1f4a; border-top-color: var(--accent); color: #dbe4f7; }
+.v-b .site-footer h2, .v-b .site-footer a, .v-b .hours-footer th, .v-b .hours-footer td { color: #fff; }
+.v-b .hours-footer th, .v-b .hours-footer td, .v-b .footer-bottom p { border-color: #3b5aa0; }
+.v-b .site-footer .btn { background: #fff; color: #0f1f4a; }
+@media (min-width: 48em) {
+  .v-b .main-nav { background: #1e3a8a; }
+  .v-b .menu > li > a { color: #fff; }
+  .v-b .menu > li > a:hover { color: #bfdbfe; }
+  /* Levá polovina plná modrá s textem, vpravo fotka */
+  .v-b .hero {
+    min-height: 460px;
+    background:
+      linear-gradient(90deg, #0f1f4a 50%, transparent 50%),
+      var(--hero-img, url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=70")) 75% center / cover no-repeat,
+      #0f1f4a;
+  }
+  .v-b .hero h1, .v-b .hero p { max-width: min(18ch, calc(50vw - 64px)); text-shadow: none; }
+  .v-b .hero p { max-width: min(28em, calc(50vw - 64px)); }
+}
+@media (min-width: 64em) {
+  .v-b .news-grid { grid-template-columns: repeat(3, 1fr); }
+  .v-b .card-featured { grid-column: span 2; grid-row: auto; }
+  .v-b .card-featured .card-img { aspect-ratio: 16 / 9; min-height: 0; }
+}
+
+/* ---------- C: teplá oranžová, hravá ---------- */
+.v-c {
+  --accent: #e8590c;
+  --accent-btn: #a63c00;
+  --accent-hover: #7a2c00;
+  --accent-on-dark: #ffb380;
+  --bg: #fff8ef;
+  --nav: #fff1df;
+  --band: #ffe8cc;
+  --border: #f1cfa6;
+  --panel: #fff1df;
+  font-family: Nunito, "Noto Sans", Arial, sans-serif;
+  background: var(--bg);
+}
+.v-c h1, .v-c h2, .v-c h3 { text-transform: none; letter-spacing: -.01em; }
+.v-c .btn { border-radius: 12px; }
+.v-c .hero {
+  margin: 16px;
+  overflow: hidden;
+  border-radius: 24px;
+  background-image:
+    linear-gradient(rgba(90, 30, 0, .7), rgba(90, 30, 0, .7)),
+    var(--hero-img, url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=70"));
+}
+.v-c .tiles-band, .v-c .site-footer { background-image: none; }
+.v-c .tiles-band { background-color: transparent; }
+.v-c .tile { border-radius: 20px; }
+.v-c .tile-caption { border-top: 0; background: var(--accent-btn); }
+.v-c .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; text-align: left; }
+.v-c .section-alt { border: 0; }
+.v-c .card { overflow: hidden; border-radius: 20px; background: #fff; color: var(--text); box-shadow: 0 4px 16px rgba(122, 44, 0, .1); }
+.v-c .card h3, .v-c .card h3 a { color: var(--ink); }
+.v-c .card-date { color: #555; }
+.v-c .card-text { color: #444; }
+.v-c .card-more { color: var(--accent-btn); }
+.v-c .feature-media:has(.feature-logo) { border-radius: 24px; border: 0; }
+.v-c .check-list li::before { border-radius: 50%; }
+.v-c .date-card { border-radius: 16px; border-top-width: 1px; }
+.v-c .date-card-day { color: var(--accent-btn); }
+.v-c .contact-band { margin: 0 16px 32px; border-radius: 24px; border-top: 0; background: var(--accent-btn); }
+.v-c .contact-strip-title, .v-c .contact-strip-item a { color: #fff; }
+.v-c .contact-strip-role { color: #ffe0c8; }
+.v-c .contact-band .btn { background: #fff; color: var(--accent-btn); }
+.v-c .site-footer { background-color: #ffe8cc; border-top: 0; }
+@media (min-width: 48em) {
+  /* Překryv ≥ 0,7 pod textem (bílý text ≥ 4,5 : 1), doprava prosvítá fotka */
+  .v-c .hero {
+    margin: 24px auto;
+    max-width: 1180px;
+    background-image:
+      linear-gradient(90deg, rgba(90, 30, 0, .8) 0%, rgba(90, 30, 0, .7) max(680px, 50% + 110px), rgba(90, 30, 0, .2) max(100%, 1000px)),
+      var(--hero-img, url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=70"));
+  }
+  .v-c .contact-band { margin: 0 auto 40px; max-width: 1180px; }
+  /* Aktuality jako seznam: fotka vlevo, text vpravo */
+  .v-c .news-grid { grid-template-columns: 1fr; }
+  .v-c .card { flex-direction: row; }
+  .v-c .card-img { flex: 0 0 34%; aspect-ratio: auto; min-height: 180px; }
+}
+@media (min-width: 64em) {
+  .v-c .news-grid { grid-template-columns: 1fr 1fr; }
+  .v-c .card-featured { grid-column: 1 / -1; grid-row: auto; }
+  .v-c .card-featured .card-img { flex: 0 0 50%; min-height: 300px; }
+}

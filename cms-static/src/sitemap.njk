@@ -1,0 +1,16 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+eleventyImport:
+  collections: ["all"]
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mapa webu pro vyhledávače – všechny stránky a aktuality (bez stránky 404 a administrace).
+     Generuje se při každém sestavení; nové články a stránky přibudou samy. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for item in collections.all | sort(false, true, "url") %}
+{%- if item.url and item.url.endsWith("/") and not item.data.variant %}
+  <url><loc>{{ site.url | absUrl(item.url) }}</loc></url>
+{%- endif %}
+{%- endfor %}
+</urlset>

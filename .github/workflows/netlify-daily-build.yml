@@ -1,0 +1,34 @@
+# Denní sestavení webu na Netlify (cms-static).
+# Proč: „Nejbližší termíny“ na úvodní stránce skrývají proběhlá data při sestavení webu.
+# Bez úprav obsahu by se web nesestavil a proběhlé termíny by zůstaly vidět.
+#
+# Nastavení (jednou):
+#   1. Netlify → Site configuration → Build & deploy → Build hooks → Add build hook
+#      (název např. „denní sestavení“, větev main) → zkopírujte URL.
+#   2. GitHub → repozitář → Settings → Secrets and variables → Actions → New repository secret
+#      Name: NETLIFY_BUILD_HOOK, Value: zkopírovaná URL.
+# Ruční spuštění: GitHub → Actions → „Netlify – denní sestavení“ → Run workflow.
+name: Netlify – denní sestavení
+
+on:
+  schedule:
+    # 00:15 UTC = 1:15 (zimní čas) / 2:15 (letní čas) v Praze – po půlnoci, kdy se mění „dnešek“
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Spustit sestavení na Netlify
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "::error::Chybí secret NETLIFY_BUILD_HOOK (URL build hooku z Netlify)."
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST -d '{}' "$NETLIFY_BUILD_HOOK"

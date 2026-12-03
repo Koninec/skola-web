@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  {#- Kostra pro návrhy vzhledu /e/ /f/ /g/ – vlastní HTML i CSS, data stejná jako úvodní stránka #}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ home.title }}</title>
+  <meta name="description" content="{{ home.description }}">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="{{ fonts }}" rel="stylesheet">
+  <link rel="stylesheet" href="{{ css }}">
+</head>
+<body>
+  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+  {% include "variant-bar.njk" %}
+{{ content | safe }}
+</body>
+</html>

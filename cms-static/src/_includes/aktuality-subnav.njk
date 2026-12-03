@@ -1,0 +1,17 @@
+      <nav class="subnav" aria-label="Školní roky">
+        <h2 class="subnav-title">Školní roky</h2>
+        <ul>
+          {%- for year in collections.aktualityByYear %}
+          <li><a href="{{ '' if isListing else '/aktuality/' }}#{{ year.id }}">{{ year.title }}</a></li>
+          {%- endfor %}
+          {%- if archiv.years and archiv.years.length %}
+          <li><a href="{{ '' if isListing else '/aktuality/' }}#archiv">{{ archiv.title }}</a>
+            <ul>
+              {%- for year in archiv.years %}
+              <li><a href="{{ '' if isListing else '/aktuality/' }}#{{ year.id | archiveAnchor(collections.aktualityByYear) }}">{{ year.title | replace("Školní rok ", "") }}</a></li>
+              {%- endfor %}
+            </ul>
+          </li>
+          {%- endif %}
+        </ul>
+      </nav>

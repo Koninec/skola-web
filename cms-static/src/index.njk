@@ -1,0 +1,109 @@
+---
+layout: home.njk
+# Úvodní stránka + návrhy vzhledu /a/ /b/ /c/ (stejný obsah, jiné barvy a rozložení – assets/varianty.css)
+variants: ["", "a", "b", "c"]
+pagination:
+  data: variants
+  size: 1
+  alias: variant
+permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
+---
+{%- set sx = home.sections or {} %}
+{%- set upcomingDates = terminy.terminy | upcoming %}
+    <!-- AKTUALITY (připnuté + nejnovější články ze složky src/aktuality, viz kolekce homeNews) -->
+    <section class="section" id="aktuality">
+      <div class="container">
+        <div class="section-head">
+          <h2>{{ sx.newsTitle or "Aktuality" }}</h2>
+          <a class="more-link" href="/aktuality/">{{ sx.newsMore or "Všechny aktuality" }}</a>
+        </div>
+        <div class="news-grid">
+          {%- for post in collections.homeNews %}
+          {%- set d = post.data %}
+          <article class="card{% if loop.first %} card-featured{% endif %}">
+            {%- if d.image %}
+            <div class="card-img ph" style="background-image: url('{{ d.image }}')" role="img" aria-label="{{ d.image_alt or d.title }}"></div>
+            {%- else %}
+            <div class="card-img ph {{ post.fileSlug | phFor }}" aria-hidden="true"></div>
+            {%- endif %}
+            <div class="card-body">
+              <h3><a href="{{ post.url }}">{{ d.card_title or d.title }}</a></h3>
+              <p class="card-date"><time datetime="{{ post.date | date('iso') }}">{{ d.card_date or d.date_label or (post.date | date) }}</time>{{ d.card_meta }}</p>
+              <p class="card-text">{{ d.perex or (post.content | excerpt(200)) }}</p>
+              <span class="card-more">Přečtěte si více →</span>
+            </div>
+          </article>
+          {%- endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- O ŠKOLE -->
+    <section class="section section-alt" id="o-skole">
+      <div class="container">
+        <div class="feature">
+          <div class="feature-media">
+            <img class="feature-logo" src="{{ site.logo }}" alt="{{ site.logoAlt }}">
+          </div>
+          <div class="feature-text">
+            <h2>{{ home.about.title }}</h2>
+            <p>{{ home.about.text }}</p>
+            <ul class="check-list">
+              {%- for point in home.about.points %}
+              <li>{{ point }}</li>
+              {%- endfor %}
+            </ul>
+            <a class="btn" href="{{ home.about.url }}">{{ home.about.button }}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEJBLIŽŠÍ TERMÍNY (src/_data/terminy.json) -->
+    <section class="section" id="terminy" aria-labelledby="terminy-nadpis">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="terminy-nadpis">{{ sx.datesTitle or "Nejbližší termíny" }}</h2>
+          <a class="more-link" href="{{ sx.datesMoreUrl or '/skolni-rok/' }}">{{ sx.datesMore or "Celý školní rok" }}</a>
+        </div>
+        {%- if upcomingDates.length %}
+        <ul class="dates">
+          {%- for t in upcomingDates %}
+          <li>
+            <a class="date-card" href="{{ t.url or '/skolni-rok/' }}">
+              <time class="date-card-date" datetime="{{ t.date | date('iso') }}"><span class="date-card-day">{{ t.date | date('day') }}</span> <span class="date-card-month">{{ t.date | date('monthGen') }}</span></time>
+              <span class="date-card-label">{{ t.title }}</span>
+              <span class="date-card-meta">{{ t.meta }}{% if t.meta and t.until %}, {% endif %}{% if t.until %}do <time datetime="{{ t.until | date('iso') }}">{{ t.until | date }}</time>{% endif %}</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+        {%- else %}
+        <p>{{ sx.datesEmpty or "Další termíny zveřejníme brzy." }}</p>
+        {%- endif %}
+      </div>
+    </section>
+
+    <!-- RYCHLÝ KONTAKT (src/_data/site.json) -->
+    <section class="contact-band" id="kontakt" aria-labelledby="kontakt-nadpis">
+      <div class="container contact-strip">
+        <h2 class="contact-strip-title" id="kontakt-nadpis">{{ sx.contactTitle or "Rychlý kontakt" }}</h2>
+        <ul class="contact-strip-list">
+          {%- for c in site.quickContacts %}
+          {#- Telefon se bere z „Kontakty a údaje školy“ (phoneKey, např. phoneOffice); vlastní číslo jen když údaj není vybrán #}
+          {%- set phone = site[c.phoneKey] if c.phoneKey else c.phone %}
+          {%- if phone %}
+          <li class="contact-strip-item">
+            <span class="contact-strip-role">{{ c.role }}</span>
+            <a href="tel:{{ phone | tel }}">{{ phone }}</a>
+          </li>
+          {%- endif %}
+          {%- endfor %}
+          <li class="contact-strip-item">
+            <span class="contact-strip-role">E-mail</span>
+            <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+          </li>
+        </ul>
+        <a class="btn contact-strip-btn" href="{{ sx.contactMoreUrl or '/kontakty/' }}">{{ sx.contactMore or "Všechny kontakty" }}</a>
+      </div>
+    </section>

@@ -1,0 +1,49 @@
+{
+  "title": "ZŠ Podbělohorská – Základní škola Praha 5 - Smíchov",
+  "description": "Základní škola Praha 5 - Smíchov, Podbělohorská 26/720. Škola I. stupně nad parkem Klamovka.",
+  "hero": {
+    "title": "Dobrý začátek vede k dobrému konci",
+    "text": "Škola I. stupně nad parkem Klamovka – malá škola s rodinným charakterem v klidné vilové čtvrti.",
+    "button": "Poznejte naši školu"
+  },
+  "tiles": [
+    {
+      "title": "Školní rok",
+      "url": "/skolni-rok/"
+    },
+    {
+      "title": "Školní jídelna",
+      "url": "/jidelna/"
+    },
+    {
+      "title": "Školní družina",
+      "url": "/druzina/"
+    },
+    {
+      "title": "Fotogalerie",
+      "url": "/fotogalerie/"
+    }
+  ],
+  "about": {
+    "title": "O škole",
+    "text": "Jsme škola I. stupně 1.-5. ročník. Do areálu školy patří zahrada se školním hřištěm, pavilon I. tříd a tělocvična, vše v pěkném klidném prostředí vilové čtvrti nad parkem Klamovka.",
+    "points": [
+      "Od I. tříd povinná výuka anglického jazyka.",
+      "Každá třída vyjíždí jednou za rok na školu v přírodě.",
+      "Kvalifikovaný a stabilní pedagogický sbor."
+    ],
+    "button": "Více o škole",
+    "url": "/zakladni-informace/"
+  },
+  "sections": {
+    "newsTitle": "Aktuality",
+    "newsMore": "Všechny aktuality",
+    "datesTitle": "Nejbližší termíny",
+    "datesMore": "Celý školní rok",
+    "datesMoreUrl": "/skolni-rok/",
+    "datesEmpty": "Další termíny zveřejníme brzy.",
+    "contactTitle": "Rychlý kontakt",
+    "contactMore": "Všechny kontakty",
+    "contactMoreUrl": "/kontakty/"
+  }
+}

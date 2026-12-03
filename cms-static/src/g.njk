@@ -1,0 +1,151 @@
+---
+# Návrh vzhledu G – hravý: pastelové barvy, tlusté obrysy, vlnky, polaroidy
+layout: navrh.njk
+permalink: /g/
+eleventyExcludeFromCollections: true
+variant: g
+css: /assets/navrh-g.css
+fonts: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700&display=swap"
+---
+{%- set sx = home.sections or {} %}
+{%- set upcomingDates = terminy.terminy | upcoming %}
+{%- set wave %}<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 240 70 480 -10 720 30 S 1200 70 1440 30 V60 H0 Z"/></svg>{% endset %}
+<header class="top">
+  <div class="wrap top-bar">
+    <a class="brand" href="/g/"><img src="{{ site.logo }}" alt="{{ site.logoAlt }}" width="52" height="52"></a>
+    <nav aria-label="Hlavní menu">
+      <ul class="pills">
+        {%- for item in navigation.menu %}
+        <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+    <a class="btn btn-purple" href="{{ site.edupageUrl }}">EduPage</a>
+  </div>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1><span class="hl">{{ home.hero.title }}</span></h1>
+        <p class="hero-text">{{ home.hero.text }}</p>
+        <a class="btn" href="#o-skole">{{ home.hero.button }}</a>
+      </div>
+      <div class="blob-wrap">
+        <img class="blob" src="{{ home.hero.image or navrhy.hero }}" alt="">
+        <span class="dot dot-1" aria-hidden="true"></span>
+        <span class="dot dot-2" aria-hidden="true"></span>
+        <span class="dot dot-3" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="wave-cream">{{ wave | safe }}</div>
+  </section>
+
+  <nav class="wrap tiles" aria-label="Rychlé odkazy">
+    {%- for tile in home.tiles %}
+    <a class="tile tile-{{ loop.index }}" href="{{ tile.url }}">
+      <img src="{{ tile.image or navrhy.tiles[loop.index0] }}" alt="">
+      <span>{{ tile.title }}</span>
+    </a>
+    {%- endfor %}
+  </nav>
+
+  <section class="wrap news" aria-labelledby="news-h">
+    <div class="sec-head">
+      <h2 id="news-h">{{ sx.newsTitle or "Aktuality" }}</h2>
+      <a class="btn btn-small" href="/aktuality/">{{ sx.newsMore or "Všechny aktuality" }}</a>
+    </div>
+    <div class="polaroids">
+      {%- for post in collections.homeNews %}
+      {%- set d = post.data %}
+      <article class="polaroid">
+        <img src="{{ d.image or navrhy.ph[post.fileSlug | phFor] }}" alt="{{ d.image_alt or '' }}">
+        <time class="sticker" datetime="{{ post.date | date('iso') }}">{{ post.date | date('day') }} {{ post.date | date('monthGen') }}</time>
+        <h3><a href="{{ post.url }}">{{ d.card_title or d.title }}</a></h3>
+        <p>{{ d.perex or (post.content | excerpt(140)) }}</p>
+      </article>
+      {%- endfor %}
+    </div>
+  </section>
+
+  <section class="about" id="o-skole" aria-labelledby="about-h">
+    <div class="wave-flip">{{ wave | safe }}</div>
+    <div class="wrap about-grid">
+      <div class="about-logo"><img src="{{ site.logo }}" alt=""></div>
+      <div>
+        <h2 id="about-h">{{ home.about.title }}</h2>
+        <p>{{ home.about.text }}</p>
+        <ul class="bubbles">
+          {%- for point in home.about.points %}
+          <li>{{ point }}</li>
+          {%- endfor %}
+        </ul>
+        <a class="btn" href="{{ home.about.url }}">{{ home.about.button }}</a>
+      </div>
+    </div>
+    <div class="wave-cream">{{ wave | safe }}</div>
+  </section>
+
+  <section class="wrap dates" aria-labelledby="dates-h">
+    <div class="sec-head">
+      <h2 id="dates-h">{{ sx.datesTitle or "Nejbližší termíny" }}</h2>
+      <a class="btn btn-small" href="{{ sx.datesMoreUrl or '/skolni-rok/' }}">{{ sx.datesMore or "Celý školní rok" }}</a>
+    </div>
+    {%- if upcomingDates.length %}
+    <ul class="calendar">
+      {%- for t in upcomingDates %}
+      <li>
+        <a class="cal" href="{{ t.url or '/skolni-rok/' }}">
+          <time datetime="{{ t.date | date('iso') }}"><span class="cal-month">{{ t.date | date('monthGen') }}</span><span class="cal-day">{{ t.date | date('day') }}</span></time>
+          <span class="cal-title">{{ t.title }}</span>
+          <span class="cal-meta">{{ t.meta }}{% if t.meta and t.until %}, {% endif %}{% if t.until %}do {{ t.until | date }}{% endif %}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <p>{{ sx.datesEmpty or "Další termíny zveřejníme brzy." }}</p>
+    {%- endif %}
+  </section>
+
+  <section class="wrap contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">{{ sx.contactTitle or "Rychlý kontakt" }}</h2>
+    <ul>
+      {%- for c in site.quickContacts %}
+      {%- set phone = site[c.phoneKey] if c.phoneKey else c.phone %}
+      {%- if phone %}
+      <li><span>{{ c.role }}</span><a href="tel:{{ phone | tel }}">{{ phone }}</a></li>
+      {%- endif %}
+      {%- endfor %}
+      <li><span>E-mail</span><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+    </ul>
+    <a class="btn btn-purple" href="{{ sx.contactMoreUrl or '/kontakty/' }}">{{ sx.contactMore or "Všechny kontakty" }}</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wave-flip">{{ wave | safe }}</div>
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-name">{{ site.name }}</p>
+      <p>{{ site.street }}<br>{{ site.city }}</p>
+      <p><a href="tel:{{ site.phoneOffice | tel }}">{{ site.phoneOffice }}</a><br><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+      <p><a href="{{ site.facebookUrl }}">Facebook</a> · <a href="{{ site.praha5Url }}">MČ Praha 5</a></p>
+    </div>
+    <ul class="foot-links">
+      {%- for item in navigation.footer %}
+      <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+      {%- endfor %}
+    </ul>
+    <table class="bells">
+      <caption>Zvonění</caption>
+      <tbody>
+        {%- for row in site.zvoneni %}
+        <tr><th scope="row">{{ row.hodina }}</th><td>{{ row.cas }}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="wrap foot-note">{{ site.footerNote | safe }}</p>
+</footer>

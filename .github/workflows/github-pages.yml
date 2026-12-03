@@ -1,0 +1,55 @@
+# Sestavení webu (cms-static, Eleventy) a nasazení na GitHub Pages.
+# Nastavení (jednou): GitHub → Settings → Pages → Source: „GitHub Actions“.
+# Nasazuje se jen sestavená složka cms-static/_site, ne celé repo.
+# Noční běh: „Nejbližší termíny“ na úvodní stránce skrývají proběhlá data při sestavení.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 00:15 UTC = 1:15 (zimní čas) / 2:15 (letní čas) v Praze – po půlnoci, kdy se mění „dnešek“
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cms-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cms-static/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      # base_path je „/skola-web“ na koninec.github.io, prázdný s vlastní doménou
+      - run: npm run build -- --pathprefix="${{ steps.pages.outputs.base_path }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: cms-static/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Správa obsahu – ZŠ Podbělohorská</title>
+  <!-- Přihlášení (backend github) zprostředkuje Cloudflare Worker z cms-oauth/: v jeho okně si redaktor
+       vybere účet GitHub nebo e-mail a heslo. Skript Netlify Identity není potřeba. -->
+  <style>
+    /* Bez loga GitHubu na přihlašovacím tlačítku (viz text tlačítka níže) */
+    [class*="LoginButtonIcon"] { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Decap CMS z CDN; konfigurace je v souboru config.yml vedle tohoto souboru -->
+  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script>
+    // Tlačítko na přihlašovací obrazovce: „Přihlásit se“ místo „Přihlásit přes GitHub“
+    // (okno workeru pak nabídne GitHub i e-mail a heslo).
+    (function () {
+      var cs = CMS.getLocale && CMS.getLocale("cs");
+      if (!cs) return;
+      var auth = Object.assign({}, cs.auth, { loginWithGitHub: "Přihlásit se" });
+      CMS.registerLocale("cs", Object.assign({}, cs, { auth: auth }));
+    })();
+  </script>
+  <!-- Markdown pro náhled bloků stránek (na webu převádí Markdown markdown-it v Eleventy) -->
+  <script src="https://unpkg.com/marked@12.0.2/marked.min.js"></script>
+  <script type="module">
+    // ------------------------------------------------------------------------------------------
+    // NÁHLEDY V ADMINISTRACI
+    // Kopírují šablony webu (src/_includes/*.njk, src/index.njk), aby redaktor viděl výsledek
+    // ještě před uložením. Bloky stránek vykresluje stejný kód jako web (lib/blocks.js → /admin/blocks.js).
+    // Data, která v rozepsaném záznamu nejsou (ostatní aktuality, kontakty, termíny…), se berou
+    // z /admin/preview-data.json – vytváří ho každé sestavení webu (src/preview-data.njk).
+    // ------------------------------------------------------------------------------------------
+    // Web může běžet v podsložce (GitHub Pages: /skola-web/) – cesty se proto berou relativně
+    // k administraci a adresy „/…“ v náhledu dostanou předponu webu (BASE, jinak prázdná).
+    import { renderBlocks } from "./blocks.js";
+    const BASE = new URL("..", location.href).pathname.replace(/\/$/, "");
+    const withBase = (u) => {
+      const s = String(u ?? "");
+      return BASE && s.startsWith("/") && !s.startsWith("//") && !s.startsWith(BASE + "/") ? BASE + s : s;
+    };
+    const fixHtml = (m) => (BASE ? String(m ?? "").replace(/(\s(?:src|href)=["'])(\/[^"']*)/g, (x, a, u) => a + withBase(u)) : m);
+
+    CMS.registerPreviewStyle(new URL("../assets/style.css", location.href).href);
+    CMS.registerPreviewStyle(`
+      body { background: #fff; }
+      .pv-bar { font: 600 13px/1.4 system-ui, sans-serif; background: #1f2937; color: #fff; padding: 8px 16px;
+        letter-spacing: .02em; position: sticky; top: 0; z-index: 50; }
+      .pv-bar small { font-weight: 400; opacity: .8; margin-left: 6px; }
+      .pv-note { font: 15px/1.5 system-ui, sans-serif; margin: 16px; padding: 12px 16px; border-radius: 8px;
+        border: 2px solid #16a34a; background: #f0fdf4; color: #14532d; }
+      .pv-note.is-warn { border-color: #d97706; background: #fffbeb; color: #78350f; }
+      .pv-note.is-off { border-color: #9ca3af; background: #f3f4f6; color: #374151; }
+      .pv-note strong { display: block; font-size: 16px; margin-bottom: 2px; }
+      .pv-current { outline: 4px solid #f59e0b; outline-offset: 4px; position: relative; }
+      .pv-current::before { content: "Tento článek"; position: absolute; z-index: 2; top: -14px; left: 12px;
+        background: #f59e0b; color: #111; font: 700 12px/1 system-ui, sans-serif; padding: 5px 8px; border-radius: 4px; }
+      .pv-pin { position: absolute; z-index: 2; top: 8px; right: 8px; background: #1f2937; color: #fff;
+        font: 700 11px/1 system-ui, sans-serif; padding: 5px 7px; border-radius: 4px; }
+      .pv-past { opacity: .45; }
+      .pv-past-label { font: 600 13px/1.4 system-ui, sans-serif; color: #6b7280; margin: 24px 0 8px; }
+      .pv-gap { height: 24px; }
+      .card { position: relative; }
+      .submenu { position: static !important; display: block !important; opacity: 1 !important; visibility: visible !important; transform: none !important; box-shadow: none !important; }
+    `, { raw: true });
+
+    // ---------- pomocné funkce ----------
+    const MONTHS_GEN = ["ledna", "února", "března", "dubna", "května", "června",
+      "července", "srpna", "září", "října", "listopadu", "prosince"];
+    const iso = (value) => {
+      if (!value) return "";
+      if (value instanceof Date) return value.toISOString().slice(0, 10);
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+      return m ? m[0] : "";
+    };
+    const cz = (value) => { const d = iso(value); if (!d) return String(value || ""); const [y, m, day] = d.split("-").map(Number); return `${day}. ${m}. ${y}`; };
+    const schoolYear = (value) => { const d = iso(value); if (!d) return ""; const [y, m] = d.split("-").map(Number); const s = m >= 9 ? y : y - 1; return `${s}/${s + 1}`; };
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const telHref = (v) => { const d = String(v || "").replace(/[^\d+]/g, ""); return d.startsWith("+") ? d : d.startsWith("00") ? "+" + d.slice(2) : "+420" + d; };
+    const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+    const toJS = (v) => (v && v.toJS ? v.toJS() : v);
+    const excerpt = (md, n = 200) => {
+      const t = String(md || "").replace(/<[^>]+>/g, " ").replace(/[#*_>`\[\]\\]|\(\/?[^)]*\)|\{#[^}]*\}/g, " ").replace(/\s+/g, " ").trim();
+      return t.length <= n ? t : t.slice(0, t.lastIndexOf(" ", n)) + "…";
+    };
+
+    let dataPromise;
+    const loadData = () => (dataPromise = dataPromise || fetch("./preview-data.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null));
+
+    // Komponenta, která si načte preview-data.json a pak vykreslí `view(props, data)`
+    const withData = (view) => createClass({
+      getInitialState() { return { data: null }; },
+      componentDidMount() { loadData().then((data) => this.setState({ data: data || {} })); },
+      render() { return this.state.data ? view(this.props, this.state.data) : h("p", { style: { padding: 16 } }, "Načítám náhled…"); },
+    });
+
+    const bar = (title, note) => h("div", { className: "pv-bar" }, title, note ? h("small", {}, note) : null);
+    const note = (kind, title, text) => h("div", { className: "pv-note" + (kind ? " is-" + kind : "") }, h("strong", {}, title), text);
+    const html = (markup, tag = "div", props = {}) => h(tag, { ...props, dangerouslySetInnerHTML: { __html: fixHtml(markup) } });
+
+    // Zápisy {{ site.… }} v textu – v náhledu stejné hodnoty jako na webu (viz eleventy.config.js)
+    function siteVars(text, site) {
+      if (!text || !String(text).includes("{{")) return text;
+      return String(text).replace(/\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(tel|odkaz|radky|seznam)\s*)?\}\}/g, (m, key, f) => {
+        const v = site && site[key];
+        if (v === undefined || v === null) return m;
+        if (f === "radky" || f === "seznam") {
+          if (!Array.isArray(v)) return m;
+          return v.map((r) => (f === "radky" ? `<tr><th scope="row">${esc(r.hodina)}</th><td>${esc(r.cas)}</td></tr>` : `<li>${esc(r.hodina)} ${esc(r.cas)}</li>`)).join("");
+        }
+        if (typeof v === "object") return m;
+        if (f === "tel") return esc(telHref(v));
+        if (f === "odkaz") return `<a href="${String(v).includes("@") ? "mailto:" + esc(v) : "tel:" + telHref(v)}">${esc(v)}</a>`;
+        return esc(v);
+      }).replace(/\{\{\s*infz\.(\w+)\s*\}\}/g, '<p><mark>[Sem se vloží seznam z Nastavení → Povinné informace – žádosti]</mark></p>');
+    }
+
+    // Markdown jako na webu: "## Nadpis {#kotva}" → <h2 id="kotva">
+    const md = {
+      render: (text) => marked.parse(String(text || ""), { gfm: true, breaks: false })
+        .replace(/<h([1-6])>([\s\S]*?)\s*\\?\{#([A-Za-z0-9_-]+)\\?\}\s*<\/h\1>/g, '<h$1 id="$3">$2</h$1>'),
+      renderInline: (text) => marked.parseInline(String(text || "")),
+    };
+
+    // ---------- společné části stránek ----------
+    const cssUrl = (url) => "url('" + withBase(url).replace(/'/g, "%27") + "')";
+    function pageHead(title, crumbs, lead, pageImg) {
+      return h("section", { className: "page-head", style: pageImg ? { "--page-img": pageImg } : undefined },
+        h("div", { className: "container" },
+          h("ol", { className: "breadcrumb" },
+            crumbs.map((c, i) => h("li", { key: i }, h("a", { href: "#" }, c))),
+            h("li", { "aria-current": "page" }, title)),
+          h("h1", {}, title),
+          lead ? h("p", { className: "lead" }, lead) : null));
+    }
+
+    // Pořadí karet na úvodní stránce – stejné pravidlo jako kolekce homeNews v eleventy.config.js
+    function homeNewsOrder(posts, count) {
+      const sorted = [...posts].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const pinned = sorted.filter((p) => p.homepage === "pin");
+      const auto = sorted.filter((p) => p.homepage !== "pin" && p.homepage !== "hide");
+      return [...pinned, ...auto].slice(0, count || 5);
+    }
+
+    function newsCard(p, i, getAsset) {
+      const img = p.image ? String(getAsset ? getAsset(p.image) : p.image) : "";
+      return h("article", { key: p.slug || i, className: "card" + (i === 0 ? " card-featured" : "") + (p.current ? " pv-current" : "") },
+        p.homepage === "pin" ? h("span", { className: "pv-pin" }, "📌 připnuto") : null,
+        img ? h("div", { className: "card-img ph", style: { backgroundImage: cssUrl(img) } })
+          : h("div", { className: "card-img ph " + (p.ph || "ph-a") }),
+        h("div", { className: "card-body" },
+          h("h3", {}, h("a", { href: "#" }, p.card_title || p.title || "(bez nadpisu)")),
+          h("p", { className: "card-date" }, h("time", {}, p.card_date || p.date_label || cz(p.date)), p.card_meta || ""),
+          h("p", { className: "card-text" }, p.perex || p.excerpt || ""),
+          h("span", { className: "card-more" }, "Přečtěte si více →")));
+    }
+
+    function newsSection(cards, sx, getAsset) {
+      return h("section", { className: "section", id: "aktuality" },
+        h("div", { className: "container" },
+          h("div", { className: "section-head" },
+            h("h2", {}, (sx && sx.newsTitle) || "Aktuality"),
+            h("a", { className: "more-link", href: "#" }, (sx && sx.newsMore) || "Všechny aktuality")),
+          h("div", { className: "news-grid" }, cards.map((p, i) => newsCard(p, i, getAsset)))));
+    }
+
+    function datesList(items) {
+      return h("ul", { className: "dates" }, items.map((t, i) =>
+        h("li", { key: i, className: t.past ? "pv-past" : "" },
+          h("a", { className: "date-card", href: "#" },
+            h("time", { className: "date-card-date" },
+              h("span", { className: "date-card-day" }, iso(t.date) ? Number(iso(t.date).slice(8)) + "." : "?"), " ",
+              h("span", { className: "date-card-month" }, iso(t.date) ? MONTHS_GEN[Number(iso(t.date).slice(5, 7)) - 1] : "")),
+            h("span", { className: "date-card-label" }, t.title),
+            h("span", { className: "date-card-meta" }, (t.meta || "") + (t.meta && t.until ? ", " : "") + (iso(t.until) ? "do " + cz(t.until) : ""))))));
+    }
+    const isPast = (t, today) => (iso(t.until) || iso(t.date)) < today;
+    function upcomingDates(list, today) {
+      return (list || []).filter((t) => t && iso(t.date)).map((t) => ({ ...t, past: isPast(t, today) }))
+        .sort((a, b) => iso(a.date).localeCompare(iso(b.date)));
+    }
+
+    function datesSection(items, sx) {
+      const visible = items.filter((t) => !t.past);
+      return h("section", { className: "section", id: "terminy" },
+        h("div", { className: "container" },
+          h("div", { className: "section-head" },
+            h("h2", {}, (sx && sx.datesTitle) || "Nejbližší termíny"),
+            h("a", { className: "more-link", href: "#" }, (sx && sx.datesMore) || "Celý školní rok")),
+          visible.length ? datesList(visible) : h("p", {}, (sx && sx.datesEmpty) || "Další termíny zveřejníme brzy.")));
+    }
+
+    function contactBand(site, sx) {
+      return h("section", { className: "contact-band", id: "kontakt" },
+        h("div", { className: "container contact-strip" },
+          h("h2", { className: "contact-strip-title" }, (sx && sx.contactTitle) || "Rychlý kontakt"),
+          h("ul", { className: "contact-strip-list" },
+            (site.quickContacts || []).map((c, i) => {
+              const phone = c.phoneKey ? site[c.phoneKey] : c.phone;
+              return phone ? h("li", { key: i, className: "contact-strip-item" }, h("span", { className: "contact-strip-role" }, c.role), h("a", { href: "#" }, phone)) : null;
+            }),
+            h("li", { className: "contact-strip-item" }, h("span", { className: "contact-strip-role" }, "E-mail"), h("a", { href: "#" }, site.email))),
+          h("a", { className: "btn contact-strip-btn", href: "#" }, (sx && sx.contactMore) || "Všechny kontakty")));
+    }
+
+    function siteHeader(site, nav) {
+      return h("header", { className: "site-header" },
+        h("div", { className: "container header-top" },
+          h("a", { className: "brand", href: "#" },
+            h("img", { src: withBase(site.logo), alt: site.logoAlt, width: 56, height: 56 }),
+            h("span", { className: "brand-text" }, h("strong", {}, site.name), site.tagline ? h("small", {}, site.tagline) : null)),
+          h("div", { className: "header-contact" },
+            h("span", {}, site.headerAddress), h("a", { href: "#" }, site.phoneOffice), h("a", { href: "#" }, site.email)),
+          h("a", { className: "btn header-btn", href: "#" }, "EduPage")),
+        nav ? h("nav", { className: "main-nav" },
+          h("div", { className: "container nav-inner" },
+            h("ul", { className: "menu" }, (nav.menu || []).map((item, i) => h("li", { key: i, className: item.children && item.children.length ? "has-sub" : "" },
+              h("a", { href: "#" }, item.title), item.children && item.children.length
+                ? h("ul", { className: "submenu" }, item.children.map((c, j) => h("li", { key: j }, h("a", { href: "#", title: c.url }, c.title)))) : null))))) : null);
+    }
+
+    function siteFooter(site, nav) {
+      return h("footer", { className: "site-footer" },
+        h("div", { className: "container footer-grid" },
+          h("div", {}, h("h2", { className: "footer-title" }, "Menu"),
+            h("ul", { className: "footer-links" }, ((nav && nav.footer) || []).map((it, i) => h("li", { key: i }, h("a", { href: "#" }, it.title))))),
+          h("div", {}, h("h2", { className: "footer-title" }, "Kontaktujte nás"),
+            h("p", {}, site.street, h("br"), site.city),
+            h("p", {}, "Ředitel: ", h("a", { href: "#" }, site.phoneDirector), h("br"), "Kancelář: ", h("a", { href: "#" }, site.phoneOffice), h("br"), h("a", { href: "#" }, site.email))),
+          h("div", {}, h("h2", { className: "footer-title" }, "Zvonění"),
+            h("table", { className: "hours hours-footer" }, h("tbody", {}, (site.zvoneni || []).map((r, i) => h("tr", { key: i }, h("th", {}, r.hodina), h("td", {}, r.cas))))))),
+        h("div", { className: "container footer-bottom" }, html(site.footerNote || "", "p")));
+    }
+
+    // ---------- AKTUALITA ----------
+    // Ukáže: kde se článek objeví na úvodní stránce (nebo proč ne), jak vypadá karta a celý článek.
+    const ArticlePreview = withData(({ entry, getAsset, widgetFor }, data) => {
+      const d = toJS(entry.get("data")) || {};
+      const slug = entry.get("slug") || "__novy__";
+      const count = data.homeNewsCount || 5;
+      const published = data.posts || [];
+      const me = {
+        slug, current: true, date: iso(d.date), title: d.title || "", card_title: d.card_title, card_date: d.card_date,
+        card_meta: d.card_meta, date_label: d.date_label, perex: d.perex, excerpt: excerpt(d.body), image: d.image,
+        homepage: d.homepage || "auto", ph: (published.find((p) => p.slug === slug) || {}).ph || "ph-a",
+      };
+      const before = homeNewsOrder(published, count);
+      const after = homeNewsOrder([...published.filter((p) => p.slug !== slug), me], count);
+      const pos = after.findIndex((p) => p.current);
+      const pushedOut = before.filter((p) => p.slug !== slug && !after.some((a) => a.slug === p.slug));
+
+      let status;
+      if (me.homepage === "hide") {
+        status = note("off", "Na úvodní stránce se nezobrazí", "Je nastaveno „Skrýt“. Článek najdete jen ve výpisu Aktuality (školní rok " + schoolYear(me.date) + ").");
+      } else if (pos >= 0) {
+        status = note("", `Zobrazí se na úvodní stránce jako ${pos + 1}. karta z ${after.length}` + (pos === 0 ? " (velká hlavní karta)" : ""),
+          (me.homepage === "pin" ? "Článek je připnutý – zůstane na úvodní stránce, dokud připnutí nezrušíte. " : "Až přibudou novější články, posune se a nakonec zůstane jen ve výpisu Aktuality. ")
+          + (pushedOut.length ? "Z úvodní stránky tím vypadne: " + pushedOut.map((p) => "„" + (p.card_title || p.title) + "“").join(", ") + "." : ""));
+      } else {
+        status = note("warn", "Na úvodní stránce se nezobrazí",
+          `Na úvodní stránce je ${count} novějších nebo připnutých článků. Článek bude jen ve výpisu Aktuality (školní rok ${schoolYear(me.date)}). Chcete-li ho ukázat, nastavte „Úvodní stránka → Připnout“.`);
+      }
+
+      const date = d.date_label || cz(d.date);
+      return h("div", {},
+        bar("Úvodní stránka", "sekce Aktuality – takto ji uvidí návštěvníci po uložení"),
+        status,
+        newsSection(after, (data.home || {}).sections, getAsset),
+        bar("Stránka článku", "/aktuality/" + (slug === "__novy__" ? "adresa-z-nadpisu" : slug) + "/"),
+        pageHead(d.title || "(bez nadpisu)", ["Úvod", "Aktuality"], null, null),
+        h("div", { className: "container page-layout no-sidebar" },
+          h("div", { className: "prose" },
+            h("article", { className: "article" },
+              date ? h("p", { className: "article-date" }, h("time", {}, date)) : null,
+              d.image ? h("p", {}, h("img", { src: withBase(getAsset(d.image)), alt: d.image_alt || d.title || "" })) : null,
+              widgetFor("body")))));
+    });
+
+    // ---------- STRÁNKA (bloky) ----------
+    const PagePreview = withData(({ entry, getAsset }, data) => {
+      const d = toJS(entry.get("data")) || {};
+      const site = data.site || {};
+      const blocks = (d.blocks || []).map((b) => (b && b.type === "image" && b.src ? { ...b, src: String(getAsset(b.src)) } : b));
+      const body = renderBlocks(blocks, md, (t) => siteVars(t, site));
+      return h("div", {},
+        pageHead(d.title, ["Úvod"], d.lead, d.image ? cssUrl(getAsset(d.image)) : null),
+        h("div", { className: "container page-layout no-sidebar" }, html(body, "div", { className: "prose" })));
+    });
+
+    // ---------- NASTAVENÍ → Úvodní stránka ----------
+    const HomePreview = withData(({ entry, getAsset }, data) => {
+      const home = toJS(entry.get("data")) || {};
+      const site = data.site || {};
+      const sx = home.sections || {};
+      const items = upcomingDates(data.terminy, data.today);
+      const hero = home.hero || {};
+      const about = home.about || {};
+      return h("div", {},
+        bar("Úvodní stránka", "celá stránka tak, jak ji uvidí návštěvníci"),
+        h("section", { className: "hero", style: hero.image ? { "--hero-img": cssUrl(getAsset(hero.image)) } : undefined },
+          h("div", { className: "container hero-inner" }, h("h1", {}, hero.title), h("p", {}, hero.text), h("a", { className: "btn", href: "#" }, hero.button))),
+        h("section", { className: "tiles-band" },
+          h("div", { className: "container tiles" }, (home.tiles || []).map((t, i) =>
+            h("a", { key: i, className: "tile tile-" + (i + 1), href: "#", style: t.image ? { backgroundImage: cssUrl(getAsset(t.image)) } : undefined },
+              h("span", { className: "tile-caption" }, t.title))))),
+        newsSection(homeNewsOrder(data.posts || [], data.homeNewsCount), sx),
+        h("section", { className: "section section-alt", id: "o-skole" },
+          h("div", { className: "container" }, h("div", { className: "feature" },
+            h("div", { className: "feature-media" }, h("img", { className: "feature-logo", src: withBase(site.logo), alt: site.logoAlt })),
+            h("div", { className: "feature-text" },
+              h("h2", {}, about.title), h("p", {}, about.text),
+              h("ul", { className: "check-list" }, (about.points || []).map((p, i) => h("li", { key: i }, p))),
+              h("a", { className: "btn", href: "#" }, about.button))))),
+        datesSection(items, sx),
+        contactBand(site, sx));
+    });
+
+    // ---------- NASTAVENÍ → Nejbližší termíny ----------
+    const TerminyPreview = withData(({ entry }, data) => {
+      const list = toJS(entry.getIn(["data", "terminy"])) || [];
+      const items = upcomingDates(list, data.today);
+      const past = items.filter((t) => t.past);
+      const sx = (data.home || {}).sections || {};
+      return h("div", {},
+        bar("Úvodní stránka", "sekce Nejbližší termíny"),
+        note("", `Na webu se ukáže ${plural(items.length - past.length, "termín", "termíny", "termínů")}`, "Řadí se podle data. Proběhlé termíny se skryjí samy."),
+        datesSection(items, sx),
+        past.length ? h("div", { className: "container" },
+          h("p", { className: "pv-past-label" }, "Proběhlé – na webu se už nezobrazují (můžete je smazat):"),
+          datesList(past)) : null,
+        h("div", { className: "pv-gap" }));
+    });
+
+    // ---------- NASTAVENÍ → Kontakty a údaje školy ----------
+    const SitePreview = withData(({ entry }, data) => {
+      const site = toJS(entry.get("data")) || {};
+      return h("div", {},
+        bar("Hlavička webu"), siteHeader(site, data.navigation),
+        bar("Úvodní stránka", "Rychlý kontakt"), contactBand(site, (data.home || {}).sections),
+        bar("Patička webu"), siteFooter(site, data.navigation));
+    });
+
+    // ---------- NASTAVENÍ → Menu ----------
+    const NavigationPreview = withData(({ entry }, data) => {
+      const nav = toJS(entry.get("data")) || {};
+      return h("div", {},
+        bar("Hlavní menu", "podmenu je v náhledu rozbalené"), siteHeader(data.site || {}, nav),
+        h("div", { className: "pv-gap" }),
+        bar("Patička webu"), siteFooter(data.site || {}, nav));
+    });
+
+    // ---------- NASTAVENÍ → Stránka Aktuality – záhlaví ----------
+    const AktualityPagePreview = withData(({ entry, getAsset }, data) => {
+      const d = toJS(entry.get("data")) || {};
+      return h("div", {},
+        bar("Výpis /aktuality/"),
+        pageHead(d.title, ["Úvod"], d.lead, d.image ? cssUrl(getAsset(d.image)) : null),
+        h("div", { className: "container page-layout no-sidebar" }, h("div", { className: "prose" },
+          (data.posts || []).slice(0, 3).map((p, i) => h("article", { key: i, className: "article" },
+            h("h2", {}, h("a", { href: "#" }, p.title)), h("p", { className: "article-date" }, p.date_label || cz(p.date)), h("p", {}, p.perex || p.excerpt))),
+          h("p", {}, "…"),
+          h("p", {}, h("a", { className: "btn", href: "#" }, "← " + (d.backLink || "Všechny aktuality")), " (tlačítko pod každým článkem)"))));
+    });
+
+    // ---------- NASTAVENÍ → Archiv starších aktualit ----------
+    const ArchivPreview = createClass({
+      render() {
+        const d = toJS(this.props.entry.get("data")) || {};
+        return h("div", {}, bar("Konec stránky /aktuality/"),
+          h("div", { className: "container page-layout no-sidebar" }, h("div", { className: "prose" },
+            h("h2", { className: "year-heading" }, d.title), d.intro ? h("p", {}, d.intro) : null,
+            (d.years || []).map((y, i) => h("div", { key: i }, h("h3", {}, y.title),
+              h("ul", { className: "archive-list" }, (y.items || []).map((it, j) => h("li", { key: j },
+                it.date ? h("time", {}, it.date) : h("span", { className: "no-date" }, "bez data"), " ", html(it.text || "", "span")))))),
+            (d.docs || []).length ? h("h3", {}, d.docs_title) : null,
+            h("ul", { className: "doc-list" }, (d.docs || []).map((doc, i) => h("li", { key: i }, h("a", { href: "#" },
+              h("span", { className: "doc-badge" }, doc.badge), " ", doc.title, doc.meta ? h("span", { className: "doc-meta" }, " " + doc.meta) : null)))))));
+      },
+    });
+
+    // ---------- NASTAVENÍ → Povinné informace (InfZ) ----------
+    const InfzPreview = createClass({
+      render() {
+        const d = toJS(this.props.entry.get("data")) || {};
+        const zpravy = [...(d.vyrocniZpravy || [])].sort((a, b) => String(b.rok || "").localeCompare(String(a.rok || "")));
+        const info = [...(d.poskytnuteInformace || [])].sort((a, b) => iso(b.datum).localeCompare(iso(a.datum)));
+        return h("div", {}, bar("Stránka Povinně zveřejňované informace", "bod 14 a informace poskytnuté na žádost"),
+          h("div", { className: "container page-layout no-sidebar" }, h("div", { className: "prose" },
+            h("h3", {}, "Výroční zprávy (§ 18)"),
+            zpravy.length ? h("ul", { className: "doc-list" }, zpravy.map((z, i) => h("li", { key: i }, h("a", { href: "#" },
+              h("span", { className: "doc-badge" }, /\.pdf/i.test(z.soubor || z.url || "") ? "PDF" : "Web"), " ", (z.nazev || "Výroční zpráva") + (z.rok ? " za rok " + z.rok : "")))))
+              : note("warn", "Zatím žádná výroční zpráva", "Na webu se zobrazí výzva k doplnění."),
+            h("h3", {}, "Informace poskytnuté na žádost (§ 5 odst. 3)"),
+            info.length ? h("div", { className: "table-wrap" }, h("table", { className: "data-table" },
+              h("thead", {}, h("tr", {}, h("th", {}, "Datum poskytnutí"), h("th", {}, "Předmět žádosti"), h("th", {}, "Poskytnutá informace"))),
+              h("tbody", {}, info.map((it, i) => h("tr", { key: i }, h("td", {}, cz(it.datum)), h("th", {}, it.predmet), h("td", {}, it.text || "", (it.soubor || it.url) ? " (odkaz)" : ""))))))
+              : h("p", {}, "Zatím zde nejsou zveřejněny žádné informace poskytnuté na žádost."))));
+      },
+    });
+
+    CMS.registerPreviewTemplate("aktuality", ArticlePreview);
+    ["kontakty", "zakladni-informace", "gdpr", "stiznosti", "povinne-zverejnovane-informace", "vedeni-skoly",
+     "pedagogicky-sbor", "skolni-rok", "druzina", "krouzky", "jidelna", "caste-dotazy", "dokumenty", "fotogalerie",
+     "prohlaseni-o-pristupnosti"].forEach((name) => CMS.registerPreviewTemplate(name, PagePreview));
+    CMS.registerPreviewTemplate("home", HomePreview);
+    CMS.registerPreviewTemplate("terminy", TerminyPreview);
+    CMS.registerPreviewTemplate("site", SitePreview);
+    CMS.registerPreviewTemplate("navigation", NavigationPreview);
+    CMS.registerPreviewTemplate("aktualityPage", AktualityPagePreview);
+    CMS.registerPreviewTemplate("archiv", ArchivPreview);
+    CMS.registerPreviewTemplate("infz", InfzPreview);
+  </script>
+</body>
+</html>
