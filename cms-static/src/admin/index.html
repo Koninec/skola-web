@@ -13,8 +13,13 @@
   </style>
 </head>
 <body>
-  <!-- Decap CMS z CDN; konfigurace je v souboru config.yml vedle tohoto souboru -->
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <!-- Decap CMS z CDN; konfigurace je v souboru config.yml vedle tohoto souboru.
+       Pevná verze + otisk (SRI): prohlížeč odmítne soubor, který by na CDN někdo podvrhl.
+       Aktualizace: změnit verzi a otisk spočítat např.
+       curl -sL https://unpkg.com/decap-cms@<verze>/dist/decap-cms.js | openssl dgst -sha384 -binary | openssl base64 -A -->
+  <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"
+          integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D"
+          crossorigin="anonymous"></script>
   <script>
     // Tlačítko na přihlašovací obrazovce: „Přihlásit se“ místo „Přihlásit přes GitHub“
     // (okno workeru pak nabídne GitHub i e-mail a heslo).
@@ -26,7 +31,9 @@
     })();
   </script>
   <!-- Markdown pro náhled bloků stránek (na webu převádí Markdown markdown-it v Eleventy) -->
-  <script src="https://unpkg.com/marked@12.0.2/marked.min.js"></script>
+  <script src="https://unpkg.com/marked@12.0.2/marked.min.js"
+          integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi"
+          crossorigin="anonymous"></script>
   <script type="module">
     // ------------------------------------------------------------------------------------------
     // NÁHLEDY V ADMINISTRACI

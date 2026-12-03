@@ -6,7 +6,8 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # Weby, kterým se smí předat přihlášení (oddělené čárkou, bez lomítka na konci).
-ALLOWED_ORIGINS = "https://koninec.github.io,http://localhost:8082"
+# Lokální vývoj (localhost) worker nepotřebuje – používá local_backend a decap-server.
+ALLOWED_ORIGINS = "https://koninec.github.io"
 # Repozitář webu – redaktoři přihlášení e-mailem smí zapisovat jen sem.
 # Po převodu na účet školy změnit (stejně jako `repo` v cms-static/src/admin/config.yml).
 REPO = "Koninec/skola-web"
