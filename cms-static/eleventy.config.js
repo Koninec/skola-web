@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { HtmlBasePlugin } from "@11ty/eleventy";
 import { renderBlocks, headingAnchors } from "./lib/blocks.js";
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen",
   "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
@@ -257,6 +258,8 @@ function addImageAttrs(html) {
 }
 
 export default function (eleventyConfig) {
+  // Odkazy začínající „/“ doplní o --pathprefix (GitHub Pages bez vlastní domény: /skola-web/); bez něj nic nemění
+  eleventyConfig.addPlugin(HtmlBasePlugin);
   // Statické soubory a administrace CMS se jen kopírují
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "src/admin": "admin" });
