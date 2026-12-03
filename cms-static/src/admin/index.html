@@ -35,9 +35,17 @@
     // Data, která v rozepsaném záznamu nejsou (ostatní aktuality, kontakty, termíny…), se berou
     // z /admin/preview-data.json – vytváří ho každé sestavení webu (src/preview-data.njk).
     // ------------------------------------------------------------------------------------------
-    import { renderBlocks } from "/admin/blocks.js";
+    // Web může běžet v podsložce (GitHub Pages: /skola-web/) – cesty se proto berou relativně
+    // k administraci a adresy „/…“ v náhledu dostanou předponu webu (BASE, jinak prázdná).
+    import { renderBlocks } from "./blocks.js";
+    const BASE = new URL("..", location.href).pathname.replace(/\/$/, "");
+    const withBase = (u) => {
+      const s = String(u ?? "");
+      return BASE && s.startsWith("/") && !s.startsWith("//") && !s.startsWith(BASE + "/") ? BASE + s : s;
+    };
+    const fixHtml = (m) => (BASE ? String(m ?? "").replace(/(\s(?:src|href)=["'])(\/[^"']*)/g, (x, a, u) => a + withBase(u)) : m);
 
-    CMS.registerPreviewStyle("/assets/style.css");
+    CMS.registerPreviewStyle(new URL("../assets/style.css", location.href).href);
     CMS.registerPreviewStyle(`
       body { background: #fff; }
       .pv-bar { font: 600 13px/1.4 system-ui, sans-serif; background: #1f2937; color: #fff; padding: 8px 16px;
@@ -81,7 +89,7 @@
     };
 
     let dataPromise;
-    const loadData = () => (dataPromise = dataPromise || fetch("/admin/preview-data.json", { cache: "no-store" })
+    const loadData = () => (dataPromise = dataPromise || fetch("./preview-data.json", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
     // Komponenta, která si načte preview-data.json a pak vykreslí `view(props, data)`
@@ -93,7 +101,7 @@
 
     const bar = (title, note) => h("div", { className: "pv-bar" }, title, note ? h("small", {}, note) : null);
     const note = (kind, title, text) => h("div", { className: "pv-note" + (kind ? " is-" + kind : "") }, h("strong", {}, title), text);
-    const html = (markup, tag = "div", props = {}) => h(tag, { ...props, dangerouslySetInnerHTML: { __html: markup } });
+    const html = (markup, tag = "div", props = {}) => h(tag, { ...props, dangerouslySetInnerHTML: { __html: fixHtml(markup) } });
 
     // Zápisy {{ site.… }} v textu – v náhledu stejné hodnoty jako na webu (viz eleventy.config.js)
     function siteVars(text, site) {
@@ -120,7 +128,7 @@
     };
 
     // ---------- společné části stránek ----------
-    const cssUrl = (url) => "url('" + String(url).replace(/'/g, "%27") + "')";
+    const cssUrl = (url) => "url('" + withBase(url).replace(/'/g, "%27") + "')";
     function pageHead(title, crumbs, lead, pageImg) {
       return h("section", { className: "page-head", style: pageImg ? { "--page-img": pageImg } : undefined },
         h("div", { className: "container" },
@@ -204,7 +212,7 @@
       return h("header", { className: "site-header" },
         h("div", { className: "container header-top" },
           h("a", { className: "brand", href: "#" },
-            h("img", { src: site.logo, alt: site.logoAlt, width: 56, height: 56 }),
+            h("img", { src: withBase(site.logo), alt: site.logoAlt, width: 56, height: 56 }),
             h("span", { className: "brand-text" }, h("strong", {}, site.name), site.tagline ? h("small", {}, site.tagline) : null)),
           h("div", { className: "header-contact" },
             h("span", {}, site.headerAddress), h("a", { href: "#" }, site.phoneOffice), h("a", { href: "#" }, site.email)),
@@ -269,7 +277,7 @@
           h("div", { className: "prose" },
             h("article", { className: "article" },
               date ? h("p", { className: "article-date" }, h("time", {}, date)) : null,
-              d.image ? h("p", {}, h("img", { src: String(getAsset(d.image)), alt: d.image_alt || d.title || "" })) : null,
+              d.image ? h("p", {}, h("img", { src: withBase(getAsset(d.image)), alt: d.image_alt || d.title || "" })) : null,
               widgetFor("body")))));
     });
 
@@ -303,7 +311,7 @@
         newsSection(homeNewsOrder(data.posts || [], data.homeNewsCount), sx),
         h("section", { className: "section section-alt", id: "o-skole" },
           h("div", { className: "container" }, h("div", { className: "feature" },
-            h("div", { className: "feature-media" }, h("img", { className: "feature-logo", src: site.logo, alt: site.logoAlt })),
+            h("div", { className: "feature-media" }, h("img", { className: "feature-logo", src: withBase(site.logo), alt: site.logoAlt })),
             h("div", { className: "feature-text" },
               h("h2", {}, about.title), h("p", {}, about.text),
               h("ul", { className: "check-list" }, (about.points || []).map((p, i) => h("li", { key: i }, p))),
