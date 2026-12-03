@@ -1,0 +1,12 @@
+# Cloudflare Worker: přihlášení do administrace (Decap CMS) přes GitHub.
+# Nasazení: viz README.md v této složce.
+name = "skola-web-cms-oauth"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Weby, kterým se smí předat přihlašovací token (oddělené čárkou, bez lomítka na konci).
+ALLOWED_ORIGINS = "https://koninec.github.io,http://localhost:8082"
+# Tajné hodnoty NEPSAT sem – nastavují se příkazem:
+#   npx wrangler secret put GITHUB_CLIENT_ID
+#   npx wrangler secret put GITHUB_CLIENT_SECRET

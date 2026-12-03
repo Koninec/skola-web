@@ -64,19 +64,22 @@ v `src/` a web se do ~1 s přegeneruje a otevřená stránka se sama obnoví.
 
 Administrace používá backend **`github`** Decap CMS (`src/admin/config.yml`): redaktor se přihlásí
 **svým účtem GitHub** a změny se ukládají jako commity přímo do repozitáře. Přihlášení (OAuth)
-zprostředkuje Netlify – není potřeba žádný vlastní server, Netlify Identity ani Git Gateway.
+zprostředkuje malý **Cloudflare Worker** ze složky [`cms-oauth/`](../cms-oauth/README.md) – funguje
+na GitHub Pages, Netlify i vlastní doméně. Nastavení workeru a GitHub OAuth App je v
+`cms-oauth/README.md`.
 
 ```yaml
 backend:
   name: github
   repo: Koninec/skola-web        # po převodu na účet školy změnit (viz níže)
   branch: main
-  base_url: https://api.netlify.com
+  base_url: https://skola-web-cms-oauth.davidzdimera007.workers.dev
   auth_endpoint: auth
 local_backend: true
 ```
 
-**Jednorázové nastavení (správce webu):**
+**Starší varianta – OAuth přes Netlify** (jen pro web hostovaný na Netlify; v `config.yml` pak
+`base_url: https://api.netlify.com`):
 
 1. **GitHub OAuth App:** na GitHubu (ideálně v organizaci školy) → *Settings → Developer settings →
    OAuth Apps → New OAuth App* (<https://github.com/settings/developers>).

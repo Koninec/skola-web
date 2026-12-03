@@ -3,18 +3,17 @@
 
 # --- Přihlašování a ukládání změn -------------------------------------------
 # Backend GitHub: redaktoři se přihlašují svým GitHub účtem s právem zápisu do repozitáře,
-# změny se ukládají jako commity přímo do GitHubu. Přihlášení (OAuth) zprostředkuje Netlify:
-# v Netlify → Project configuration → Security → OAuth musí být nainstalovaný poskytovatel
-# GitHub s údaji GitHub OAuth App (callback https://api.netlify.com/auth/done) – viz README-CMS.md.
-# base_url a auth_endpoint jsou výchozí hodnoty Decap CMS pro Netlify OAuth; uvedeny jsou výslovně.
-# (Při přechodu na Sveltia CMS řádky base_url a auth_endpoint smažte – Sveltia je pro Netlify nechce.)
+# změny se ukládají jako commity přímo do GitHubu. Přihlášení (OAuth) zprostředkuje Cloudflare
+# Worker ze složky cms-oauth/ (funguje na GitHub Pages i jinde) – viz cms-oauth/README.md.
+# Adresu webu, ze kterého se přihlašuje, je nutné mít v ALLOWED_ORIGINS v cms-oauth/wrangler.toml.
+# (Návrat k Netlify OAuth: base_url: https://api.netlify.com – funguje jen na webu hostovaném na Netlify.)
 backend:
   name: github
   # POZOR: repozitář se přesune na účet (organizaci) školy – pak zde změňte `repo`,
   # ve tvaru `<organizace-skoly>/skola-web` (viz README-CMS.md).
   repo: Koninec/skola-web
   branch: main
-  base_url: https://api.netlify.com
+  base_url: https://skola-web-cms-oauth.davidzdimera007.workers.dev
   auth_endpoint: auth
   commit_messages:
     create: "Nový obsah {{collection}}: {{slug}}"
