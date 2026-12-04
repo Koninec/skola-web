@@ -64,6 +64,7 @@ x-blocks: &blocks_field
   label: "Obsah stránky"
   name: "blocks"
   widget: "list"
+  add_to_top: true
   typeKey: "type"
   collapsed: true
   label_singular: "blok"
@@ -98,7 +99,7 @@ x-blocks: &blocks_field
       name: "checklist"
       widget: "object"
       fields:
-        - { label: "Položky", name: "items", widget: "list", field: { label: "Položka", name: "item", widget: "string" }, hint: "V položce lze použít **tučně** a [odkaz](/adresa/)." }
+        - { label: "Položky", name: "items", widget: "list", add_to_top: true, field: { label: "Položka", name: "item", widget: "string" }, hint: "V položce lze použít **tučně** a [odkaz](/adresa/)." }
     - label: "Tabulka"
       name: "table"
       widget: "object"
@@ -128,6 +129,7 @@ x-blocks: &blocks_field
         - label: "Termíny"
           name: "items"
           widget: "list"
+          add_to_top: true
           summary: "{{fields.date | date('D. M. YYYY')}} – {{fields.text}}"
           hint: "Na webu se seřadí podle data."
           fields:
@@ -140,6 +142,7 @@ x-blocks: &blocks_field
         - label: "Karty"
           name: "items"
           widget: "list"
+          add_to_top: true
           summary: "{{fields.title}}"
           fields:
             - { label: "Nadpis", name: "title", widget: "string" }
@@ -152,6 +155,7 @@ x-blocks: &blocks_field
         - label: "Karty"
           name: "items"
           widget: "list"
+          add_to_top: true
           summary: "{{fields.role}} – {{fields.name}}"
           fields:
             - { label: "Funkce", name: "role", widget: "string", required: false }
@@ -165,6 +169,7 @@ x-blocks: &blocks_field
         - label: "Otázky"
           name: "items"
           widget: "list"
+          add_to_top: true
           summary: "{{fields.question}}"
           fields:
             - { label: "Otázka", name: "question", widget: "string" }
@@ -178,6 +183,7 @@ x-blocks: &blocks_field
         - label: "Dokumenty"
           name: "items"
           widget: "list"
+          add_to_top: true
           summary: "{{fields.title}}"
           fields:
             - { label: "Název", name: "title", widget: "string" }
@@ -200,6 +206,13 @@ x-blocks: &blocks_field
         - { label: "Obrázek", name: "src", widget: "image" }
         - { label: "Popis obrázku (pro nevidomé)", name: "alt", widget: "string" }
         - { label: "Popisek pod obrázkem", name: "caption", widget: "string", required: false }
+    - label: "PDF jako obrázek (pozvánka, leták)"
+      name: "pdf"
+      widget: "object"
+      summary: "{{fields.alt}}"
+      fields:
+        - { label: "Soubor PDF", name: "pdf", widget: "pdf_obrazky", hint: "Vyberte PDF (např. naskenovanou pozvánku). Stránky se samy převedou na obrázky a pod ně se přidá odkaz „Stáhnout PDF“. Pak stačí uložit." }
+        - { label: "Popis (pro nevidomé)", name: "alt", widget: "string", hint: "Co je v PDF napsáno – hlavní údaje (akce, datum, místo). Nevidomí obrázek nepřečtou." }
     - label: "HTML (pokročilé)"
       name: "html"
       widget: "object"
@@ -212,7 +225,7 @@ collections:
   - name: "aktuality"
     label: "Aktuality"
     label_singular: "Aktualita"
-    description: "Novinky a pozvánky. Na úvodní stránce je 5 karet: nejdřív připnuté, pak nejnovější (pole „Úvodní stránka“ u článku)."
+    description: "Novinky a pozvánky. Na úvodní stránce jsou 3 karty: nejdřív připnuté, pak nejnovější (pole „Úvodní stránka“ u článku)."
     folder: "cms-static/src/aktuality"
     extension: "md"
     format: "frontmatter"
@@ -240,10 +253,10 @@ collections:
         required: false
         default: "auto"
         options:
-          - { label: "Automaticky – když patří mezi 5 nejnovějších", value: "auto" }
+          - { label: "Automaticky – když patří mezi 3 nejnovější", value: "auto" }
           - { label: "Připnout – vždy ukázat na úvodní stránce (nahoře)", value: "pin" }
           - { label: "Skrýt – jen ve výpisu Aktuality, ne na úvodní stránce", value: "hide" }
-        hint: "Na úvodní stránce je 5 karet: nejdřív připnuté články, pak nejnovější. Náhled vpravo ukazuje, kde se článek objeví. Připnutí po akci zase zrušte."
+        hint: "Na úvodní stránce jsou 3 karty: nejdřív připnuté články, pak nejnovější. Náhled vpravo ukazuje, kde se článek objeví. Připnutí po akci zase zrušte."
       - label: "Vlastní text data"
         name: "date_label"
         widget: "string"
@@ -274,7 +287,25 @@ collections:
         widget: "string"
         required: false
         hint: "Např. „, 16.00–19.00, hlavní budova školy“."
+      - label: "Termín akce (zobrazí se v Nejbližších termínech)"
+        name: "termin"
+        widget: "object"
+        required: false
+        collapsed: true
+        hint: "Nepovinné. Když vyplníte datum akce, článek se sám přidá do „Nejbližších termínů“ na úvodní stránce a po akci zase zmizí. Pokud na článek už odkazuje termín v Nastavení → Nejbližší termíny, podruhé se nepřidá."
+        fields:
+          - { label: "Datum akce", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true, required: false, default: "" }
+          - { label: "Do (nepovinné)", name: "until", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true, required: false, default: "" }
+          - { label: "Doplňující text", name: "meta", widget: "string", required: false, hint: "Např. „úterý, 16.00–19.00“." }
+          - { label: "Krátký název", name: "title", widget: "string", required: false, hint: "Nepovinné. Když chybí, použije se nadpis článku." }
       - { label: "Text článku", name: "body", widget: "markdown" }
+      - label: "PDF jako obrázek (pozvánka, leták)"
+        name: "pdf"
+        widget: "pdf_obrazky"
+        cover: true
+        required: false
+        hint: "Nepovinné. Vyberte PDF (např. naskenovanou pozvánku) – stránky se samy převedou na obrázky pod text článku a přidá se odkaz „Stáhnout PDF“. Zaškrtnutím „Náhled článku“ u strany ji použijete jako obrázek na kartě článku. Pak stačí uložit."
+      - { label: "Popis PDF (pro nevidomé)", name: "pdf_alt", widget: "string", required: false, hint: "Co je v PDF napsáno – hlavní údaje (akce, datum, místo). Prázdné = nadpis článku." }
 
   # ------------------------------------------------------------------ STRÁNKY
   # Obsah stránek se skládá z bloků (definice *blocks_field výše).
@@ -358,6 +389,7 @@ collections:
           - label: "Rychlý kontakt (úvodní stránka)"
             name: "quickContacts"
             widget: "list"
+            add_to_top: true
             summary: "{{fields.role}}"
             hint: "Telefon se bere z údajů výše (Údaj z kontaktů). Vlastní číslo vyplňte jen tehdy, když údaj není vybrán."
             fields:
@@ -381,6 +413,7 @@ collections:
           - label: "Zvonění (patička)"
             name: "zvoneni"
             widget: "list"
+            add_to_top: true
             summary: "{{fields.hodina}} {{fields.cas}}"
             fields:
               - { label: "Hodina", name: "hodina", widget: "string" }
@@ -394,6 +427,7 @@ collections:
           - label: "Hlavní menu"
             name: "menu"
             widget: "list"
+            add_to_top: true
             summary: "{{fields.title}} ({{fields.url}})"
             hint: "Adresy stránek ve tvaru /kontakty/. Podstránky v podmenu tvoří zároveň boční menu stránek."
             fields:
@@ -402,6 +436,7 @@ collections:
               - label: "Podmenu"
                 name: "children"
                 widget: "list"
+                add_to_top: true
                 required: false
                 summary: "{{fields.title}} ({{fields.url}})"
                 fields:
@@ -410,6 +445,7 @@ collections:
           - label: "Menu v patičce"
             name: "footer"
             widget: "list"
+            add_to_top: true
             summary: "{{fields.title}} ({{fields.url}})"
             fields:
               - { label: "Název", name: "title", widget: "string" }
@@ -422,14 +458,16 @@ collections:
           - label: "Termíny"
             name: "terminy"
             widget: "list"
+            add_to_top: true
             summary: "{{fields.date | date('D. M. YYYY')}} – {{fields.title}}"
-            hint: "Řadí se automaticky podle data. Proběhlé termíny (po datu „Do“, jinak po „Datum“) se na webu samy skryjí při nejbližším sestavení webu – smazat je můžete kdykoli."
+            hint: "Řadí se automaticky podle data. Proběhlé termíny (po datu „Do“, jinak po „Datum“) se na webu samy skryjí při nejbližším sestavení webu – smazat je můžete kdykoli. Další termíny se přidají samy z Aktualit (pole „Termín akce“ u článku) – náhled vpravo je ukazuje také."
             fields:
               - { label: "Datum", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true }
               - { label: "Název", name: "title", widget: "string" }
               - { label: "Doplňující text", name: "meta", widget: "string", required: false, hint: "Např. „úterý, 16.00–19.00“." }
               - { label: "Do (nepovinné)", name: "until", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true, required: false, default: "" }
               - { label: "Odkaz", name: "url", widget: "string", required: false, hint: "Např. /skolni-rok/#organizace nebo /aktuality/vanocni-dilny-2026/" }
+              - { label: "Článek z Aktualit (místo odkazu)", name: "article", widget: "relation", collection: "aktuality", value_field: "{{slug}}", search_fields: ["title"], display_fields: ["title"], required: false, hint: "Nepovinné. Vyberte článek, na který má termín odkazovat – pak nemusíte vypisovat Odkaz. Když je vyplněný Odkaz, má přednost." }
 
       - name: "home"
         label: "Úvodní stránka – texty"
@@ -448,6 +486,7 @@ collections:
           - label: "Dlaždice (4 rychlé odkazy)"
             name: "tiles"
             widget: "list"
+            add_to_top: true
             max: 4
             summary: "{{fields.title}}"
             fields:
@@ -460,7 +499,7 @@ collections:
             fields:
               - { label: "Nadpis", name: "title", widget: "string" }
               - { label: "Text", name: "text", widget: "text" }
-              - { label: "Body", name: "points", widget: "list", summary: "{{fields.point}}", field: { label: "Bod", name: "point", widget: "string" } }
+              - { label: "Body", name: "points", widget: "list", add_to_top: true, summary: "{{fields.point}}", field: { label: "Bod", name: "point", widget: "string" } }
               - { label: "Text tlačítka", name: "button", widget: "string" }
               - { label: "Odkaz tlačítka", name: "url", widget: "string" }
           - label: "Nadpisy sekcí"
@@ -496,6 +535,7 @@ collections:
           - label: "Výroční zprávy o poskytování informací (§ 18)"
             name: "vyrocniZpravy"
             widget: "list"
+            add_to_top: true
             required: false
             summary: "{{fields.rok}} – {{fields.nazev}}"
             hint: "Zprávu za předchozí kalendářní rok zveřejněte do 1. března (i když nebyla podána žádná žádost – „0 žádostí“). Nejnovější dejte nahoru. Vyplňte buď soubor PDF, nebo odkaz (např. na centrální registr výročních zpráv)."
@@ -507,6 +547,7 @@ collections:
           - label: "Informace poskytnuté na žádost (§ 5 odst. 3)"
             name: "poskytnuteInformace"
             widget: "list"
+            add_to_top: true
             required: false
             summary: "{{fields.datum}} – {{fields.predmet}}"
             hint: "Zveřejněte do 15 dnů od poskytnutí informace a ponechte zveřejněné nejméně 6 let; starší než 6 let lze smazat. Nezveřejňujte osobní údaje žadatele ani jiných osob (jméno, adresu, e-mail) – jen předmět žádosti a poskytnutou informaci. Nejnovější dejte nahoru."
@@ -526,6 +567,7 @@ collections:
           - label: "Školní roky"
             name: "years"
             widget: "list"
+            add_to_top: true
             summary: "{{fields.title}}"
             fields:
               - { label: "Kotva (např. rok-2024-2025)", name: "id", widget: "string" }
@@ -533,6 +575,7 @@ collections:
               - label: "Položky"
                 name: "items"
                 widget: "list"
+                add_to_top: true
                 summary: "{{fields.date}} {{fields.text}}"
                 fields:
                   - { label: "Datum (text)", name: "date", widget: "string", required: false, hint: "Prázdné = „bez data“." }
@@ -542,6 +585,7 @@ collections:
           - label: "Dokumenty"
             name: "docs"
             widget: "list"
+            add_to_top: true
             summary: "{{fields.badge}} {{fields.title}}"
             fields:
               - { label: "Odkaz", name: "url", widget: "string" }

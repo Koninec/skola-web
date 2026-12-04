@@ -9,7 +9,7 @@ css: /assets/navrh-h.css
 fonts: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
 ---
 {%- set sx = home.sections or {} %}
-{%- set upcomingDates = terminy.terminy | upcoming %}
+{%- set upcomingDates = terminy.terminy | upcoming(collections.aktuality) %}
 {%- set next = upcomingDates[0] %}
 <header class="top">
   <div class="wrap top-bar">
@@ -184,7 +184,7 @@ fonts: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nun
       <p>{{ site.street }}<br>{{ site.city }}</p>
       <p>Ředitel: <a href="tel:{{ site.phoneDirector | tel }}">{{ site.phoneDirector }}</a><br>
         Kancelář: <a href="tel:{{ site.phoneOffice | tel }}">{{ site.phoneOffice }}</a></p>
-      <p><a href="{{ site.facebookUrl }}">Facebook</a> · <a href="{{ site.praha5Url }}">MČ Praha 5</a></p>
+      <p><a href="{{ site.praha5Url }}">MČ Praha 5</a></p>
     </div>
     <ul class="foot-links">
       {%- for item in navigation.footer %}

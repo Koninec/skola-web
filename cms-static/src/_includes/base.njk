@@ -8,7 +8,7 @@
   {%- if not fullTitle and docTitle.length > 65 %}{% set docTitle = title %}{% endif %}
   {%- set isArticle = page.url and page.url.startsWith("/aktuality/") and page.url != "/aktuality/" %}
   {%- set pageUrl = site.url | absUrl(page.url or "/") %}
-  {%- set ogImage = image if (isArticle and image) else "/assets/og-default.png" %}
+  {%- set ogImage = thumb if (isArticle and thumb) else "/assets/og-default.png" %}
   <title>{{ docTitle }}</title>
   <meta name="description" content="{{ description }}">
   {%- if page.url and not page.url.endsWith(".html") %}
@@ -22,16 +22,16 @@
   <meta property="og:description" content="{{ description }}">
   <meta property="og:url" content="{{ pageUrl }}">
   <meta property="og:image" content="{{ site.url | absUrl(ogImage) }}">
-  <meta property="og:image:alt" content="{{ (image_alt or title) if (isArticle and image) else site.logoAlt }}">
+  <meta property="og:image:alt" content="{{ ((image_alt if image else pdf_alt) or title) if (isArticle and thumb) else site.logoAlt }}">
   <meta name="twitter:card" content="summary_large_image">
   {%- if page.url and page.url.endsWith("/") and not variant and (title or page.url == "/") %}
   {#- Strukturovaná data pro vyhledávače a AI asistenty (schema.org): škola a její akce na úvodní stránce,
       drobečková navigace, články aktualit a časté dotazy – sestavuje filtr jsonLd (eleventy.config.js) #}
   <script type="application/ld+json">{{ {
-    url: page.url, title: title, description: description, image: image, date: page.date,
+    url: page.url, title: title, description: description, image: thumb, date: page.date,
     isArticle: isArticle, newsTitle: aktualityPage.title, blocks: blocks,
     sec: navigation.menu | navSection(page.url, section)
-  } | jsonLd(site, infz, terminy) | safe }}</script>
+  } | jsonLd(site, infz, terminy, collections.aktuality) | safe }}</script>
   {%- endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,10 @@
         <a href="tel:{{ site.phoneOffice | tel }}">{{ site.phoneOffice }}</a>
         <a href="mailto:{{ site.email }}">{{ site.email }}</a>
       </div>
-      <a class="btn header-btn" href="{{ site.edupageUrl }}">EduPage</a>
+      <div class="header-btns">
+        <a class="btn btn-edu header-btn" href="{{ site.edupageUrl }}">EduPage</a>
+        <a class="btn header-btn" href="{{ site.stravaUrl }}">Strava</a>
+      </div>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu">
         <span class="nav-toggle-bar"></span>
         <span class="visually-hidden">Menu</span>
@@ -103,7 +106,7 @@
     <div class="container footer-grid">
       <div>
         <h2 class="footer-title">Menu</h2>
-        <ul class="footer-links">
+        <ul class="footer-links" style="--rows: {{ (navigation.footer.length / 2) | round(0, 'ceil') }}">
           {%- for item in navigation.footer %}
           <li><a href="{{ item.url }}">{{ item.title }}</a></li>
           {%- endfor %}
@@ -116,9 +119,9 @@
           Kancelář: <a href="tel:{{ site.phoneOffice | tel }}">{{ site.phoneOffice }}</a><br>
           <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
         <p class="footer-ext">
-          <a class="btn" href="{{ site.edupageUrl }}">EduPage</a>
+          <a class="btn btn-edu" href="{{ site.edupageUrl }}">EduPage</a>
+          <a class="btn" href="{{ site.stravaUrl }}">Strava</a>
           <a class="footer-link-ext" href="{{ site.praha5Url }}">Městská část Praha 5</a>
-          <a class="footer-link-ext" href="{{ site.facebookUrl }}">Facebook</a>
         </p>
       </div>
       <div>

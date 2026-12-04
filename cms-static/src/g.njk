@@ -8,7 +8,7 @@ css: /assets/navrh-g.css
 fonts: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700&display=swap"
 ---
 {%- set sx = home.sections or {} %}
-{%- set upcomingDates = terminy.terminy | upcoming %}
+{%- set upcomingDates = terminy.terminy | upcoming(collections.aktuality) %}
 {%- set wave %}<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 240 70 480 -10 720 30 S 1200 70 1440 30 V60 H0 Z"/></svg>{% endset %}
 <header class="top">
   <div class="wrap top-bar">
@@ -131,7 +131,7 @@ fonts: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family
       <p class="foot-name">{{ site.name }}</p>
       <p>{{ site.street }}<br>{{ site.city }}</p>
       <p><a href="tel:{{ site.phoneOffice | tel }}">{{ site.phoneOffice }}</a><br><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
-      <p><a href="{{ site.facebookUrl }}">Facebook</a> · <a href="{{ site.praha5Url }}">MČ Praha 5</a></p>
+      <p><a href="{{ site.praha5Url }}">MČ Praha 5</a></p>
     </div>
     <ul class="foot-links">
       {%- for item in navigation.footer %}

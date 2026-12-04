@@ -141,8 +141,8 @@ objeví zhruba do minuty.
 2. Vyplňte **Nadpis**, **Datum** (podle data se článek zařadí do správného školního roku – září až srpen)
    a **Text článku**. Obrázek je nepovinný (nahraje se do knihovny médií).
 3. Nepovinně **Perex** – krátký text na kartě na úvodní stránce. Když chybí, použije se začátek článku.
-4. **Úvodní stránka** – na úvodní stránce je 5 karet: nejdřív *připnuté* články, pak nejnovější.
-   - *Automaticky* (výchozí) – článek tam je, dokud patří mezi 5 nejnovějších.
+4. **Úvodní stránka** – na úvodní stránce jsou 3 karty: nejdřív *připnuté* články, pak nejnovější.
+   - *Automaticky* (výchozí) – článek tam je, dokud patří mezi 3 nejnovější.
    - *Připnout* – článek zůstane na úvodní stránce i po vydání novějších (např. zápis do 1. tříd).
      Po akci připnutí zrušte.
    - *Skrýt* – článek bude jen ve výpisu Aktuality (např. drobná zpráva).
@@ -151,12 +151,36 @@ objeví zhruba do minuty.
    z úvodní stránky vypadne. Pod tím je náhled celé stránky článku.
 6. **Zveřejnit**. Článek dostane vlastní stránku `/aktuality/nazev-clanku/` a objeví se ve výpisu Aktuality.
 
+### PDF jako obrázek (naskenovaná pozvánka, leták)
+
+1. V aktualitě pole **PDF jako obrázek** (pod Textem článku), na stránce blok **PDF jako obrázek** → **Vybrat PDF…**
+2. Administrace PDF sama převede na obrázky (každá strana jeden JPEG, nejvýš 10 stran) – chvíli počkejte,
+   objeví se náhledy. Vyplňte **Popis (pro nevidomé)** – co je v PDF napsáno (akce, datum, místo);
+   u aktuality se bez popisu použije nadpis článku.
+3. **Zveřejnit**. Na webu jsou pod sebou obrázky stran a pod nimi odkaz **Stáhnout PDF**.
+
+U aktuality jde pod náhledem strany zaškrtnout **Náhled článku**: ta strana se pak použije jako obrázek
+na kartě článku (úvodní stránka) a při sdílení. Vybrat jde jen jedna strana; vyplněný *Obrázek* má přednost.
+Pod zaškrtnutou stranou je **Výřez náhledu**: tažením myší posunete, která část strany bude na kartě vidět
+(rámeček pro počítač i mobil), posuvníkem **Přiblížení** stranu zvětšíte, **Na střed** vrátí výchozí stav.
+Odškrtnutím **Stejný výřez pro počítač i mobil** nastavíte každý rámeček zvlášť (počítač = čtvercové karty
+od šířky 64em, mobil a tablet = karty na šířku); opětovným zaškrtnutím se mobil zase řídí počítačem.
+Hodnota v souboru: `pdf.cover` (adresa obrázku strany), `cover_x`, `cover_y` (posun v %) a `cover_zoom`,
+pro mobil zvlášť `cover_mx`, `cover_my`, `cover_mzoom` (chybí-li, platí hodnoty počítače);
+na webu je vybírá `thumb` a `thumbFit` v `src/aktuality/aktuality.11tydata.js` (`coverFit` v `lib/blocks.js`).
+
+Jak to funguje: převod dělá prohlížeč redaktora (pdf.js z CDN, `src/admin/index.html` → widget
+`pdf_obrazky`), PDF i obrázky se uloží do knihovny médií (`/assets/uploads/`) spolu s článkem. Sestavení
+webu nic nepřevádí, jen vypíše běžné obrázky (`lib/blocks.js` → blok `pdf`; kontrola
+`node scripts/check-pdf-blok.mjs`). Hodnota v souboru: `pdf: { file, pages: [{ src, width, height }] }`.
+Změnu PDF udělejte znovu tlačítkem *Nahradit jiným PDF…* (staré soubory zůstanou v knihovně médií).
+
 ### Upravit stránku
 
 1. **Stránky** → vyberte stránku (např. *Školní jídelna*).
 2. Obsah stránky je složený z **bloků** (pole *Obsah stránky*): Text, Upozornění, Rámeček, Dva rámečky,
    Seznam s fajfkami, Tabulka, Seznam termínů, Karty s odkazy, Kontaktní karty, Časté dotazy,
-   Dokumenty ke stažení, Tlačítko, Obrázek (a HTML pro správce). Blok rozbalíte kliknutím na šipku,
+   Dokumenty ke stažení, Tlačítko, Obrázek, PDF jako obrázek (a HTML pro správce). Blok rozbalíte kliknutím na šipku,
    přesunete táhnutím za záhlaví (≡), nový přidáte tlačítkem **Přidat**, smažete křížkem.
 3. Text se píše jako ve Wordu (tučně, odkaz, nadpis, seznam). Kotva nadpisu pro odkazy typu
    `/jidelna/#platby` se píše za nadpis: `Placení obědů {#platby}` – kotvy neměňte, odkazují na ně jiné stránky.
@@ -170,13 +194,14 @@ objeví zhruba do minuty.
 
 | V administraci | Kde se to projeví na webu |
 | --- | --- |
-| **Aktuality** (nadpis, datum, obrázek, text) | vlastní stránka `/aktuality/adresa-z-nadpisu/`; výpis `/aktuality/` ve správném školním roce (září–srpen, nový rok i položka v bočním menu přibudou samy); na úvodní stránce připnuté + nejnovější, celkem 5 (bez obrázku se použije ilustrační foto). Smazání článek odstraní všude. |
+| **Aktuality** (nadpis, datum, obrázek, text) | vlastní stránka `/aktuality/adresa-z-nadpisu/`; výpis `/aktuality/` ve správném školním roce (září–srpen, nový rok i položka v bočním menu přibudou samy); na úvodní stránce připnuté + nejnovější, celkem 3 (bez obrázku se použije ilustrační foto). Smazání článek odstraní všude. |
 | Aktuality – *Úvodní stránka* (Automaticky / Připnout / Skrýt) | zda a kde je článek na úvodní stránce |
 | Aktuality – *Perex*, *Karta – kratší nadpis / text data / doplněk*, *Vlastní text data* | karta na úvodní stránce, popis pro vyhledávače, datum v článku |
+| Aktuality – *Termín akce* (datum akce, do, doplňující text, krátký název; front matter `termin: { date, until, meta, title }`) | článek se sám přidá do **Nejbližších termínů** (i do `/llms.txt` a schema.org) s odkazem na článek; po akci zmizí. Odkazuje-li na článek už ruční termín, podruhé se nepřidá (`lib/terminy.js`, kontrola `node scripts/check-terminy.mjs`) |
 | **Stránky** (nadpis, popis, perex, obrázek, bloky obsahu) | nadpis a drobečková navigace stránky, titulek okna, popis pro Google, fotografie v záhlaví, obsah stránky |
 | **Nastavení → Kontakty a údaje školy** | hlavička (adresa, telefon, e-mail, EduPage, název a podtitul, logo), patička (adresa, telefony, odkazy EduPage / Praha 5 / Facebook, zvonění, text dole), úvodní stránka (Rychlý kontakt, logo v bloku O škole), stránka Kontakty (box „Adresa a identifikační údaje“: úplný název, IČ, IZO, datová schránka); *Adresa webu* → mapa webu `/sitemap.xml` a `/robots.txt` pro vyhledávače; údaje školy se propisují i do `/llms.txt` (souhrn webu pro AI asistenty) a do strukturovaných dat schema.org (škola, akce z Nejbližších termínů, aktuality, Časté dotazy) – obojí se generuje samo při sestavení |
 | **Nastavení → Menu** | hlavní menu i mobilní menu, podmenu, boční menu a drobečková navigace podstránek (podle toho, v čím podmenu stránka je – přejmenování sekce se projeví samo), menu v patičce |
-| **Nastavení → Nejbližší termíny** | karty s daty na úvodní stránce; řadí se podle data a **proběhlé se samy skryjí** (po datu „Do“, jinak po „Datum“) |
+| **Nastavení → Nejbližší termíny** | karty s daty na úvodní stránce; řadí se podle data a **proběhlé se samy skryjí** (po datu „Do“, jinak po „Datum“); místo *Odkazu* lze vybrat *Článek z Aktualit* (pole `article`); k ručním termínům se přidají termíny z článků |
 | **Nastavení → Úvodní stránka – texty** | titulek okna a popis úvodní stránky, banner (nadpis, text, tlačítko, obrázek), 4 dlaždice (název, odkaz, obrázek), blok O škole, nadpisy sekcí Aktuality / Termíny / Rychlý kontakt |
 | **Nastavení → Stránka Aktuality – záhlaví** | nadpis, perex, popis a fotografie záhlaví výpisu `/aktuality/`, záhlaví a drobečková navigace článků, tlačítko pod článkem |
 | **Nastavení → Povinné informace – žádosti (InfZ)** | stránka Povinně zveřejňované informace: bod 14 (výroční zprávy podle § 18 InfZ – zveřejnit **do 1. března** za předchozí rok) a sekce „Informace poskytnuté na žádost“ (§ 5 odst. 3 – zveřejnit **do 15 dnů** od poskytnutí, ponechat **nejméně 6 let**, bez osobních údajů). PDF se nahrávají do knihovny médií. Prázdný seznam zobrazí text pro prázdný stav. |

@@ -6,6 +6,8 @@
   --accent: #b3121b;          /* školní červená – linky, ohraničení, ikony (podle barvy webu školy #920000) */
   --accent-btn: #920000;      /* tlačítka – bílý text 9,4 : 1 */
   --accent-hover: #6b0000;    /* hover tlačítek i odkazů */
+  --edu-btn: #1e7b34;         /* zelené tlačítko EduPage – bílý text 5,3 : 1 */
+  --edu-hover: #14532a;
   --accent-on-dark: #ff8080;  /* akcentový text na černém pozadí – 8 : 1 */
   --black: #000;
   --ink: #141414;
@@ -104,6 +106,8 @@ a:hover { color: var(--accent-hover); }
   transition: background-color .3s var(--ease);
 }
 .btn:hover { background: var(--accent-hover); color: #fff; }
+.btn-edu { background: var(--edu-btn); }
+.btn-edu:hover { background: var(--edu-hover); }
 
 /* ---------- Hlavička ---------- */
 .site-header {
@@ -117,7 +121,7 @@ a:hover { color: var(--accent-hover); }
 .header-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 64px;
 }
 
@@ -130,8 +134,9 @@ a:hover { color: var(--accent-hover); }
   text-decoration: none;
   color: var(--ink);
 }
-.brand img { flex: none; width: auto; height: 40px; }
-.header-btn, .nav-toggle { flex: none; }
+.brand img { flex: none; width: auto; height: 40px; object-fit: contain; object-position: left; } /* na úzkém mobilu se logo zmenší, ale nedeformuje */
+.header-btns, .nav-toggle { flex: none; }
+.header-btns { display: flex; gap: 8px; }
 .brand-text strong { /* název školy je přímo v logu – text ponecháme jen pro čtečky obrazovky */
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
@@ -139,7 +144,7 @@ a:hover { color: var(--accent-hover); }
 
 .header-contact { display: none; }
 
-.header-btn { padding: 8px 14px; font-size: 12px; }
+.header-btn { padding: 8px 10px; font-size: 12px; }
 
 .nav-toggle {
   display: flex;
@@ -339,10 +344,18 @@ a:hover { color: var(--accent-hover); }
   flex-direction: column;
   background: var(--black);
   color: #ccc;
+  overflow-wrap: anywhere; /* dlouhé slovo z CMS jinak roztáhne sloupec mřížky */
   transition: opacity .3s var(--ease);
 }
 .card:hover { opacity: .8; }
-.card-img { aspect-ratio: 16 / 9; }
+.card-img { aspect-ratio: 16 / 9; position: relative; overflow: hidden; }
+/* strana PDF jako náhled: výřez (object-position) a přiblížení (scale) z administrace */
+.card-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: var(--pos-m, center); transform-origin: var(--pos-m, center); transform: scale(var(--zoom-m, 1)); }
+@media (min-width: 64em) {
+  /* od 64em jsou karty čtvercové – výřez „Počítač“ */
+  .card-img > img { object-position: var(--pos, center); transform-origin: var(--pos, center); transform: scale(var(--zoom, 1)); }
+}
 .card-body { display: flex; flex-direction: column; flex: 1; padding: 16px; }
 .card h3 { margin-bottom: .3em; color: #fff; }
 .card h3 a { color: #fff; text-decoration: none; }
@@ -480,7 +493,8 @@ a:hover { color: var(--accent-hover); }
   gap: 32px;
 }
 .footer-title { font-size: 16px; margin-bottom: 1em; }
-.footer-links { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 24px; }
+/* Mřížka plněná po sloupcích: položka N vlevo a vpravo sdílí řádek → sloupce lícují i při zalomení dlouhé položky */
+.footer-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows, 5), auto); grid-auto-flow: column; column-gap: 24px; }
 .footer-links a {
   display: inline-block;
   padding: 10px 0;
@@ -491,6 +505,7 @@ a:hover { color: var(--accent-hover); }
 }
 .footer-links a:hover { text-decoration: underline; }
 .footer-ext { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 20px; }
+.footer-ext .btn { min-width: 140px; text-align: center; } /* EduPage a Strava pod sebou stejně široké */
 .footer-link-ext { font-weight: 700; }
 .hours-footer td,
 .hours-footer th { color: var(--ink); }
@@ -525,7 +540,8 @@ a:hover { color: var(--accent-hover); }
   .header-contact a { display: inline-block; min-height: 24px; line-height: 24px; text-decoration: none; font-weight: 700; } /* cíl min. 24 × 24 px (WCAG 2.5.8) */
   .header-contact a:hover { color: var(--accent-hover); }
 
-  .header-btn { padding: 10px 24px; font-size: 14px; }
+  .header-btns { flex-direction: column; gap: 6px; } /* na PC pod sebou, stejně široká */
+  .header-btn { padding: 6px 24px; font-size: 14px; text-align: center; }
   .nav-toggle { display: none; }
 
   .main-nav {
@@ -582,11 +598,12 @@ a:hover { color: var(--accent-hover); }
   .submenu li:last-child a { border-bottom: 0; }
 
   /* Překryv ≥ 0,6 až kousek za pravý okraj textu: text končí na 16 + 640 px od okraje kontejneru (max. 1140 px),
-     tj. na max(656px, 50% + 86px); vpravo od něj fotka prosvítá jako dřív. */
+     tj. na max(656px, 50% + 86px); vpravo od něj fotka prosvítá jako dřív. Na desktopu je nadpis
+     na jeden řádek delší → --hero-shade posouvá hranici (viz 64em). */
   .hero {
     min-height: 500px;
     background-image:
-      linear-gradient(90deg, rgba(0, 0, 0, .75) 0%, rgba(0, 0, 0, .6) max(680px, 50% + 110px), rgba(0, 0, 0, .15) max(100%, 1000px)),
+      linear-gradient(90deg, rgba(0, 0, 0, .75) 0%, rgba(0, 0, 0, .6) var(--hero-shade, max(680px, 50% + 110px)), rgba(0, 0, 0, .15) max(100%, 1000px)),
       var(--hero-img, url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=70"));
   }
 
@@ -620,15 +637,17 @@ a:hover { color: var(--accent-hover); }
 
   .menu > li > a { padding: 0 16px; font-size: 14px; }
 
-  .news-grid {
-    grid-template-columns: 300px 1fr 1fr;
-  }
-  .card-featured {
-    grid-column: 1;
-    grid-row: span 2;
-  }
-  .card-featured .card-img { aspect-ratio: auto; flex: 1; min-height: 220px; }
-  .card-featured .card-body { flex: 0 0 auto; }
+  /* Nadpis hero na jeden řádek (cca 40 znaků verzálkami ≈ 950 px při 34 px); překryv 0,6 pod celým nadpisem */
+  .hero { --hero-shade: max(1000px, 50% + 420px); }
+  .hero h1 { max-width: none; font-size: 34px; }
+
+  /* Aktuality: 3 čtvercové karty vedle sebe, fotka vyplní zbytek nad textem */
+  .news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card-featured { grid-column: auto; }
+  .card { aspect-ratio: 1; overflow: hidden; }
+  .card-img { aspect-ratio: auto; flex: 1; min-height: 0; }
+  .card-body { flex: 0 0 auto; }
+  .card-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 
   .contact-grid { grid-template-columns: repeat(3, 1fr); }
   .contact-card-wide { grid-column: span 3; }
@@ -910,13 +929,12 @@ a[href^="tel:"] { white-space: nowrap; }
 
 /* Patička: na tabletu a výš už menu v 1 sloupci s kompaktnějšími řádky */
 @media (min-width: 48em) {
-  .footer-links { columns: 1; }
-  .footer-links li { break-inside: avoid; }
+  .footer-links { display: block; }
   .footer-links a { padding: 5px 0; }
 }
 /* Patička na desktopu: menu ve 2 sloupcích – vyrovná výšku se sloupci Kontakt a Zvonění */
 @media (min-width: 64em) {
-  .footer-links { columns: 2; column-gap: 32px; }
+  .footer-links { display: grid; column-gap: 32px; }
 }
 
 /* Karty uvnitř textu podstránky: nadpis bez okraje z .prose h3 */

@@ -30,7 +30,7 @@ eleventyImport:
 {% for row in site.zvoneni %}- {{ row.hodina | safe }}: {{ row.cas | safe }}
 {% endfor %}
 ## Nejbližší termíny
-{% set upcomingDates = terminy.terminy | upcoming %}
+{% set upcomingDates = terminy.terminy | upcoming(collections.aktuality) %}
 {% for t in upcomingDates %}- {{ t.date | date }}{% if t.until %} – {{ t.until | date }}{% endif %}: {{ t.title | safe }}{% if t.meta %} ({{ t.meta | safe }}){% endif %}
 {% else %}- {{ (home.sections.datesEmpty or "Další termíny zveřejníme brzy.") | safe }}
 {% endfor %}

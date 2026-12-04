@@ -148,6 +148,23 @@ const RENDER = {
       : `<p>${img}</p>`;
   },
 
+  // PDF jako obrázek: stránky PDF převedla administrace na JPEG (widget „pdf_obrazky“ v admin/index.html),
+  // `pdf` = { file: "/assets/uploads/x.pdf", pages: [{ src, width, height }] }. Bez obrázků zbude jen odkaz.
+  pdf: (b) => {
+    const p = b.pdf || {};
+    const href = hrefOf(p.file);
+    if (!href) return "";
+    const alt = String(b.alt || "").trim() || "Dokument PDF";
+    const pages = (p.pages || []).filter((pg) => pg && pg.src);
+    const imgs = pages.map((pg, i) => {
+      const size = pg.width > 0 && pg.height > 0 ? ` width="${Math.round(pg.width)}" height="${Math.round(pg.height)}"` : "";
+      const text = pages.length > 1 ? `${alt} – strana ${i + 1}` : alt;
+      return `<p><img src="${esc(hrefOf(pg.src))}" alt="${esc(text)}"${size} loading="lazy"></p>`;
+    });
+    return `${imgs.join("\n")}${imgs.length ? "\n" : ""}<ul class="doc-list">\n`
+      + `  <li><a href="${esc(href)}"><span class="doc-badge">PDF</span>Stáhnout PDF</a></li>\n</ul>`;
+  },
+
   // Pokročilé: libovolné HTML (mapa, vložené video…). Redaktoři by ho běžně měnit neměli.
   html: (b) => String(b.code || ""),
 };
@@ -172,3 +189,16 @@ function mapStrings(value, pre) {
 }
 
 export const BLOCK_TYPES = Object.keys(RENDER);
+
+// Výřez náhledu článku ze strany PDF (pdf.cover): posun a přiblížení z editoru v administraci.
+// Vrací { pos, zoom } pro počítač a { posM, zoomM } pro mobil/tablet (bez cover_m* = jako počítač),
+// nebo null (vlastní Obrázek má přednost a ořezává se na střed).
+// Čísla z CMS se ořežou do rozsahu – jdou do atributu style.
+export function coverFit(image, pdf) {
+  if (image || !pdf || !pdf.cover) return null;
+  const num = (v, min, max, def) => (Number.isFinite(Number(v)) && v !== "" && v !== null ? Math.min(max, Math.max(min, Number(v))) : def);
+  const x = num(pdf.cover_x, 0, 100, 50), y = num(pdf.cover_y, 0, 100, 50), zoom = num(pdf.cover_zoom, 1, 4, 1);
+  const mx = num(pdf.cover_mx, 0, 100, x), my = num(pdf.cover_my, 0, 100, y), mzoom = num(pdf.cover_mzoom, 1, 4, zoom);
+  const pos = (a, b) => `${Math.round(a * 10) / 10}% ${Math.round(b * 10) / 10}%`;
+  return { pos: pos(x, y), zoom: Math.round(zoom * 100) / 100, posM: pos(mx, my), zoomM: Math.round(mzoom * 100) / 100 };
+}

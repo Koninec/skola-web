@@ -9,7 +9,7 @@ pagination:
 permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
 ---
 {%- set sx = home.sections or {} %}
-{%- set upcomingDates = terminy.terminy | upcoming %}
+{%- set upcomingDates = terminy.terminy | upcoming(collections.aktuality) %}
     <!-- AKTUALITY (připnuté + nejnovější články ze složky src/aktuality, viz kolekce homeNews) -->
     <section class="section" id="aktuality">
       <div class="container">
@@ -21,8 +21,12 @@ permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
           {%- for post in collections.homeNews %}
           {%- set d = post.data %}
           <article class="card{% if loop.first %} card-featured{% endif %}">
-            {%- if d.image %}
-            <div class="card-img ph" style="background-image: url('{{ d.image }}')" role="img" aria-label="{{ d.image_alt or d.title }}"></div>
+            {%- if d.thumb %}
+            {%- if d.thumbFit %}
+            <div class="card-img ph" role="img" aria-label="{{ d.pdf_alt or d.title }}"><img src="{{ d.thumb }}" alt="" style="--pos: {{ d.thumbFit.pos }}; --zoom: {{ d.thumbFit.zoom }}; --pos-m: {{ d.thumbFit.posM }}; --zoom-m: {{ d.thumbFit.zoomM }}"></div>
+            {%- else %}
+            <div class="card-img ph" style="background-image: url('{{ d.thumb }}')" role="img" aria-label="{{ d.image_alt or d.title }}"></div>
+            {%- endif %}
             {%- else %}
             <div class="card-img ph {{ post.fileSlug | phFor }}" aria-hidden="true"></div>
             {%- endif %}
@@ -59,7 +63,7 @@ permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
       </div>
     </section>
 
-    <!-- NEJBLIŽŠÍ TERMÍNY (src/_data/terminy.json) -->
+    <!-- NEJBLIŽŠÍ TERMÍNY (src/_data/terminy.json + články s „Termínem akce“, viz lib/terminy.js) -->
     <section class="section" id="terminy" aria-labelledby="terminy-nadpis">
       <div class="container">
         <div class="section-head">
