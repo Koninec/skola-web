@@ -117,7 +117,7 @@ a:hover { color: var(--accent-hover); }
 .header-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 64px;
 }
 
@@ -130,7 +130,7 @@ a:hover { color: var(--accent-hover); }
   text-decoration: none;
   color: var(--ink);
 }
-.brand img { flex: none; width: auto; height: 40px; }
+.brand img { flex: none; width: auto; height: 40px; object-fit: contain; object-position: left; } /* na úzkém mobilu se logo zmenší, ale nedeformuje */
 .header-btn, .nav-toggle { flex: none; }
 .brand-text strong { /* název školy je přímo v logu – text ponecháme jen pro čtečky obrazovky */
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
@@ -139,7 +139,7 @@ a:hover { color: var(--accent-hover); }
 
 .header-contact { display: none; }
 
-.header-btn { padding: 8px 14px; font-size: 12px; }
+.header-btn { padding: 8px 10px; font-size: 12px; }
 
 .nav-toggle {
   display: flex;
