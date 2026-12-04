@@ -21,8 +21,8 @@ permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
           {%- for post in collections.homeNews %}
           {%- set d = post.data %}
           <article class="card{% if loop.first %} card-featured{% endif %}">
-            {%- if d.image %}
-            <div class="card-img ph" style="background-image: url('{{ d.image }}')" role="img" aria-label="{{ d.image_alt or d.title }}"></div>
+            {%- if d.thumb %}
+            <div class="card-img ph" style="background-image: url('{{ d.thumb }}')" role="img" aria-label="{{ (d.image_alt if d.image else d.pdf_alt) or d.title }}"></div>
             {%- else %}
             <div class="card-img ph {{ post.fileSlug | phFor }}" aria-hidden="true"></div>
             {%- endif %}

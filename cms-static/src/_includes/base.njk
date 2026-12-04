@@ -8,7 +8,7 @@
   {%- if not fullTitle and docTitle.length > 65 %}{% set docTitle = title %}{% endif %}
   {%- set isArticle = page.url and page.url.startsWith("/aktuality/") and page.url != "/aktuality/" %}
   {%- set pageUrl = site.url | absUrl(page.url or "/") %}
-  {%- set ogImage = image if (isArticle and image) else "/assets/og-default.png" %}
+  {%- set ogImage = thumb if (isArticle and thumb) else "/assets/og-default.png" %}
   <title>{{ docTitle }}</title>
   <meta name="description" content="{{ description }}">
   {%- if page.url and not page.url.endsWith(".html") %}
@@ -22,13 +22,13 @@
   <meta property="og:description" content="{{ description }}">
   <meta property="og:url" content="{{ pageUrl }}">
   <meta property="og:image" content="{{ site.url | absUrl(ogImage) }}">
-  <meta property="og:image:alt" content="{{ (image_alt or title) if (isArticle and image) else site.logoAlt }}">
+  <meta property="og:image:alt" content="{{ ((image_alt if image else pdf_alt) or title) if (isArticle and thumb) else site.logoAlt }}">
   <meta name="twitter:card" content="summary_large_image">
   {%- if page.url and page.url.endsWith("/") and not variant and (title or page.url == "/") %}
   {#- Strukturovaná data pro vyhledávače a AI asistenty (schema.org): škola a její akce na úvodní stránce,
       drobečková navigace, články aktualit a časté dotazy – sestavuje filtr jsonLd (eleventy.config.js) #}
   <script type="application/ld+json">{{ {
-    url: page.url, title: title, description: description, image: image, date: page.date,
+    url: page.url, title: title, description: description, image: thumb, date: page.date,
     isArticle: isArticle, newsTitle: aktualityPage.title, blocks: blocks,
     sec: navigation.menu | navSection(page.url, section)
   } | jsonLd(site, infz, terminy, collections.aktuality) | safe }}</script>
