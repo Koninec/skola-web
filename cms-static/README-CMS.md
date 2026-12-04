@@ -141,8 +141,8 @@ objeví zhruba do minuty.
 2. Vyplňte **Nadpis**, **Datum** (podle data se článek zařadí do správného školního roku – září až srpen)
    a **Text článku**. Obrázek je nepovinný (nahraje se do knihovny médií).
 3. Nepovinně **Perex** – krátký text na kartě na úvodní stránce. Když chybí, použije se začátek článku.
-4. **Úvodní stránka** – na úvodní stránce je 5 karet: nejdřív *připnuté* články, pak nejnovější.
-   - *Automaticky* (výchozí) – článek tam je, dokud patří mezi 5 nejnovějších.
+4. **Úvodní stránka** – na úvodní stránce jsou 3 karty: nejdřív *připnuté* články, pak nejnovější.
+   - *Automaticky* (výchozí) – článek tam je, dokud patří mezi 3 nejnovější.
    - *Připnout* – článek zůstane na úvodní stránce i po vydání novějších (např. zápis do 1. tříd).
      Po akci připnutí zrušte.
    - *Skrýt* – článek bude jen ve výpisu Aktuality (např. drobná zpráva).

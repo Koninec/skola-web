@@ -249,7 +249,7 @@
     const ArticlePreview = withData(({ entry, getAsset, widgetFor }, data) => {
       const d = toJS(entry.get("data")) || {};
       const slug = entry.get("slug") || "__novy__";
-      const count = data.homeNewsCount || 5;
+      const count = data.homeNewsCount || 3;
       const published = data.posts || [];
       const me = {
         slug, current: true, date: iso(d.date), title: d.title || "", card_title: d.card_title, card_date: d.card_date,

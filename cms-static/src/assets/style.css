@@ -621,15 +621,13 @@ a:hover { color: var(--accent-hover); }
 
   .menu > li > a { padding: 0 16px; font-size: 14px; }
 
-  .news-grid {
-    grid-template-columns: 300px 1fr 1fr;
-  }
-  .card-featured {
-    grid-column: 1;
-    grid-row: span 2;
-  }
-  .card-featured .card-img { aspect-ratio: auto; flex: 1; min-height: 220px; }
-  .card-featured .card-body { flex: 0 0 auto; }
+  /* Aktuality: 3 čtvercové karty vedle sebe, fotka vyplní zbytek nad textem */
+  .news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card-featured { grid-column: auto; }
+  .card { aspect-ratio: 1; overflow: hidden; }
+  .card-img { aspect-ratio: auto; flex: 1; min-height: 0; }
+  .card-body { flex: 0 0 auto; }
+  .card-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 
   .contact-grid { grid-template-columns: repeat(3, 1fr); }
   .contact-card-wide { grid-column: span 3; }
