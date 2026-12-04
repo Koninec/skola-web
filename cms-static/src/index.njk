@@ -23,7 +23,7 @@ permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
           <article class="card{% if loop.first %} card-featured{% endif %}">
             {%- if d.thumb %}
             {%- if d.thumbFit %}
-            <div class="card-img ph" role="img" aria-label="{{ d.pdf_alt or d.title }}"><img src="{{ d.thumb }}" alt="" style="object-position: {{ d.thumbFit.pos }}; transform-origin: {{ d.thumbFit.pos }}; transform: scale({{ d.thumbFit.zoom }})"></div>
+            <div class="card-img ph" role="img" aria-label="{{ d.pdf_alt or d.title }}"><img src="{{ d.thumb }}" alt="" style="--pos: {{ d.thumbFit.pos }}; --zoom: {{ d.thumbFit.zoom }}; --pos-m: {{ d.thumbFit.posM }}; --zoom-m: {{ d.thumbFit.zoomM }}"></div>
             {%- else %}
             <div class="card-img ph" style="background-image: url('{{ d.thumb }}')" role="img" aria-label="{{ d.image_alt or d.title }}"></div>
             {%- endif %}

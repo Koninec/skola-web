@@ -163,7 +163,10 @@ U aktuality jde pod náhledem strany zaškrtnout **Náhled článku**: ta strana
 na kartě článku (úvodní stránka) a při sdílení. Vybrat jde jen jedna strana; vyplněný *Obrázek* má přednost.
 Pod zaškrtnutou stranou je **Výřez náhledu**: tažením myší posunete, která část strany bude na kartě vidět
 (rámeček pro počítač i mobil), posuvníkem **Přiblížení** stranu zvětšíte, **Na střed** vrátí výchozí stav.
-Hodnota v souboru: `pdf.cover` (adresa obrázku strany), `cover_x`, `cover_y` (posun v %) a `cover_zoom`;
+Odškrtnutím **Stejný výřez pro počítač i mobil** nastavíte každý rámeček zvlášť (počítač = čtvercové karty
+od šířky 64em, mobil a tablet = karty na šířku); opětovným zaškrtnutím se mobil zase řídí počítačem.
+Hodnota v souboru: `pdf.cover` (adresa obrázku strany), `cover_x`, `cover_y` (posun v %) a `cover_zoom`,
+pro mobil zvlášť `cover_mx`, `cover_my`, `cover_mzoom` (chybí-li, platí hodnoty počítače);
 na webu je vybírá `thumb` a `thumbFit` v `src/aktuality/aktuality.11tydata.js` (`coverFit` v `lib/blocks.js`).
 
 Jak to funguje: převod dělá prohlížeč redaktora (pdf.js z CDN, `src/admin/index.html` → widget

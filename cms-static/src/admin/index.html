@@ -159,7 +159,7 @@
       return h("article", { key: p.slug || i, className: "card" + (i === 0 ? " card-featured" : "") + (p.current ? " pv-current" : "") },
         p.homepage === "pin" ? h("span", { className: "pv-pin" }, "📌 připnuto") : null,
         img && p.thumbFit ? h("div", { className: "card-img ph" }, h("img", { src: withBase(img), alt: "",
-            style: { objectPosition: p.thumbFit.pos, transformOrigin: p.thumbFit.pos, transform: `scale(${p.thumbFit.zoom})` } }))
+            style: { "--pos": p.thumbFit.pos, "--zoom": p.thumbFit.zoom, "--pos-m": p.thumbFit.posM, "--zoom-m": p.thumbFit.zoomM } }))
           : img ? h("div", { className: "card-img ph", style: { backgroundImage: cssUrl(img) } })
           : h("div", { className: "card-img ph " + (p.ph || "ph-a") }),
         h("div", { className: "card-body" },
@@ -306,7 +306,8 @@
       // Výřez náhledu: tažení myší posouvá stranu v rámečku (cover_x/cover_y v %), posuvník přibližuje (cover_zoom)
       setValue(v) { this.props.onChange(Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined))); },
       setFit(p, fit) { this.setValue({ ...p, ...fit }); },
-      startDrag(e, p, pg, fit) {
+      // keys: které hodnoty se mění – počítač (cover_x/y/zoom) nebo mobil (cover_mx/my/mzoom)
+      startDrag(e, p, pg, fit, keys) {
         const frame = e.currentTarget.getBoundingClientRect();
         const s = Math.max(frame.width / pg.width, frame.height / pg.height) * fit.zoom;
         const over = { x: pg.width * s - frame.width, y: pg.height * s - frame.height };  // kolik strany přečnívá
@@ -315,8 +316,8 @@
         e.currentTarget.setPointerCapture(e.pointerId);
         e.preventDefault();
         const move = (ev) => this.setFit(p, {
-          cover_x: over.x > 1 ? clamp(start.x - (ev.clientX - start.mx) / over.x * 100) : start.x,
-          cover_y: over.y > 1 ? clamp(start.y - (ev.clientY - start.my) / over.y * 100) : start.y,
+          [keys.x]: over.x > 1 ? clamp(start.x - (ev.clientX - start.mx) / over.x * 100) : start.x,
+          [keys.y]: over.y > 1 ? clamp(start.y - (ev.clientY - start.my) / over.y * 100) : start.y,
         });
         const el = e.currentTarget;
         const stop = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", stop); el.removeEventListener("pointercancel", stop); };
@@ -327,26 +328,38 @@
       coverEditor(p) {
         const pg = (p.pages || []).find((x) => x.src === p.cover);
         if (!pg) return null;
-        const fit = { x: p.cover_x ?? 50, y: p.cover_y ?? 50, zoom: p.cover_zoom ?? 1 };
-        const pos = `${fit.x}% ${fit.y}%`;
+        const PC = { x: "cover_x", y: "cover_y", zoom: "cover_zoom" }, MOB = { x: "cover_mx", y: "cover_my", zoom: "cover_mzoom" };
+        const pc = { x: p.cover_x ?? 50, y: p.cover_y ?? 50, zoom: p.cover_zoom ?? 1 };
+        // „Stejný výřez“ = mobil nemá vlastní hodnoty a řídí se počítačem; oba rámečky pak mění tytéž hodnoty
+        const linked = p.cover_mx === undefined && p.cover_my === undefined && p.cover_mzoom === undefined;
+        const mob = linked ? pc : { x: p.cover_mx ?? pc.x, y: p.cover_my ?? pc.y, zoom: p.cover_mzoom ?? pc.zoom };
         const src = String(this.props.getAsset(pg.src));
-        const frame = (label, w, hgt) => h("div", {},
-          h("div", { style: { fontSize: 12, color: "#555", marginBottom: 4 } }, label),
-          h("div", { title: "Táhněte myší", onPointerDown: (e) => this.startDrag(e, p, pg, fit),
-            style: { width: w, height: hgt, position: "relative", overflow: "hidden", cursor: "grab", touchAction: "none", background: "#1f1f1f", border: "2px solid #3a69c7", borderRadius: 4 } },
-            h("img", { src, alt: "", draggable: false, style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
-              objectPosition: pos, transformOrigin: pos, transform: `scale(${fit.zoom})`, pointerEvents: "none", userSelect: "none" } })));
+        const frame = (label, w, hgt, fit, keys) => {
+          const pos = `${fit.x}% ${fit.y}%`;
+          return h("div", { style: { width: Math.max(w, 200) } },
+            h("div", { style: { fontSize: 12, color: "#555", marginBottom: 4 } }, label),
+            h("div", { title: "Táhněte myší", onPointerDown: (e) => this.startDrag(e, p, pg, fit, keys),
+              style: { width: w, height: hgt, position: "relative", overflow: "hidden", cursor: "grab", touchAction: "none", background: "#1f1f1f", border: "2px solid #3a69c7", borderRadius: 4 } },
+              h("img", { src, alt: "", draggable: false, style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
+                objectPosition: pos, transformOrigin: pos, transform: `scale(${fit.zoom})`, pointerEvents: "none", userSelect: "none" } })),
+            h("div", { style: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 6, fontSize: 13 } },
+              h("label", { style: { display: "flex", gap: 6, alignItems: "center" } }, "Přiblížení",
+                h("input", { type: "range", min: 1, max: 3, step: 0.05, value: fit.zoom, style: { width: 90 },
+                  onChange: (e) => this.setFit(p, { [keys.zoom]: Number(e.target.value) }) }),
+                h("span", { style: { minWidth: 36 } }, Math.round(fit.zoom * 100) + " %")),
+              h("button", { type: "button", style: { padding: "2px 8px", cursor: "pointer" },
+                onClick: () => this.setFit(p, { [keys.x]: 50, [keys.y]: 50, [keys.zoom]: 1 }) }, "Na střed")));
+        };
         return h("div", { style: { marginTop: 12, padding: 12, background: "#f5f7fb", borderRadius: 6 } },
           h("strong", { style: { display: "block", marginBottom: 6 } }, "Výřez náhledu na kartě – posuňte stranu tažením myší"),
-          h("div", { style: { display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end" } },
-            frame("Počítač (čtverec)", 180, 180), frame("Mobil (na šířku)", 256, 144)),
-          h("div", { style: { display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 10 } },
-            h("label", { style: { display: "flex", gap: 8, alignItems: "center" } }, "Přiblížení",
-              h("input", { type: "range", min: 1, max: 3, step: 0.05, value: fit.zoom,
-                onChange: (e) => this.setFit(p, { cover_zoom: Number(e.target.value) }) }),
-              h("span", { style: { minWidth: 40 } }, Math.round(fit.zoom * 100) + " %")),
-            h("button", { type: "button", style: { padding: "4px 10px", cursor: "pointer" },
-              onClick: () => this.setFit(p, { cover_x: 50, cover_y: 50, cover_zoom: 1 }) }, "Na střed")));
+          h("label", { style: { display: "flex", gap: 6, alignItems: "center", margin: "0 0 10px", cursor: "pointer" } },
+            h("input", { type: "checkbox", checked: linked,
+              onChange: (e) => this.setFit(p, e.target.checked
+                ? { cover_mx: undefined, cover_my: undefined, cover_mzoom: undefined }    // mobil zase podle počítače
+                : { cover_mx: pc.x, cover_my: pc.y, cover_mzoom: pc.zoom }) }),           // mobil začne z výřezu počítače
+            linked ? "Stejný výřez pro počítač i mobil (odškrtněte pro úpravu zvlášť)" : "Stejný výřez pro počítač i mobil"),
+          h("div", { style: { display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-start" } },
+            frame("Počítač (čtverec)", 180, 180, pc, PC), frame("Mobil a tablet (na šířku)", 256, 144, mob, linked ? PC : MOB)));
       },
       // Uložení během převodu by uložilo článek bez PDF
       isValid() { return this.state.busy ? { error: { message: "Počkejte, PDF se ještě převádí na obrázky." } } : true; },
@@ -400,7 +413,8 @@
                 h("input", { type: "checkbox", checked: isCover, style: { marginRight: 4 },
                   // jen jedna strana: zaškrtnutí jiné strany tu předchozí odškrtne
                   onChange: (e) => this.setValue({ ...p, cover: e.target.checked ? pg.src : undefined,
-                    cover_x: undefined, cover_y: undefined, cover_zoom: undefined }) }),
+                    cover_x: undefined, cover_y: undefined, cover_zoom: undefined,
+                    cover_mx: undefined, cover_my: undefined, cover_mzoom: undefined }) }),
                 "Náhled článku") : null);
           })) : null,
           withCover && p.pages && p.pages.length ? h("p", { style: { margin: "6px 0 0", fontSize: 13, color: "#555" } },

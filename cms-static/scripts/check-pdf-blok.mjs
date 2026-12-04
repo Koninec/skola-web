@@ -21,7 +21,11 @@ assert.equal(r({}), "");
 // výřez náhledu článku ze strany PDF
 assert.equal(coverFit("/vlastni.jpg", { cover: "/a.jpg" }), null);               // vlastní Obrázek má přednost
 assert.equal(coverFit("", null), null);
-assert.deepEqual(coverFit("", { cover: "/a.jpg" }), { pos: "50% 50%", zoom: 1 });  // bez posunu → střed
-assert.deepEqual(coverFit("", { cover: "/a.jpg", cover_x: 150, cover_y: -3, cover_zoom: 9 }), { pos: "100% 0%", zoom: 4 });
-assert.deepEqual(coverFit("", { cover: "/a.jpg", cover_x: "12.34", cover_y: "x;}", cover_zoom: 1.5 }), { pos: "12.3% 50%", zoom: 1.5 });
+assert.deepEqual(coverFit("", { cover: "/a.jpg" }), { pos: "50% 50%", zoom: 1, posM: "50% 50%", zoomM: 1 });  // bez posunu → střed
+assert.deepEqual(coverFit("", { cover: "/a.jpg", cover_x: 150, cover_y: -3, cover_zoom: 9 }),  // mimo rozsah → ořez; mobil jako PC
+  { pos: "100% 0%", zoom: 4, posM: "100% 0%", zoomM: 4 });
+assert.deepEqual(coverFit("", { cover: "/a.jpg", cover_x: "12.34", cover_y: "x;}", cover_zoom: 1.5 }),
+  { pos: "12.3% 50%", zoom: 1.5, posM: "12.3% 50%", zoomM: 1.5 });
+assert.deepEqual(coverFit("", { cover: "/a.jpg", cover_x: 10, cover_mx: 80, cover_my: 20, cover_mzoom: 2 }),  // vlastní výřez pro mobil
+  { pos: "10% 50%", zoom: 1, posM: "80% 20%", zoomM: 2 });
 console.log("OK – blok PDF jako obrázek");
