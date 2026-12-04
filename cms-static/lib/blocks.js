@@ -191,11 +191,14 @@ function mapStrings(value, pre) {
 export const BLOCK_TYPES = Object.keys(RENDER);
 
 // Výřez náhledu článku ze strany PDF (pdf.cover): posun a přiblížení z editoru v administraci.
-// Vrací { pos: "x% y%", zoom } nebo null (vlastní Obrázek má přednost a ořezává se na střed).
+// Vrací { pos, zoom } pro počítač a { posM, zoomM } pro mobil/tablet (bez cover_m* = jako počítač),
+// nebo null (vlastní Obrázek má přednost a ořezává se na střed).
 // Čísla z CMS se ořežou do rozsahu – jdou do atributu style.
 export function coverFit(image, pdf) {
   if (image || !pdf || !pdf.cover) return null;
   const num = (v, min, max, def) => (Number.isFinite(Number(v)) && v !== "" && v !== null ? Math.min(max, Math.max(min, Number(v))) : def);
   const x = num(pdf.cover_x, 0, 100, 50), y = num(pdf.cover_y, 0, 100, 50), zoom = num(pdf.cover_zoom, 1, 4, 1);
-  return { pos: `${Math.round(x * 10) / 10}% ${Math.round(y * 10) / 10}%`, zoom: Math.round(zoom * 100) / 100 };
+  const mx = num(pdf.cover_mx, 0, 100, x), my = num(pdf.cover_my, 0, 100, y), mzoom = num(pdf.cover_mzoom, 1, 4, zoom);
+  const pos = (a, b) => `${Math.round(a * 10) / 10}% ${Math.round(b * 10) / 10}%`;
+  return { pos: pos(x, y), zoom: Math.round(zoom * 100) / 100, posM: pos(mx, my), zoomM: Math.round(mzoom * 100) / 100 };
 }

@@ -350,7 +350,12 @@ a:hover { color: var(--accent-hover); }
 .card:hover { opacity: .8; }
 .card-img { aspect-ratio: 16 / 9; position: relative; overflow: hidden; }
 /* strana PDF jako náhled: výřez (object-position) a přiblížení (scale) z administrace */
-.card-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: var(--pos-m, center); transform-origin: var(--pos-m, center); transform: scale(var(--zoom-m, 1)); }
+@media (min-width: 64em) {
+  /* od 64em jsou karty čtvercové – výřez „Počítač“ */
+  .card-img > img { object-position: var(--pos, center); transform-origin: var(--pos, center); transform: scale(var(--zoom, 1)); }
+}
 .card-body { display: flex; flex-direction: column; flex: 1; padding: 16px; }
 .card h3 { margin-bottom: .3em; color: #fff; }
 .card h3 a { color: #fff; text-decoration: none; }
