@@ -62,6 +62,8 @@ blocks:
     body: "## Výroční zprávy"
   - type: docs
     items:
+      - title: Výroční zpráva 2026-27
+        file: /assets/uploads/torch-labs-dodatek-1-mlcenlivost-david-zdimera-2-.pdf
       - title: Výroční zpráva 2025-26
         url: /ke-stazeni/vyrocni_zprava2526.pdf
       - title: Výroční zpráva 2024-25
@@ -74,8 +76,6 @@ blocks:
         url: /ke-stazeni/vyrocni_zprava2122.pdf
       - title: Výroční zpráva 2020-21
         url: /ke-stazeni/vyrocni_zprava2021.pdf
-      - title: Výroční zpráva 2026-27
-        file: /assets/uploads/torch-labs-dodatek-1-mlcenlivost-david-zdimera-2-.pdf
   - type: text
     body: |-
       ## Ekonomické ukazatele
