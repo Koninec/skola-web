@@ -9,7 +9,7 @@ pagination:
 permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
 ---
 {%- set sx = home.sections or {} %}
-{%- set upcomingDates = terminy.terminy | upcoming %}
+{%- set upcomingDates = terminy.terminy | upcoming(collections.aktuality) %}
     <!-- AKTUALITY (připnuté + nejnovější články ze složky src/aktuality, viz kolekce homeNews) -->
     <section class="section" id="aktuality">
       <div class="container">
@@ -59,7 +59,7 @@ permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
       </div>
     </section>
 
-    <!-- NEJBLIŽŠÍ TERMÍNY (src/_data/terminy.json) -->
+    <!-- NEJBLIŽŠÍ TERMÍNY (src/_data/terminy.json + články s „Termínem akce“, viz lib/terminy.js) -->
     <section class="section" id="terminy" aria-labelledby="terminy-nadpis">
       <div class="container">
         <div class="section-head">

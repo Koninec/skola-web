@@ -9,7 +9,7 @@ css: /assets/navrh-h.css
 fonts: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap"
 ---
 {%- set sx = home.sections or {} %}
-{%- set upcomingDates = terminy.terminy | upcoming %}
+{%- set upcomingDates = terminy.terminy | upcoming(collections.aktuality) %}
 {%- set next = upcomingDates[0] %}
 <header class="top">
   <div class="wrap top-bar">

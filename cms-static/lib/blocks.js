@@ -148,6 +148,23 @@ const RENDER = {
       : `<p>${img}</p>`;
   },
 
+  // PDF jako obrázek: stránky PDF převedla administrace na JPEG (widget „pdf_obrazky“ v admin/index.html),
+  // `pdf` = { file: "/assets/uploads/x.pdf", pages: [{ src, width, height }] }. Bez obrázků zbude jen odkaz.
+  pdf: (b) => {
+    const p = b.pdf || {};
+    const href = hrefOf(p.file);
+    if (!href) return "";
+    const alt = String(b.alt || "").trim() || "Dokument PDF";
+    const pages = (p.pages || []).filter((pg) => pg && pg.src);
+    const imgs = pages.map((pg, i) => {
+      const size = pg.width > 0 && pg.height > 0 ? ` width="${Math.round(pg.width)}" height="${Math.round(pg.height)}"` : "";
+      const text = pages.length > 1 ? `${alt} – strana ${i + 1}` : alt;
+      return `<p><img src="${esc(hrefOf(pg.src))}" alt="${esc(text)}"${size} loading="lazy"></p>`;
+    });
+    return `${imgs.join("\n")}${imgs.length ? "\n" : ""}<ul class="doc-list">\n`
+      + `  <li><a href="${esc(href)}"><span class="doc-badge">PDF</span>Stáhnout PDF</a></li>\n</ul>`;
+  },
+
   // Pokročilé: libovolné HTML (mapa, vložené video…). Redaktoři by ho běžně měnit neměli.
   html: (b) => String(b.code || ""),
 };

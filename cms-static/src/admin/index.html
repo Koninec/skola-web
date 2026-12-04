@@ -244,6 +244,104 @@
         h("div", { className: "container footer-bottom" }, html(site.footerNote || "", "p")));
     }
 
+    // ---------- WIDGET „PDF jako obrázek“ (pdf_obrazky) ----------
+    // Redaktor vybere PDF → pdf.js (z CDN, načte se až v tu chvíli) vykreslí v prohlížeči stránky do JPEG.
+    // PDF i obrázky jdou do knihovny médií a uloží se spolu se záznamem; web pak ukazuje běžné obrázky
+    // (lib/blocks.js → blok „pdf“). Hodnota pole: { file: "/assets/uploads/x.pdf", pages: [{ src, width, height }] }.
+    const PDFJS = "https://unpkg.com/pdfjs-dist@4.10.38/build/";
+    const PDF_MAX_PAGES = 10;   // delší PDF: na web jen prvních 10 stran, celé zůstane ke stažení
+    const PDF_WIDTH = 1600;     // šířka obrázku v px – ostré i na retina displejích, JPEG ~0,3–0,6 MB
+    const fileBase = (name) => String(name || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/\.pdf$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "dokument";
+
+    async function pdfToJpegs(file) {
+      const pdfjs = await import(PDFJS + "pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
+      const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      const pages = [];
+      for (let n = 1; n <= Math.min(doc.numPages, PDF_MAX_PAGES); n++) {
+        const page = await doc.getPage(n);
+        const viewport = page.getViewport({ scale: PDF_WIDTH / page.getViewport({ scale: 1 }).width });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";   // JPEG neumí průhlednost – jinak by prázdná místa zčernala
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+        if (!blob) throw new Error("stránku " + n + " se nepodařilo převést na obrázek");
+        pages.push({ blob, width: canvas.width, height: canvas.height });
+      }
+      doc.destroy();
+      return { pages, total: doc.numPages };
+    }
+
+    // Cesty v hodnotě pole → adresy pro náhled (nově nahrané soubory ještě nejsou na webu)
+    const pdfAssets = (value, getAsset) => {
+      const p = toJS(value) || {};
+      return { file: p.file ? String(getAsset(p.file)) : "",
+        pages: (p.pages || []).map((pg) => ({ ...pg, src: String(getAsset(pg.src)) })) };
+    };
+
+    const PdfImagesControl = createClass({
+      getInitialState() { return { busy: "", error: "" }; },
+      // Uložení během převodu by uložilo článek bez PDF
+      isValid() { return this.state.busy ? { error: { message: "Počkejte, PDF se ještě převádí na obrázky." } } : true; },
+      async persist(blob, name, type) {
+        const res = await this.props.onPersistMedia(new File([blob], name, { type }));
+        if (!res || /FAILURE/.test(res.type || "")) throw new Error("soubor " + name + " se nepodařilo nahrát");
+        const saved = String((res.payload && res.payload.path) || name).split("/").pop();
+        return String((this.props.config && this.props.config.public_folder) || "/assets/uploads").replace(/\/$/, "") + "/" + saved;
+      },
+      async handleFile(e) {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
+          this.setState({ error: "Vyberte soubor PDF." });
+          return;
+        }
+        try {
+          this.setState({ busy: "Převádím PDF na obrázky…", error: "" });
+          const { pages, total } = await pdfToJpegs(file);
+          this.setState({ busy: "Nahrávám do knihovny médií…" });
+          // jedinečný název – stejně pojmenované PDF z loňska se tak nepřepíše
+          const base = fileBase(file.name) + "-" + Date.now().toString(36);
+          const pdfPath = await this.persist(file, base + ".pdf", "application/pdf");
+          const imgs = [];
+          for (const [i, pg] of pages.entries()) {
+            imgs.push({ src: await this.persist(pg.blob, `${base}-${i + 1}.jpg`, "image/jpeg"), width: pg.width, height: pg.height });
+          }
+          this.props.onChange({ file: pdfPath, pages: imgs });
+          this.setState({ busy: "", error: total > pages.length
+            ? `PDF má ${total} stran – na web se jako obrázky dá prvních ${pages.length}, celé PDF bude ke stažení.` : "" });
+        } catch (err) {
+          console.error(err);
+          this.setState({ busy: "", error: "PDF se nepodařilo převést (" + (err && err.message || err) + "). Zkuste jiný soubor, nebo ho vložte jako dokument ke stažení." });
+        }
+      },
+      render() {
+        const p = toJS(this.props.value) || {};
+        const { busy, error } = this.state;
+        const box = { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 8 };
+        return h("div", { className: this.props.classNameWrapper },
+          p.file ? h("p", { style: { margin: "0 0 8px" } }, "PDF: ", h("strong", {}, String(p.file).split("/").pop()),
+            ` – ${plural((p.pages || []).length, "obrázek", "obrázky", "obrázků")}`) : null,
+          p.pages && p.pages.length ? h("div", { style: box }, p.pages.map((pg, i) =>
+            h("img", { key: i, src: String(this.props.getAsset(pg.src)), alt: "", style: { height: 120, border: "1px solid #ccc" } }))) : null,
+          h("div", { style: box },
+            h("label", { style: { cursor: busy ? "wait" : "pointer", padding: "6px 12px", borderRadius: 5, background: "#3a69c7", color: "#fff", fontWeight: 600 } },
+              busy || (p.file ? "Nahradit jiným PDF…" : "Vybrat PDF…"),
+              h("input", { id: this.props.forID, type: "file", accept: "application/pdf,.pdf", disabled: !!busy,
+                style: { position: "absolute", width: 1, height: 1, opacity: 0 }, onChange: this.handleFile })),
+            p.file && !busy ? h("button", { type: "button", style: { padding: "6px 12px", cursor: "pointer" },
+              onClick: () => this.props.onChange(null) }, "Odebrat") : null),
+          error ? h("p", { role: "alert", style: { color: "#b45309", margin: "8px 0 0" } }, error) : null);
+      },
+    });
+    CMS.registerWidget("pdf_obrazky", PdfImagesControl);
+
     // ---------- AKTUALITA ----------
     // Ukáže: kde se článek objeví na úvodní stránce (nebo proč ne), jak vypadá karta a celý článek.
     const ArticlePreview = withData(({ entry, getAsset, widgetFor }, data) => {
@@ -285,14 +383,16 @@
             h("article", { className: "article" },
               date ? h("p", { className: "article-date" }, h("time", {}, date)) : null,
               d.image ? h("p", {}, h("img", { src: withBase(getAsset(d.image)), alt: d.image_alt || d.title || "" })) : null,
-              widgetFor("body")))));
+              widgetFor("body"),
+              d.pdf ? html(renderBlocks([{ type: "pdf", pdf: pdfAssets(d.pdf, getAsset), alt: d.pdf_alt || d.title }], md)) : null))));
     });
 
     // ---------- STRÁNKA (bloky) ----------
     const PagePreview = withData(({ entry, getAsset }, data) => {
       const d = toJS(entry.get("data")) || {};
       const site = data.site || {};
-      const blocks = (d.blocks || []).map((b) => (b && b.type === "image" && b.src ? { ...b, src: String(getAsset(b.src)) } : b));
+      const blocks = (d.blocks || []).map((b) => (b && b.type === "image" && b.src ? { ...b, src: String(getAsset(b.src)) }
+        : b && b.type === "pdf" ? { ...b, pdf: pdfAssets(b.pdf, getAsset) } : b));
       const body = renderBlocks(blocks, md, (t) => siteVars(t, site));
       return h("div", {},
         pageHead(d.title, ["Úvod"], d.lead, d.image ? cssUrl(getAsset(d.image)) : null),
@@ -329,7 +429,13 @@
 
     // ---------- NASTAVENÍ → Nejbližší termíny ----------
     const TerminyPreview = withData(({ entry }, data) => {
-      const list = toJS(entry.getIn(["data", "terminy"])) || [];
+      // + termíny z článků (pole „Termín akce“), které ruční termín ještě neodkazuje – jako lib/terminy.js
+      const samePage = (u) => String(u || "").replace(/[?#].*$/, "").replace(/\/?$/, "/");
+      const own = (toJS(entry.getIn(["data", "terminy"])) || []).filter(Boolean)
+        .map((t) => (t.url || !t.article ? t : { ...t, url: "/aktuality/" + t.article + "/" }));
+      const linked = new Set(own.filter((t) => t.url).map((t) => samePage(t.url)));
+      const list = [...own, ...(data.posts || []).filter((p) => p.termin && !linked.has(samePage(p.url)))
+        .map((p) => ({ ...p.termin, title: p.termin.title || p.title, url: p.url }))];
       const items = upcomingDates(list, data.today);
       const past = items.filter((t) => t.past);
       const sx = (data.home || {}).sections || {};

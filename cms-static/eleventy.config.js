@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { HtmlBasePlugin } from "@11ty/eleventy";
 import { renderBlocks, headingAnchors } from "./lib/blocks.js";
+import { mergeTerminy } from "./lib/terminy.js";
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen",
   "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const MONTHS_GEN = ["ledna", "února", "března", "dubna", "května", "června",
@@ -68,10 +69,11 @@ function excerptText(html, length = 200) {
   return text.slice(0, text.lastIndexOf(" ", length)) + "…";
 }
 
-// Nejbližší termíny: seřadit podle data a skrýt proběhlé (rozhoduje „Do“, jinak „Datum“)
-function upcomingDates(list) {
+// Nejbližší termíny: seřadit podle data a skrýt proběhlé (rozhoduje „Do“, jinak „Datum“).
+// `posts` = collections.aktuality – přidá termíny z článků (lib/terminy.js).
+function upcomingDates(list, posts) {
   const today = todayIso();
-  return (list || [])
+  return mergeTerminy(list, posts)
     .filter((t) => t && toDate(t.date))
     .filter((t) => (isoDay(t.until) || isoDay(t.date)) >= today)
     .sort((a, b) => toDate(a.date) - toDate(b.date));
@@ -403,8 +405,8 @@ export default function (eleventyConfig) {
 
   // Strukturovaná data schema.org (JSON-LD) – podle nich vyhledávače a AI asistenti (Google, Bing/Copilot,
   // ChatGPT, Perplexity…) poznají školu, její kontakty, akce, články a odpovědi na časté dotazy.
-  // Volá se v base.njk pro každou stránku: {{ { … údaje stránky … } | jsonLd(site, infz, terminy) }}
-  eleventyConfig.addFilter("jsonLd", (p, site, infz, terminy) => {
+  // Volá se v base.njk pro každou stránku: {{ { … údaje stránky … } | jsonLd(site, infz, terminy, collections.aktuality) }}
+  eleventyConfig.addFilter("jsonLd", (p, site, infz, terminy, posts) => {
     const abs = (u) => new URL(u || "/", String(site.url).replace(/\/*$/, "/")).href;
     const text = (md) => excerptText(mdLib.render(replaceInfz(replaceSitePlaceholders(String(md || ""), site), infz)), 2000)
       .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
@@ -441,7 +443,7 @@ export default function (eleventyConfig) {
           .map((c) => ({ c, phone: c.phoneKey ? site[c.phoneKey] : c.phone }))
           .filter(({ phone }) => phone)
           .map(({ c, phone }) => ({ "@type": "ContactPoint", contactType: c.role, telephone: telHref(phone) })),
-        event: upcomingDates(terminy && terminy.terminy).map((t) => ({
+        event: upcomingDates(terminy && terminy.terminy, posts).map((t) => ({
           "@type": "Event",
           name: t.title,
           startDate: isoDay(t.date),
@@ -559,11 +561,12 @@ export default function (eleventyConfig) {
     excerpt: (() => { try { return excerptText(p.content, 200); } catch { return ""; } })(),
     image: p.data.image || "",
     homepage: p.data.homepage || "auto",
+    termin: p.data.termin && p.data.termin.date ? p.data.termin : null,
     ph: phFor(p.page.fileSlug),
   })));
   eleventyConfig.addFilter("json", (value) => JSON.stringify(value));
   eleventyConfig.addFilter("todayIso", () => todayIso());
-  eleventyConfig.addFilter("upcomingAll", (list) => (list || [])
+  eleventyConfig.addFilter("upcomingAll", (list, posts) => mergeTerminy(list, posts)
     .filter((t) => t && toDate(t.date))
     .map((t) => ({ ...t, past: (isoDay(t.until) || isoDay(t.date)) < todayIso() }))
     .sort((a, b) => toDate(a.date) - toDate(b.date)));
