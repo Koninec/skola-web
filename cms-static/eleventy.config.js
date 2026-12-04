@@ -78,7 +78,7 @@ function upcomingDates(list) {
 }
 
 // Počet karet aktualit na úvodní stránce
-const HOME_NEWS_COUNT = 5;
+const HOME_NEWS_COUNT = 3;
 
 // Zástupná fotka karty aktuality (ph-a … ph-e) – podle adresy článku (náhled v administraci počítá totéž)
 function phFor(slug) {
@@ -533,7 +533,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection("aktuality", (api) =>
     api.getFilteredByGlob("src/aktuality/*.md").sort((a, b) => b.date - a.date));
 
-  // Aktuality na úvodní stránce (5 karet): nejdřív připnuté (homepage: "pin"), pak nejnovější;
+  // Aktuality na úvodní stránce (3 karty): nejdřív připnuté (homepage: "pin"), pak nejnovější;
   // články s homepage: "hide" se na úvodní stránce nezobrazí (jsou jen ve výpisu /aktuality/).
   // Stejné pravidlo používá náhled v administraci (src/admin/index.html → homeNewsOrder).
   eleventyConfig.addCollection("homeNews", (api) => {
