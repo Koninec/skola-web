@@ -1,6 +1,6 @@
 // Kontrola bloku „PDF jako obrázek“ (lib/blocks.js → pdf): node scripts/check-pdf-blok.mjs
 import assert from "node:assert/strict";
-import { renderBlocks } from "../lib/blocks.js";
+import { renderBlocks, coverFit } from "../lib/blocks.js";
 
 const md = { render: (t) => t, renderInline: (t) => t };
 const r = (b) => renderBlocks([{ type: "pdf", ...b }], md);
@@ -17,4 +17,11 @@ assert.match(one, /alt="Dokument PDF" loading/);                                
 assert.equal(r({ pdf: { file: "/a.pdf" } }).includes("<img"), false);           // převod selhal → jen odkaz
 assert.equal(r({ pdf: null }), "");                                             // PDF odebrané → nic
 assert.equal(r({}), "");
+
+// výřez náhledu článku ze strany PDF
+assert.equal(coverFit("/vlastni.jpg", { cover: "/a.jpg" }), null);               // vlastní Obrázek má přednost
+assert.equal(coverFit("", null), null);
+assert.deepEqual(coverFit("", { cover: "/a.jpg" }), { pos: "50% 50%", zoom: 1 });  // bez posunu → střed
+assert.deepEqual(coverFit("", { cover: "/a.jpg", cover_x: 150, cover_y: -3, cover_zoom: 9 }), { pos: "100% 0%", zoom: 4 });
+assert.deepEqual(coverFit("", { cover: "/a.jpg", cover_x: "12.34", cover_y: "x;}", cover_zoom: 1.5 }), { pos: "12.3% 50%", zoom: 1.5 });
 console.log("OK – blok PDF jako obrázek");

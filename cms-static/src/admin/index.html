@@ -44,7 +44,7 @@
     // ------------------------------------------------------------------------------------------
     // Web může běžet v podsložce (GitHub Pages: /skola-web/) – cesty se proto berou relativně
     // k administraci a adresy „/…“ v náhledu dostanou předponu webu (BASE, jinak prázdná).
-    import { renderBlocks } from "./blocks.js";
+    import { renderBlocks, coverFit } from "./blocks.js";
     const BASE = new URL("..", location.href).pathname.replace(/\/$/, "");
     const withBase = (u) => {
       const s = String(u ?? "");
@@ -158,7 +158,9 @@
       const img = p.image ? String(getAsset ? getAsset(p.image) : p.image) : "";
       return h("article", { key: p.slug || i, className: "card" + (i === 0 ? " card-featured" : "") + (p.current ? " pv-current" : "") },
         p.homepage === "pin" ? h("span", { className: "pv-pin" }, "📌 připnuto") : null,
-        img ? h("div", { className: "card-img ph", style: { backgroundImage: cssUrl(img) } })
+        img && p.thumbFit ? h("div", { className: "card-img ph" }, h("img", { src: withBase(img), alt: "",
+            style: { objectPosition: p.thumbFit.pos, transformOrigin: p.thumbFit.pos, transform: `scale(${p.thumbFit.zoom})` } }))
+          : img ? h("div", { className: "card-img ph", style: { backgroundImage: cssUrl(img) } })
           : h("div", { className: "card-img ph " + (p.ph || "ph-a") }),
         h("div", { className: "card-body" },
           h("h3", {}, h("a", { href: "#" }, p.card_title || p.title || "(bez nadpisu)")),
@@ -301,6 +303,51 @@
 
     const PdfImagesControl = createClass({
       getInitialState() { return { busy: "", error: "" }; },
+      // Výřez náhledu: tažení myší posouvá stranu v rámečku (cover_x/cover_y v %), posuvník přibližuje (cover_zoom)
+      setValue(v) { this.props.onChange(Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined))); },
+      setFit(p, fit) { this.setValue({ ...p, ...fit }); },
+      startDrag(e, p, pg, fit) {
+        const frame = e.currentTarget.getBoundingClientRect();
+        const s = Math.max(frame.width / pg.width, frame.height / pg.height) * fit.zoom;
+        const over = { x: pg.width * s - frame.width, y: pg.height * s - frame.height };  // kolik strany přečnívá
+        const start = { mx: e.clientX, my: e.clientY, x: fit.x, y: fit.y };
+        const clamp = (v) => Math.min(100, Math.max(0, Math.round(v * 10) / 10));
+        e.currentTarget.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        const move = (ev) => this.setFit(p, {
+          cover_x: over.x > 1 ? clamp(start.x - (ev.clientX - start.mx) / over.x * 100) : start.x,
+          cover_y: over.y > 1 ? clamp(start.y - (ev.clientY - start.my) / over.y * 100) : start.y,
+        });
+        const el = e.currentTarget;
+        const stop = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", stop); el.removeEventListener("pointercancel", stop); };
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerup", stop);
+        el.addEventListener("pointercancel", stop);
+      },
+      coverEditor(p) {
+        const pg = (p.pages || []).find((x) => x.src === p.cover);
+        if (!pg) return null;
+        const fit = { x: p.cover_x ?? 50, y: p.cover_y ?? 50, zoom: p.cover_zoom ?? 1 };
+        const pos = `${fit.x}% ${fit.y}%`;
+        const src = String(this.props.getAsset(pg.src));
+        const frame = (label, w, hgt) => h("div", {},
+          h("div", { style: { fontSize: 12, color: "#555", marginBottom: 4 } }, label),
+          h("div", { title: "Táhněte myší", onPointerDown: (e) => this.startDrag(e, p, pg, fit),
+            style: { width: w, height: hgt, position: "relative", overflow: "hidden", cursor: "grab", touchAction: "none", background: "#1f1f1f", border: "2px solid #3a69c7", borderRadius: 4 } },
+            h("img", { src, alt: "", draggable: false, style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
+              objectPosition: pos, transformOrigin: pos, transform: `scale(${fit.zoom})`, pointerEvents: "none", userSelect: "none" } })));
+        return h("div", { style: { marginTop: 12, padding: 12, background: "#f5f7fb", borderRadius: 6 } },
+          h("strong", { style: { display: "block", marginBottom: 6 } }, "Výřez náhledu na kartě – posuňte stranu tažením myší"),
+          h("div", { style: { display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end" } },
+            frame("Počítač (čtverec)", 180, 180), frame("Mobil (na šířku)", 256, 144)),
+          h("div", { style: { display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 10 } },
+            h("label", { style: { display: "flex", gap: 8, alignItems: "center" } }, "Přiblížení",
+              h("input", { type: "range", min: 1, max: 3, step: 0.05, value: fit.zoom,
+                onChange: (e) => this.setFit(p, { cover_zoom: Number(e.target.value) }) }),
+              h("span", { style: { minWidth: 40 } }, Math.round(fit.zoom * 100) + " %")),
+            h("button", { type: "button", style: { padding: "4px 10px", cursor: "pointer" },
+              onClick: () => this.setFit(p, { cover_x: 50, cover_y: 50, cover_zoom: 1 }) }, "Na střed")));
+      },
       // Uložení během převodu by uložilo článek bez PDF
       isValid() { return this.state.busy ? { error: { message: "Počkejte, PDF se ještě převádí na obrázky." } } : true; },
       async persist(blob, name, type) {
@@ -352,12 +399,14 @@
               withCover ? h("label", { style: { fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" } },
                 h("input", { type: "checkbox", checked: isCover, style: { marginRight: 4 },
                   // jen jedna strana: zaškrtnutí jiné strany tu předchozí odškrtne
-                  onChange: (e) => this.props.onChange({ ...p, cover: e.target.checked ? pg.src : undefined }) }),
+                  onChange: (e) => this.setValue({ ...p, cover: e.target.checked ? pg.src : undefined,
+                    cover_x: undefined, cover_y: undefined, cover_zoom: undefined }) }),
                 "Náhled článku") : null);
           })) : null,
           withCover && p.pages && p.pages.length ? h("p", { style: { margin: "6px 0 0", fontSize: 13, color: "#555" } },
             p.cover ? "Zaškrtnutá strana je náhledový obrázek článku (karta na úvodní stránce, sdílení). Vyplněný „Obrázek“ výše má přednost."
               : "Zaškrtněte stranu, která se má použít jako náhledový obrázek článku (karta na úvodní stránce, sdílení).") : null,
+          withCover && p.cover ? this.coverEditor(p) : null,
           h("div", { style: box },
             h("label", { style: { cursor: busy ? "wait" : "pointer", padding: "6px 12px", borderRadius: 5, background: "#3a69c7", color: "#fff", fontWeight: 600 } },
               busy || (p.file ? "Nahradit jiným PDF…" : "Vybrat PDF…"),
@@ -379,7 +428,7 @@
       const published = data.posts || [];
       const me = {
         slug, current: true, date: iso(d.date), title: d.title || "", card_title: d.card_title, card_date: d.card_date,
-        card_meta: d.card_meta, date_label: d.date_label, perex: d.perex, excerpt: excerpt(d.body), image: d.image || (d.pdf && d.pdf.cover) || "",
+        card_meta: d.card_meta, date_label: d.date_label, perex: d.perex, excerpt: excerpt(d.body), image: d.image || (d.pdf && d.pdf.cover) || "", thumbFit: coverFit(d.image, d.pdf),
         homepage: d.homepage || "auto", ph: (published.find((p) => p.slug === slug) || {}).ph || "ph-a",
         url: "/aktuality/" + slug + "/", termin: d.termin && d.termin.date ? d.termin : null,
       };

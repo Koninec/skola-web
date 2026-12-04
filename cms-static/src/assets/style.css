@@ -348,7 +348,9 @@ a:hover { color: var(--accent-hover); }
   transition: opacity .3s var(--ease);
 }
 .card:hover { opacity: .8; }
-.card-img { aspect-ratio: 16 / 9; }
+.card-img { aspect-ratio: 16 / 9; position: relative; overflow: hidden; }
+/* strana PDF jako náhled: výřez (object-position) a přiblížení (scale) z administrace */
+.card-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card-body { display: flex; flex-direction: column; flex: 1; padding: 16px; }
 .card h3 { margin-bottom: .3em; color: #fff; }
 .card h3 a { color: #fff; text-decoration: none; }

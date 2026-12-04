@@ -1,4 +1,5 @@
 // Společná data pro všechny články v src/aktuality/*.md
+import { coverFit } from "../../lib/blocks.js";
 
 // Popis pro vyhledávače a náhled při sdílení: nejvýš 160 znaků (Google delší text zkrátí)
 const shorten = (text, max = 160) => {
@@ -13,6 +14,8 @@ export default {
   eleventyComputed: {
     // náhledový obrázek (karta, sdílení): Obrázek → strana PDF zaškrtnutá jako „Náhled článku“
     thumb: (data) => data.image || (data.pdf && data.pdf.cover) || "",
+    // výřez strany PDF na kartě (posun, přiblížení) – null u vlastního Obrázku
+    thumbFit: (data) => coverFit(data.image, data.pdf),
     // vlastní popis → perex → začátek textu článku (bez značek Markdownu) → nadpis
     description: (data) => {
       const own = data.description || data.perex;
