@@ -6,6 +6,8 @@
   --accent: #b3121b;          /* školní červená – linky, ohraničení, ikony (podle barvy webu školy #920000) */
   --accent-btn: #920000;      /* tlačítka – bílý text 9,4 : 1 */
   --accent-hover: #6b0000;    /* hover tlačítek i odkazů */
+  --edu-btn: #1e7b34;         /* zelené tlačítko EduPage – bílý text 5,3 : 1 */
+  --edu-hover: #14532a;
   --accent-on-dark: #ff8080;  /* akcentový text na černém pozadí – 8 : 1 */
   --black: #000;
   --ink: #141414;
@@ -104,6 +106,8 @@ a:hover { color: var(--accent-hover); }
   transition: background-color .3s var(--ease);
 }
 .btn:hover { background: var(--accent-hover); color: #fff; }
+.btn-edu { background: var(--edu-btn); }
+.btn-edu:hover { background: var(--edu-hover); }
 
 /* ---------- Hlavička ---------- */
 .site-header {
@@ -131,7 +135,8 @@ a:hover { color: var(--accent-hover); }
   color: var(--ink);
 }
 .brand img { flex: none; width: auto; height: 40px; object-fit: contain; object-position: left; } /* na úzkém mobilu se logo zmenší, ale nedeformuje */
-.header-btn, .nav-toggle { flex: none; }
+.header-btns, .nav-toggle { flex: none; }
+.header-btns { display: flex; gap: 8px; }
 .brand-text strong { /* název školy je přímo v logu – text ponecháme jen pro čtečky obrazovky */
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
@@ -526,7 +531,8 @@ a:hover { color: var(--accent-hover); }
   .header-contact a { display: inline-block; min-height: 24px; line-height: 24px; text-decoration: none; font-weight: 700; } /* cíl min. 24 × 24 px (WCAG 2.5.8) */
   .header-contact a:hover { color: var(--accent-hover); }
 
-  .header-btn { padding: 10px 24px; font-size: 14px; }
+  .header-btns { flex-direction: column; gap: 6px; } /* na PC pod sebou, stejně široká */
+  .header-btn { padding: 6px 24px; font-size: 14px; text-align: center; }
   .nav-toggle { display: none; }
 
   .main-nav {
