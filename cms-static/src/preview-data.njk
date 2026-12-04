@@ -7,4 +7,4 @@ eleventyImport:
 {#- Data pro náhledy v administraci (src/admin/index.html): aktuality, termíny, údaje školy, menu.
     Generuje se při každém sestavení webu; náhled si ho načte, aby ukázal úvodní stránku tak,
     jak ji uvidí návštěvníci. -#}
-{"homeNewsCount": {{ homeNewsCount }}, "today": {{ "" | todayIso | json | safe }}, "posts": {{ collections.aktuality | previewPosts | json | safe }}, "terminy": {{ terminy.terminy | upcomingAll | json | safe }}, "site": {{ site | json | safe }}, "home": {{ home | json | safe }}, "navigation": {{ navigation | json | safe }}}
+{"homeNewsCount": {{ homeNewsCount }}, "today": {{ "" | todayIso | json | safe }}, "posts": {{ collections.aktuality | previewPosts | json | safe }}, "terminy": {{ terminy.terminy | upcomingAll(collections.aktuality) | json | safe }}, "site": {{ site | json | safe }}, "home": {{ home | json | safe }}, "navigation": {{ navigation | json | safe }}}

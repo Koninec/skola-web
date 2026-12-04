@@ -8,7 +8,7 @@ css: /assets/navrh-f.css
 fonts: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
 ---
 {%- set sx = home.sections or {} %}
-{%- set upcomingDates = terminy.terminy | upcoming %}
+{%- set upcomingDates = terminy.terminy | upcoming(collections.aktuality) %}
 {%- set next = upcomingDates[0] %}
 <div class="app">
   <aside class="side">
