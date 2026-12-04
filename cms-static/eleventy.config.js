@@ -559,7 +559,7 @@ export default function (eleventyConfig) {
     date_label: p.data.date_label || "",
     perex: p.data.perex || "",
     excerpt: (() => { try { return excerptText(p.content, 200); } catch { return ""; } })(),
-    image: p.data.image || "",
+    image: p.data.thumb || "",
     homepage: p.data.homepage || "auto",
     termin: p.data.termin && p.data.termin.date ? p.data.termin : null,
     ph: phFor(p.page.fileSlug),

@@ -302,8 +302,9 @@ collections:
       - label: "PDF jako obrázek (pozvánka, leták)"
         name: "pdf"
         widget: "pdf_obrazky"
+        cover: true
         required: false
-        hint: "Nepovinné. Vyberte PDF (např. naskenovanou pozvánku) – stránky se samy převedou na obrázky pod text článku a přidá se odkaz „Stáhnout PDF“. Pak stačí uložit."
+        hint: "Nepovinné. Vyberte PDF (např. naskenovanou pozvánku) – stránky se samy převedou na obrázky pod text článku a přidá se odkaz „Stáhnout PDF“. Zaškrtnutím „Náhled článku“ u strany ji použijete jako obrázek na kartě článku. Pak stačí uložit."
       - { label: "Popis PDF (pro nevidomé)", name: "pdf_alt", widget: "string", required: false, hint: "Co je v PDF napsáno – hlavní údaje (akce, datum, místo). Prázdné = nadpis článku." }
 
   # ------------------------------------------------------------------ STRÁNKY

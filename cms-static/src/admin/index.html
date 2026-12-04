@@ -339,12 +339,25 @@
       render() {
         const p = toJS(this.props.value) || {};
         const { busy, error } = this.state;
+        const withCover = !!(this.props.field && this.props.field.get("cover"));  // config.yml: cover: true (jen Aktuality)
         const box = { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 8 };
         return h("div", { className: this.props.classNameWrapper },
           p.file ? h("p", { style: { margin: "0 0 8px" } }, "PDF: ", h("strong", {}, String(p.file).split("/").pop()),
             ` – ${plural((p.pages || []).length, "obrázek", "obrázky", "obrázků")}`) : null,
-          p.pages && p.pages.length ? h("div", { style: box }, p.pages.map((pg, i) =>
-            h("img", { key: i, src: String(this.props.getAsset(pg.src)), alt: "", style: { height: 120, border: "1px solid #ccc" } }))) : null,
+          p.pages && p.pages.length ? h("div", { style: { ...box, alignItems: "flex-start" } }, p.pages.map((pg, i) => {
+            const isCover = withCover && p.cover === pg.src;
+            return h("div", { key: i, style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 4 } },
+              h("img", { src: String(this.props.getAsset(pg.src)), alt: "Strana " + (i + 1),
+                style: { height: 120, border: isCover ? "3px solid #3a69c7" : "1px solid #ccc" } }),
+              withCover ? h("label", { style: { fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" } },
+                h("input", { type: "checkbox", checked: isCover, style: { marginRight: 4 },
+                  // jen jedna strana: zaškrtnutí jiné strany tu předchozí odškrtne
+                  onChange: (e) => this.props.onChange({ ...p, cover: e.target.checked ? pg.src : undefined }) }),
+                "Náhled článku") : null);
+          })) : null,
+          withCover && p.pages && p.pages.length ? h("p", { style: { margin: "6px 0 0", fontSize: 13, color: "#555" } },
+            p.cover ? "Zaškrtnutá strana je náhledový obrázek článku (karta na úvodní stránce, sdílení). Vyplněný „Obrázek“ výše má přednost."
+              : "Zaškrtněte stranu, která se má použít jako náhledový obrázek článku (karta na úvodní stránce, sdílení).") : null,
           h("div", { style: box },
             h("label", { style: { cursor: busy ? "wait" : "pointer", padding: "6px 12px", borderRadius: 5, background: "#3a69c7", color: "#fff", fontWeight: 600 } },
               busy || (p.file ? "Nahradit jiným PDF…" : "Vybrat PDF…"),
@@ -366,7 +379,7 @@
       const published = data.posts || [];
       const me = {
         slug, current: true, date: iso(d.date), title: d.title || "", card_title: d.card_title, card_date: d.card_date,
-        card_meta: d.card_meta, date_label: d.date_label, perex: d.perex, excerpt: excerpt(d.body), image: d.image,
+        card_meta: d.card_meta, date_label: d.date_label, perex: d.perex, excerpt: excerpt(d.body), image: d.image || (d.pdf && d.pdf.cover) || "",
         homepage: d.homepage || "auto", ph: (published.find((p) => p.slug === slug) || {}).ph || "ph-a",
         url: "/aktuality/" + slug + "/", termin: d.termin && d.termin.date ? d.termin : null,
       };

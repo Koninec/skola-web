@@ -11,6 +11,8 @@ export default {
   layout: "article.njk",
   permalink: (data) => `/aktuality/${data.page.fileSlug}/`,
   eleventyComputed: {
+    // náhledový obrázek (karta, sdílení): Obrázek → strana PDF zaškrtnutá jako „Náhled článku“
+    thumb: (data) => data.image || (data.pdf && data.pdf.cover) || "",
     // vlastní popis → perex → začátek textu článku (bez značek Markdownu) → nadpis
     description: (data) => {
       const own = data.description || data.perex;

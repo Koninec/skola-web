@@ -159,6 +159,10 @@ objeví zhruba do minuty.
    u aktuality se bez popisu použije nadpis článku.
 3. **Zveřejnit**. Na webu jsou pod sebou obrázky stran a pod nimi odkaz **Stáhnout PDF**.
 
+U aktuality jde pod náhledem strany zaškrtnout **Náhled článku**: ta strana se pak použije jako obrázek
+na kartě článku (úvodní stránka) a při sdílení. Vybrat jde jen jedna strana; vyplněný *Obrázek* má přednost.
+Hodnota v souboru: `pdf.cover` (adresa obrázku strany), na webu ji vybírá `thumb` v `src/aktuality/aktuality.11tydata.js`.
+
 Jak to funguje: převod dělá prohlížeč redaktora (pdf.js z CDN, `src/admin/index.html` → widget
 `pdf_obrazky`), PDF i obrázky se uloží do knihovny médií (`/assets/uploads/`) spolu s článkem. Sestavení
 webu nic nepřevádí, jen vypíše běžné obrázky (`lib/blocks.js` → blok `pdf`; kontrola
