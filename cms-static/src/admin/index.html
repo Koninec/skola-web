@@ -192,6 +192,15 @@
         .sort((a, b) => iso(a.date).localeCompare(iso(b.date)));
     }
 
+    // Ruční termíny + termíny z článků (pole „Termín akce“), které ruční termín ještě neodkazuje – jako lib/terminy.js
+    const samePage = (u) => String(u || "").replace(/[?#].*$/, "").replace(/\/?$/, "/");
+    function mergeTerminy(own, posts) {
+      const manual = (own || []).filter(Boolean).map((t) => (t.url || !t.article ? t : { ...t, url: "/aktuality/" + t.article + "/" }));
+      const linked = new Set(manual.filter((t) => t.url).map((t) => samePage(t.url)));
+      return [...manual, ...(posts || []).filter((p) => p.termin && p.termin.date && !linked.has(samePage(p.url)))
+        .map((p) => ({ ...p.termin, title: p.termin.title || p.title, url: p.url }))];
+    }
+
     function datesSection(items, sx) {
       const visible = items.filter((t) => !t.past);
       return h("section", { className: "section", id: "terminy" },
@@ -215,7 +224,7 @@
           h("a", { className: "btn contact-strip-btn", href: "#" }, (sx && sx.contactMore) || "Všechny kontakty")));
     }
 
-    function siteHeader(site, nav) {
+    function siteHeader(site, nav, noSub) {  // noSub: bez rozbalených podmenu (náhled celého webu)
       return h("header", { className: "site-header" },
         h("div", { className: "container header-top" },
           h("a", { className: "brand", href: "#" },
@@ -223,11 +232,13 @@
             h("span", { className: "brand-text" }, h("strong", {}, site.name), site.tagline ? h("small", {}, site.tagline) : null)),
           h("div", { className: "header-contact" },
             h("span", {}, site.headerAddress), h("a", { href: "#" }, site.phoneOffice), h("a", { href: "#" }, site.email)),
-          h("a", { className: "btn header-btn", href: "#" }, "EduPage")),
+          h("div", { className: "header-btns" },
+            h("a", { className: "btn btn-edu header-btn", href: "#" }, "EduPage"),
+            h("a", { className: "btn header-btn", href: "#" }, "Strava"))),
         nav ? h("nav", { className: "main-nav" },
           h("div", { className: "container nav-inner" },
             h("ul", { className: "menu" }, (nav.menu || []).map((item, i) => h("li", { key: i, className: item.children && item.children.length ? "has-sub" : "" },
-              h("a", { href: "#" }, item.title), item.children && item.children.length
+              h("a", { href: "#" }, item.title), !noSub && item.children && item.children.length
                 ? h("ul", { className: "submenu" }, item.children.map((c, j) => h("li", { key: j }, h("a", { href: "#", title: c.url }, c.title)))) : null))))) : null);
     }
 
@@ -238,7 +249,11 @@
             h("ul", { className: "footer-links" }, ((nav && nav.footer) || []).map((it, i) => h("li", { key: i }, h("a", { href: "#" }, it.title))))),
           h("div", {}, h("h2", { className: "footer-title" }, "Kontaktujte nás"),
             h("p", {}, site.street, h("br"), site.city),
-            h("p", {}, "Ředitel: ", h("a", { href: "#" }, site.phoneDirector), h("br"), "Kancelář: ", h("a", { href: "#" }, site.phoneOffice), h("br"), h("a", { href: "#" }, site.email))),
+            h("p", {}, "Ředitel: ", h("a", { href: "#" }, site.phoneDirector), h("br"), "Kancelář: ", h("a", { href: "#" }, site.phoneOffice), h("br"), h("a", { href: "#" }, site.email)),
+            h("p", { className: "footer-ext" },
+              h("a", { className: "btn btn-edu", href: "#" }, "EduPage"), " ",
+              h("a", { className: "btn", href: "#" }, "Strava"), " ",
+              h("a", { className: "footer-link-ext", href: "#" }, "Městská část Praha 5"))),
           h("div", {}, h("h2", { className: "footer-title" }, "Zvonění"),
             h("table", { className: "hours hours-footer" }, h("tbody", {}, (site.zvoneni || []).map((r, i) => h("tr", { key: i }, h("th", {}, r.hodina), h("td", {}, r.cas))))))),
         h("div", { className: "container footer-bottom" }, html(site.footerNote || "", "p")));
@@ -353,6 +368,7 @@
         slug, current: true, date: iso(d.date), title: d.title || "", card_title: d.card_title, card_date: d.card_date,
         card_meta: d.card_meta, date_label: d.date_label, perex: d.perex, excerpt: excerpt(d.body), image: d.image,
         homepage: d.homepage || "auto", ph: (published.find((p) => p.slug === slug) || {}).ph || "ph-a",
+        url: "/aktuality/" + slug + "/", termin: d.termin && d.termin.date ? d.termin : null,
       };
       const before = homeNewsOrder(published, count);
       const after = homeNewsOrder([...published.filter((p) => p.slug !== slug), me], count);
@@ -372,11 +388,17 @@
       }
 
       const date = d.date_label || cz(d.date);
+      const site = data.site || {};
+      const others = published.filter((p) => p.slug !== slug);
+      const items = upcomingDates(mergeTerminy(data.terminyManual, [...others, me]), data.today);
       return h("div", {},
-        bar("Úvodní stránka", "sekce Aktuality – takto ji uvidí návštěvníci po uložení"),
+        bar("Úvodní stránka", "celý web – takto ho uvidí návštěvníci po uložení"),
         status,
-        newsSection(after, (data.home || {}).sections, getAsset),
+        siteHeader(site, data.navigation, true),
+        ...homeSections(data.home || {}, site, after, items, getAsset),
+        siteFooter(site, data.navigation),
         bar("Stránka článku", "/aktuality/" + (slug === "__novy__" ? "adresa-z-nadpisu" : slug) + "/"),
+        siteHeader(site, data.navigation, true),
         pageHead(d.title || "(bez nadpisu)", ["Úvod", "Aktuality"], null, null),
         h("div", { className: "container page-layout no-sidebar" },
           h("div", { className: "prose" },
@@ -384,7 +406,8 @@
               date ? h("p", { className: "article-date" }, h("time", {}, date)) : null,
               d.image ? h("p", {}, h("img", { src: withBase(getAsset(d.image)), alt: d.image_alt || d.title || "" })) : null,
               widgetFor("body"),
-              d.pdf ? html(renderBlocks([{ type: "pdf", pdf: pdfAssets(d.pdf, getAsset), alt: d.pdf_alt || d.title }], md)) : null))));
+              d.pdf ? html(renderBlocks([{ type: "pdf", pdf: pdfAssets(d.pdf, getAsset), alt: d.pdf_alt || d.title }], md)) : null))),
+        siteFooter(site, data.navigation));
     });
 
     // ---------- STRÁNKA (bloky) ----------
@@ -399,23 +422,18 @@
         h("div", { className: "container page-layout no-sidebar" }, html(body, "div", { className: "prose" })));
     });
 
-    // ---------- NASTAVENÍ → Úvodní stránka ----------
-    const HomePreview = withData(({ entry, getAsset }, data) => {
-      const home = toJS(entry.get("data")) || {};
-      const site = data.site || {};
+    function homeSections(home, site, news, items, getAsset) {
       const sx = home.sections || {};
-      const items = upcomingDates(data.terminy, data.today);
       const hero = home.hero || {};
       const about = home.about || {};
-      return h("div", {},
-        bar("Úvodní stránka", "celá stránka tak, jak ji uvidí návštěvníci"),
+      return [
         h("section", { className: "hero", style: hero.image ? { "--hero-img": cssUrl(getAsset(hero.image)) } : undefined },
           h("div", { className: "container hero-inner" }, h("h1", {}, hero.title), h("p", {}, hero.text), h("a", { className: "btn", href: "#" }, hero.button))),
         h("section", { className: "tiles-band" },
           h("div", { className: "container tiles" }, (home.tiles || []).map((t, i) =>
             h("a", { key: i, className: "tile tile-" + (i + 1), href: "#", style: t.image ? { backgroundImage: cssUrl(getAsset(t.image)) } : undefined },
               h("span", { className: "tile-caption" }, t.title))))),
-        newsSection(homeNewsOrder(data.posts || [], data.homeNewsCount), sx),
+        newsSection(news, sx, getAsset),
         h("section", { className: "section section-alt", id: "o-skole" },
           h("div", { className: "container" }, h("div", { className: "feature" },
             h("div", { className: "feature-media" }, h("img", { className: "feature-logo", src: withBase(site.logo), alt: site.logoAlt })),
@@ -424,19 +442,20 @@
               h("ul", { className: "check-list" }, (about.points || []).map((p, i) => h("li", { key: i }, p))),
               h("a", { className: "btn", href: "#" }, about.button))))),
         datesSection(items, sx),
-        contactBand(site, sx));
+        contactBand(site, sx)];
+    }
+
+    // ---------- NASTAVENÍ → Úvodní stránka ----------
+    const HomePreview = withData(({ entry, getAsset }, data) => {
+      const home = toJS(entry.get("data")) || {};
+      return h("div", {},
+        bar("Úvodní stránka", "celá stránka tak, jak ji uvidí návštěvníci"),
+        ...homeSections(home, data.site || {}, homeNewsOrder(data.posts || [], data.homeNewsCount), upcomingDates(data.terminy, data.today), getAsset));
     });
 
     // ---------- NASTAVENÍ → Nejbližší termíny ----------
     const TerminyPreview = withData(({ entry }, data) => {
-      // + termíny z článků (pole „Termín akce“), které ruční termín ještě neodkazuje – jako lib/terminy.js
-      const samePage = (u) => String(u || "").replace(/[?#].*$/, "").replace(/\/?$/, "/");
-      const own = (toJS(entry.getIn(["data", "terminy"])) || []).filter(Boolean)
-        .map((t) => (t.url || !t.article ? t : { ...t, url: "/aktuality/" + t.article + "/" }));
-      const linked = new Set(own.filter((t) => t.url).map((t) => samePage(t.url)));
-      const list = [...own, ...(data.posts || []).filter((p) => p.termin && !linked.has(samePage(p.url)))
-        .map((p) => ({ ...p.termin, title: p.termin.title || p.title, url: p.url }))];
-      const items = upcomingDates(list, data.today);
+      const items = upcomingDates(mergeTerminy(toJS(entry.getIn(["data", "terminy"])), data.posts), data.today);
       const past = items.filter((t) => t.past);
       const sx = (data.home || {}).sections || {};
       return h("div", {},
