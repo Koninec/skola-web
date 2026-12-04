@@ -339,6 +339,7 @@ a:hover { color: var(--accent-hover); }
   flex-direction: column;
   background: var(--black);
   color: #ccc;
+  overflow-wrap: anywhere; /* dlouhé slovo z CMS jinak roztáhne sloupec mřížky */
   transition: opacity .3s var(--ease);
 }
 .card:hover { opacity: .8; }
