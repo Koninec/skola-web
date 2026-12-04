@@ -104,6 +104,7 @@
 }
 @media (min-width: 64em) {
   .v-b .news-grid { grid-template-columns: repeat(3, 1fr); }
+  .v-b .card, .v-c .card { aspect-ratio: auto; } /* návrhy B a C mají vlastní rozložení karet */
   .v-b .card-featured { grid-column: span 2; grid-row: auto; }
   .v-b .card-featured .card-img { aspect-ratio: 16 / 9; min-height: 0; }
 }

@@ -212,7 +212,7 @@ collections:
   - name: "aktuality"
     label: "Aktuality"
     label_singular: "Aktualita"
-    description: "Novinky a pozvánky. Na úvodní stránce je 5 karet: nejdřív připnuté, pak nejnovější (pole „Úvodní stránka“ u článku)."
+    description: "Novinky a pozvánky. Na úvodní stránce jsou 3 karty: nejdřív připnuté, pak nejnovější (pole „Úvodní stránka“ u článku)."
     folder: "cms-static/src/aktuality"
     extension: "md"
     format: "frontmatter"
@@ -240,10 +240,10 @@ collections:
         required: false
         default: "auto"
         options:
-          - { label: "Automaticky – když patří mezi 5 nejnovějších", value: "auto" }
+          - { label: "Automaticky – když patří mezi 3 nejnovější", value: "auto" }
           - { label: "Připnout – vždy ukázat na úvodní stránce (nahoře)", value: "pin" }
           - { label: "Skrýt – jen ve výpisu Aktuality, ne na úvodní stránce", value: "hide" }
-        hint: "Na úvodní stránce je 5 karet: nejdřív připnuté články, pak nejnovější. Náhled vpravo ukazuje, kde se článek objeví. Připnutí po akci zase zrušte."
+        hint: "Na úvodní stránce jsou 3 karty: nejdřív připnuté články, pak nejnovější. Náhled vpravo ukazuje, kde se článek objeví. Připnutí po akci zase zrušte."
       - label: "Vlastní text data"
         name: "date_label"
         widget: "string"
