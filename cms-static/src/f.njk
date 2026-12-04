@@ -87,7 +87,7 @@ fonts: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&
         {%- for post in collections.homeNews %}
         {%- set d = post.data %}
         <li>
-          <img src="{{ d.thumb or navrhy.ph[post.fileSlug | phFor] }}" alt="">
+          <img src="{{ d.thumb or navrhy.ph[post.fileSlug | phFor] }}" alt=""{% if d.thumbFit %} style="object-position: {{ d.thumbFit.pos }}"{% endif %}>
           <div>
             <a href="{{ post.url }}">{{ d.card_title or d.title }}</a>
             <time class="muted" datetime="{{ post.date | date('iso') }}">{{ d.card_date or d.date_label or (post.date | date) }}</time>

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { HtmlBasePlugin } from "@11ty/eleventy";
-import { renderBlocks, headingAnchors } from "./lib/blocks.js";
+import { renderBlocks, headingAnchors, coverFit } from "./lib/blocks.js";
 import { mergeTerminy } from "./lib/terminy.js";
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen",
   "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
@@ -560,6 +560,7 @@ export default function (eleventyConfig) {
     perex: p.data.perex || "",
     excerpt: (() => { try { return excerptText(p.content, 200); } catch { return ""; } })(),
     image: p.data.thumb || "",
+    thumbFit: coverFit(p.data.image, p.data.pdf),
     homepage: p.data.homepage || "auto",
     termin: p.data.termin && p.data.termin.date ? p.data.termin : null,
     ph: phFor(p.page.fileSlug),

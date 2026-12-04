@@ -161,7 +161,10 @@ objeví zhruba do minuty.
 
 U aktuality jde pod náhledem strany zaškrtnout **Náhled článku**: ta strana se pak použije jako obrázek
 na kartě článku (úvodní stránka) a při sdílení. Vybrat jde jen jedna strana; vyplněný *Obrázek* má přednost.
-Hodnota v souboru: `pdf.cover` (adresa obrázku strany), na webu ji vybírá `thumb` v `src/aktuality/aktuality.11tydata.js`.
+Pod zaškrtnutou stranou je **Výřez náhledu**: tažením myší posunete, která část strany bude na kartě vidět
+(rámeček pro počítač i mobil), posuvníkem **Přiblížení** stranu zvětšíte, **Na střed** vrátí výchozí stav.
+Hodnota v souboru: `pdf.cover` (adresa obrázku strany), `cover_x`, `cover_y` (posun v %) a `cover_zoom`;
+na webu je vybírá `thumb` a `thumbFit` v `src/aktuality/aktuality.11tydata.js` (`coverFit` v `lib/blocks.js`).
 
 Jak to funguje: převod dělá prohlížeč redaktora (pdf.js z CDN, `src/admin/index.html` → widget
 `pdf_obrazky`), PDF i obrázky se uloží do knihovny médií (`/assets/uploads/`) spolu s článkem. Sestavení
