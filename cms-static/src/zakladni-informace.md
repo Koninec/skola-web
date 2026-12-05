@@ -28,9 +28,12 @@ blocks:
   - type: checklist
     items:
       - Výuka probíhá v menších třídních kolektivech maximálně 24 žáků.
-      - Vzdělávání je realizováno moderními metodami a formami práce s žáky.
-      - Výuka angličtiny od první třídy, pro žáky se zájmem o anglický jazyk
-        možnost zapojení do školního kroužku Angličtina s rodilým mluvčím
+      - Vzdělávání je realizováno moderními metodami jako jsou např. činnostní a
+        herní učení, badatelská a projektová výuka. V souvislosti je rozvíjena
+        schopnost komunikovat a spolupracovat.
+      - Výuka angličtiny je zařazena od první třídy. Pro žáky se zájmem o
+        anglický jazyk možnost zapojení do školního kroužku Angličtina s rodilým
+        mluvčím
       - Při výuce jsou využívány digitální technologie.
   - type: text
     body: "## Vedení školy"
