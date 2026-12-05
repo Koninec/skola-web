@@ -15,23 +15,23 @@ blocks:
       ## O škole
 
 
-      Jsme malá prvostupňová základní škola s rodinnou atmosférou. Pro všechny naše žáky, jejich rodiče i zaměstnance se snažíme vytvářet podporující a bezpečné prostředí. Vzdělávání vnímáme jako společný proces a proto se snažíme o úzkou spolupráci mezi školou a rodinami. Chceme, aby naše škola byla místem, kde se každý cítí vítán a kde se vzájemně podporujeme v růstu. Chceme, aby každý žák byl vidět, byl slyšet a měl prostor k rozvoji na úroveň osobního maxima. Vzdělávání uskutečňujeme podle školního vzdělávacího programu 
+      Jsme malá prvostupňová základní škola se školní družinou s rodinnou atmosférou. Pro všechny naše žáky, jejich rodiče i zaměstnance se snažíme vytvářet podporující a bezpečné prostředí. Vzdělávání vnímáme jako společný proces a proto se snažíme o úzkou spolupráci mezi školou a rodinami. Chceme, aby naše škola byla místem, kde se každý cítí vítán a kde se vzájemně podporujeme v růstu. Chceme, aby každý žák byl vidět, byl slyšet a měl prostor k rozvoji na úroveň osobního maxima. Vzdělávání uskutečňujeme podle školního vzdělávacího programu 
 
 
       ### **SMART START - učíme, podporujeme rosteme**
 
 
-      Od počátku rozvíjíme čtenářskou a pisatelskou a logicko-matematickou gramotnost žáků s cílem vytvořit široký soubor znalostí, dovedností, postojů a hodnot jako kvalitní základ pro další vzdělávání a zvládnutí rozmanitých životních situací. Ve výuce účelně využíváme získané gramotnosti pro rozvíjení kompetence k učení a k řešení problémů, kompetence komunikační a digitální. Rodinný charakter školy a fungující školní komunita efektivně podporují rozvoj kompetence osobnostní a sociální, kompetence k občanství a udržitelnosti a kompetence kulturní. Pravidelné projektové akce a pobyty v přírodě napomáhají u žáků vytvářet pozitivní vztah k přídě a životnímu prostředí, k pohybu, sportu a zdravému životnímu stylu.
+      Od počátku rozvíjíme čtenářskou a pisatelskou a logicko-matematickou gramotnost žáků s cílem vytvořit široký soubor znalostí, dovedností, postojů a hodnot jako kvalitní základ pro další vzdělávání a zvládnutí rozmanitých životních situací. Ve výuce účelně využíváme získané gramotnosti pro rozvíjení kompetence k učení a k řešení problémů, kompetence komunikační a digitální. Rodinný charakter školy a fungující školní komunita efektivně podporují rozvoj kompetence osobnostní a sociální, kompetence k občanství a udržitelnosti a kompetence kulturní. Pravidelné projektové akce a pobyty v přírodě napomáhají u žáků vytvářet pozitivní vztah k přídě a životnímu prostředí, k pohybu, sportu a zdravému životnímu stylu. Na vzdělávání v základní škole navazují činnosti ve školní družině, kde jsou žákům nabízeny jak řízené, tak i spontánní volnočasové aktivity. V rámci školní družiny se mají žáci příležitost zapojit do různých sportovních, uměleckých a činnostně zaměřených kroužků školy nebo kroužků zajišťovaných ověřenými externími subjekty. 
 
 
-      Jsme škola, která pečuje o svoji komunitu. Organizujeme různé akce a projekty, které spojují žáky, jejich rodiče a pedagogické i další zaměstnance školy. Společně tvoříme bezpečné, příjemné a inspirativní prostředí, kde mají všechny děti možnost růst, učit se a objevovat svět kolem sebe. Hrdě se hlásíme k našim hodnotám, které zahrnují respekt, spolupráci a radost z učení.
+      Škola pečuje o svoji komunitu. Organizujeme různé akce a projekty, které spojují žáky, jejich rodiče a pedagogické i další zaměstnance školy. Společně tvoříme bezpečné, příjemné a inspirativní prostředí, kde mají všechny děti možnost růst, učit se a objevovat svět kolem sebe. Hrdě se hlásíme k našim hodnotám, které zahrnují respekt, spolupráci a radost z učení.
   - type: checklist
     items:
-      - Výuka probíhá v menších třídních kolektivech.
+      - Výuka probíhá v menších třídních kolektivech maximálně 24 žáků.
       - Vzdělávání je realizováno moderními metodami a formami práce s žáky.
-      - Každá třída vyjíždí jednou za rok na školu v přírodě. Výuka angličtiny
-        od první třídy, pro žáky se zájmem o anglický jazyk možnost zapojení do
-        školního kroužku Angličtina s rodilým mluvčím
+      - Výuka angličtiny od první třídy, pro žáky se zájmem o anglický jazyk
+        možnost zapojení do školního kroužku Angličtina s rodilým mluvčím
+      - Při výuce jsou využívány digitální technologie.
   - type: text
     body: "## Vedení školy"
   - type: table
