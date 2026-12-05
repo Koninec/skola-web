@@ -19,6 +19,9 @@ blocks:
 
 
       ### **SMART START - učíme, podporujeme rosteme**
+
+
+      Od počátku rozvíjíme čtenářskou a pisatelskou a logicko-matematickou gramotnost žáků s cílem vytvořit široký soubor znalostí, dovedností, postojů a hodnot jako kvalitní základ pro další vzdělávání a zvládnutí rozmanitých životních situací. Ve výuce účelně využíváme získané gramotnosti pro rozvíjení kompetence k učení a k řešení problémů, kompetence komunikační a digitální. Rodinný charakter školy a fungující školní komunita efektivně podporují rozvoj kompetence osobnostní a sociální, kompetence k občanství a udržitelnosti a kompetence kulturní.
   - type: checklist
     items:
       - Od I. tříd povinná výuka Aj.
