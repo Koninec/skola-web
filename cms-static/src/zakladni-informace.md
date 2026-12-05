@@ -41,8 +41,8 @@ blocks:
         obsahy tematicky propojujeme, někdy i s přesahem do činností školní
         družiny a tím ukazujeme a dokládáme souvislosti mezi výukou a činnostmi
         ve škole a reálným životem.
-      - 5.	Respektujeme individuální potřeby a schopnosti žáků, v případě
-        potřeby poskytujeme žákům podporu.
+      - Respektujeme individuální potřeby a schopnosti žáků, v případě potřeby
+        poskytujeme žákům podporu.
       - Věnujeme se i sociálnímu a emocionálnímu učení, rozvíjíme dovedností
         jako jsou empatie a seberegulace, s ohledem na věková specifika
         podporujeme osobnostní rozvoj žáků.
