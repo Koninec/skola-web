@@ -15,15 +15,10 @@ blocks:
       ## O škole
 
 
-      Jsme malá prvostupňová základní škola s rodinnou atmosférou. Pro všechny naše žáky, jejich rodiče i zaměstnance se snažíme vytvářet podporující a bezpečné prostředí. Vzdělávání vnímáme jako společný proces a proto se snažíme o úzkou spolupráci mezi školou a rodinami. Chceme, aby naše škola byla místem, kde se každý cítí vítán a kde se vzájemně podporujeme v růstu. Chceme, aby každý žák byl vidět, byl slyšet a měl prostor k rozvoji na úroveň osobního maxima.
+      Jsme malá prvostupňová základní škola s rodinnou atmosférou. Pro všechny naše žáky, jejich rodiče i zaměstnance se snažíme vytvářet podporující a bezpečné prostředí. Vzdělávání vnímáme jako společný proces a proto se snažíme o úzkou spolupráci mezi školou a rodinami. Chceme, aby naše škola byla místem, kde se každý cítí vítán a kde se vzájemně podporujeme v růstu. Chceme, aby každý žák byl vidět, byl slyšet a měl prostor k rozvoji na úroveň osobního maxima. Vzdělávání uskutečňujeme podle školního vzdělávacího programu 
 
 
-
-
-      ## Hlavní motto školy „Dobrý začátek vede k dobrému konci“
-
-
-      Vyučování probíhá podle vzdělávacího programu „Dobrý začátek vede k dobrému konci“. Všechny směry výchovně vzdělávací práce jsou zajištěny stálými, kvalifikovanými a zkušenými pedagogy. Máme stabilní, plně aprobovaný učitelský sbor. Od 1. 1. 2000 jsme v právní subjektivitě. Ve škole probíhá logopedická náprava. Učitelé úzce spolupracují s Obvodní pedagogicko-psychologickou poradnou v Praze 5 a Mgr. Eliškou Smolkovou, která pravidelně dochází na konzultace s p. učitelkami popř. s rodiči.
+      ### **SMART START - učíme, podporujeme rosteme**
   - type: checklist
     items:
       - Od I. tříd povinná výuka Aj.
