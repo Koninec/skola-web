@@ -33,6 +33,15 @@
     .tg tr.tg-head .tg-view { font-weight: 700; }
     .tg-view a, .tg-line-view a { color: #3a69c7; text-decoration: underline; }
     .tg-line-view { font: 13px/1.4 system-ui, sans-serif; margin-top: 6px; color: #313d3e; }
+    .tg-chip { display: inline-block; background: #e8effc; color: #1e3a8a; border: 1px solid #c3d3f5; border-radius: 10px; padding: 0 7px; line-height: 1.5; font-size: .92em; }
+    .tg-chip::before { content: "📇 "; font-size: .85em; }
+    .tg-sel { width: 100%; min-width: 150px; border: 0; padding: 6px 4px; font: 14px/1.3 system-ui, sans-serif; background: #f3f7fe; color: #1e3a8a; cursor: pointer; }
+    .tg-sel:focus { outline: 2px solid #3a69c7; outline-offset: -2px; }
+    .tg-btn.tg-pick { padding: 5px 6px; max-width: 210px; color: #1e3a8a; }
+    .tg-line { position: relative; }
+    .tg-line input.tg-fmt { color: transparent !important; }
+    .tg-line-over > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tg-line-over { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 20px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
     .tg-line-view > span:first-child { color: #798291; }
     .tg-btn.tg-main { padding: 7px 12px; font-weight: 600; color: #3a69c7; }
   </style>
@@ -461,6 +470,41 @@
     // Pole „Obsah tabulky“ (config.yml: widget: tabulka) – mřížka jako v Excelu: každá buňka je
     // samostatné políčko, řádky a sloupce se přidávají tlačítky, vložení z Excelu/Wordu tabulku rozšíří.
     // Ukládá se dál jako text „| a | b |“ (řádek = řádek tabulky), takže web (lib/blocks.js) se nemění.
+    // ---------- ÚDAJE Z KONTAKTŮ ({{ site.x }}) ----------
+    // Redaktor kód nevidí: v tabulce vybírá údaj z nabídky, jinde vidí štítek s hodnotou (mimo psaní).
+    // Na webu se kód nahradí hodnotou z Nastavení → Kontakty (eleventy.config.js), takže změna je na jednom místě.
+    const SITE_RE = /\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(tel|odkaz|radky|seznam)\s*)?\}\}/g;
+    const ONLY_SITE = /^\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(?:tel|odkaz)\s*)?\}\}$/;
+    let SITE = { list: [], values: {} };
+    const siteReady = Promise.all([
+      fetch("./config.yml", { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
+      loadData(),
+    ]).then(([yml, data]) => {
+      const values = (data && data.site) || {};
+      // pole kolekce Nastavení → Kontakty a údaje školy („label: …, name: …“)
+      const part = (yml.split('\n      - name: "site"')[1] || "").split("\n      - name: ")[0];
+      const list = [...part.matchAll(/label: "([^"]+)", name: "([A-Za-z0-9_]+)"/g)]
+        .map(([, label, key]) => ({ key, label }))
+        .filter(({ key }) => typeof values[key] === "string" && values[key] && !/^url$|Url$|^logo|^tagline$|^headerAddress$|^footerNote$/.test(key));
+      SITE = { list, values };
+    });
+    const siteLabel = (key) => (SITE.list.find((x) => x.key === key) || {}).label || key;
+    const siteCode = (key) => `{{ site.${key}${/^(phone|email)/.test(key) ? " | odkaz" : ""} }}`;
+    // kód → štítek s hodnotou (HTML); „| tel“ je uvnitř adresy odkazu, tam jen hodnota
+    const siteChips = (v) => String(v).replace(SITE_RE, (m, key, filter) => {
+      const val = SITE.values[key];
+      if (filter === "tel") return val ? telHref(val) : m;
+      if (filter === "radky" || filter === "seznam") return `<span class="tg-chip">${esc(siteLabel(key))}</span>`;
+      return `<span class="tg-chip" title="Automaticky z Nastavení → Kontakty: ${esc(siteLabel(key))}. Měňte tam.">${esc(val || siteLabel(key))}</span>`;
+    });
+    const hasCode = (v) => /\{\{/.test(v);
+    // komponenta se po načtení údajů překreslí (štítky, nabídka)
+    const withSite = (cls) => ({
+      ...cls,
+      componentDidMount() { this.alive = true; siteReady.then(() => this.alive && this.forceUpdate()); },
+      componentWillUnmount() { this.alive = false; },
+    });
+
     // ---------- FORMÁTOVÁNÍ V JEDNOŘÁDKOVÝCH POLÍCH (tabulka, „radek“) ----------
     // Tlačítka B / I / a / Odkaz obalí vybraný text (bez výběru celé pole); znovu stejné tlačítko formát zruší.
     // Markdown pro pole, která web převádí z Markdownu; HTML pro pole vkládaná na web jako HTML (field html: true).
@@ -470,6 +514,11 @@
     };
     // → { value, sel } (sel = nový výběr [od, do])
     const fmtApply = (kind, mode, v, s, e) => {
+      if (kind.startsWith("site:")) {
+        // mezera od okolního textu, ať se údaj nespojí se slovem
+        const code = (s > 0 && /\S/.test(v[s - 1]) ? " " : "") + siteCode(kind.slice(5)) + (e < v.length && /\S/.test(v[e]) ? " " : "");
+        return { value: v.slice(0, s) + code + v.slice(e), sel: [s + code.length, s + code.length] };
+      }
       const [a, b] = s === e ? [0, v.length] : [s, e];
       const inner = v.slice(a, b);
       if (kind === "link") {
@@ -489,8 +538,8 @@
       }
       return { value: v.slice(0, a) + open + inner + close + v.slice(b), sel: [a, b + open.length + close.length] };
     };
-    const fmtHtml = (mode, v) => (mode === "html" ? v : md.renderInline(v));
-    const hasFmt = (v) => /[*_[<]/.test(v);
+    const fmtHtml = (mode, v) => (mode === "html" ? siteChips(v) : md.renderInline(siteChips(v)));
+    const hasFmt = (v) => /[*_[<{]/.test(v);
     // Lišta tlačítek; mousedown nebere kurzor z pole, takže výběr zůstane
     const fmtTools = (onClick, tip) => {
       const tool = (kind, label, title, style) => h("button", { type: "button", className: "tg-btn tg-tool", title, "aria-label": title, style,
@@ -500,11 +549,17 @@
         tool("italic", "I", "Kurzíva", { fontStyle: "italic", fontFamily: "Georgia, serif" }),
         tool("small", "a", "Menší písmo", { fontSize: 11 }),
         tool("link", "🔗 Odkaz", "Vložit odkaz"),
+        h("select", { className: "tg-btn tg-tool tg-pick", value: "", "aria-label": "Vložit údaj z kontaktů",
+          title: "Telefon, e-mail nebo adresa z Nastavení → Kontakty – na webu se vždy ukáže aktuální hodnota",
+          onChange: (e) => { const k = e.target.value; e.target.value = ""; if (k) onClick("site:" + k); } },
+          h("option", { value: "" }, "📇 Údaj z kontaktů…"),
+          SITE.list.map((x) => h("option", { key: x.key, value: x.key }, `${x.label}: ${SITE.values[x.key]}`))),
         tip ? h("span", { className: "tg-tip" }, tip) : null);
     };
 
     // Jednořádkové pole s formátováním (config.yml: widget: radek; html: true = ukládá HTML místo Markdownu)
-    const LineControl = createClass({
+    const LineControl = createClass(withSite({
+      getInitialState() { return { focus: false }; },
       mode() { return this.props.field && this.props.field.get("html") ? "html" : "md"; },
       act(kind) {
         const el = this.input; if (!el) return;
@@ -517,14 +572,19 @@
         const v = String(this.props.value || "");
         return h("div", {},
           fmtTools((k) => this.act(k), "Označte text a klikněte na tlačítko."),
-          h("input", { id: this.props.forID, type: "text", className: this.props.classNameWrapper, value: v, ref: (el) => (this.input = el),
-            onChange: (e) => this.props.onChange(e.target.value),
-            onFocus: () => this.props.setActiveStyle && this.props.setActiveStyle(),
-            onBlur: () => this.props.setInactiveStyle && this.props.setInactiveStyle() }),
-          hasFmt(v) ? h("div", { className: "tg-line-view" }, h("span", {}, "Na webu: "),
+          h("div", { className: "tg-line" },
+            h("input", { id: this.props.forID, type: "text", value: v, ref: (el) => (this.input = el),
+              className: this.props.classNameWrapper + (hasCode(v) && !this.state.focus ? " tg-fmt" : ""),
+              onChange: (e) => this.props.onChange(e.target.value),
+              onFocus: () => { this.setState({ focus: true }); this.props.setActiveStyle && this.props.setActiveStyle(); },
+              onBlur: () => { this.setState({ focus: false }); this.props.setInactiveStyle && this.props.setInactiveStyle(); } }),
+            hasCode(v) && !this.state.focus
+              ? h("div", { className: "tg-line-over", "aria-hidden": true },
+                h("span", { dangerouslySetInnerHTML: { __html: fmtHtml(this.mode(), v) } })) : null),
+          hasFmt(v) && this.state.focus ? h("div", { className: "tg-line-view" }, h("span", {}, "Na webu: "),
             h("span", { dangerouslySetInnerHTML: { __html: fmtHtml(this.mode(), v) } })) : null);
       },
-    });
+    }));
     CMS.registerWidget("radek", LineControl);
 
     const MAILTO_CELL = /^\[([^\]]+)\]\(mailto:([^)]+)\)$/;
@@ -541,7 +601,7 @@
     const gridText = (grid) => (grid.some((r) => r.some((c) => c.trim()))
       ? grid.map((r) => "| " + r.map((c) => c.replace(PIPE, "/").replace(/[ \t\r\n]+/g, " ").trim()).join(" | ") + " |").join("\n")
       : "");
-    const TableGridControl = createClass({
+    const TableGridControl = createClass(withSite({
       getInitialState() { return { grid: gridFrom(this.props.value), focus: null }; },
       // Formát textu v buňce, kde naposledy stál kurzor (sdílené fmtApply)
       act(kind) {
@@ -557,13 +617,29 @@
           if (el) { el.focus(); el.setSelectionRange(sel[0], sel[1]); }
         });
       },
+      // buňka, která je jen údaj z kontaktů: nabídka s popisky a hodnotami (bez kódu)
+      sitePick(v, r, c) {
+        const key = ONLY_SITE.exec(v)[1];
+        const known = SITE.list.some((x) => x.key === key);
+        return h("select", { className: "tg-sel", value: key, "data-r": r, "data-c": c,
+          "aria-label": `${r + 1}. řádek, ${c + 1}. sloupec – údaj z kontaktů`,
+          title: "Automaticky z Nastavení → Kontakty – na webu se vždy ukáže aktuální hodnota",
+          onChange: (e) => {
+            const k = e.target.value;
+            const g = this.state.grid.map((row, i) => (i === r ? row.map((x, j) => (j === c ? (k ? siteCode(k) : "") : x)) : row));
+            this.update(g, k ? null : [r, c]);  // „vlastní text“ → prázdná buňka s kurzorem
+          } },
+          known ? null : h("option", { value: key }, "📇 " + siteLabel(key)),
+          SITE.list.map((x) => h("option", { key: x.key, value: x.key }, `📇 ${SITE.values[x.key]} – ${x.label}`)),
+          h("option", { value: "" }, "✎ Napsat vlastní text"));
+      },
       remember(e, r, c) { this.last = { r, c, s: e.target.selectionStart, e: e.target.selectionEnd }; },
       update(grid, focus) {
         this.setState({ grid });
         this.props.onChange(gridText(grid));
         if (focus) setTimeout(() => {
           const el = this.root && this.root.querySelector(`input[data-r="${focus[0]}"][data-c="${focus[1]}"]`);
-          el && el.focus();
+          if (el) { el.focus(); this.last = { r: focus[0], c: focus[1], s: 0, e: 0 }; }
         });
       },
       setCell(r, c, v) { if (/	/.test(v)) return this.spread(v, r, c); this.update(this.state.grid.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row))); },
@@ -625,7 +701,7 @@
                   grid[0].length > 1 ? btn("✕", `Smazat ${c + 1}. sloupec`, () => this.removeCol(c)) : null)),
                 h("th", {}))),
               h("tbody", {}, grid.map((row, r) => h("tr", { key: r, className: r === 0 ? "tg-head" : "" },
-                row.map((v, c) => h("td", { key: c, className: "tg-cell" }, h("input", {
+                row.map((v, c) => h("td", { key: c, className: "tg-cell" }, ONLY_SITE.test(v) ? this.sitePick(v, r, c) : h("input", {
                   className: hasFmt(v) && this.state.focus !== r + ":" + c ? "tg-fmt" : "",
                   onSelect: (e) => this.remember(e, r, c), onKeyUp: (e) => this.remember(e, r, c), onMouseUp: (e) => this.remember(e, r, c),
                   id: r === 0 && c === 0 ? this.props.forID : undefined, type: "text", value: v, "data-r": r, "data-c": c,
@@ -635,8 +711,8 @@
                   onFocus: (e) => { this.remember(e, r, c); this.setState({ focus: r + ":" + c }); this.props.setActiveStyle && this.props.setActiveStyle(); },
                   onBlur: () => { this.setState({ focus: null }); this.props.setInactiveStyle && this.props.setInactiveStyle(); } }),
                   // naformátovaný vzhled buňky, když v ní nepíšete (tučně, odkaz…)
-                  hasFmt(v) && this.state.focus !== r + ":" + c
-                    ? h("div", { className: "tg-view", "aria-hidden": true, dangerouslySetInnerHTML: { __html: md.renderInline(v) } }) : null)),
+                  hasFmt(v) && !ONLY_SITE.test(v) && this.state.focus !== r + ":" + c
+                    ? h("div", { className: "tg-view", "aria-hidden": true, dangerouslySetInnerHTML: { __html: md.renderInline(siteChips(v)) } }) : null)),
                 h("td", { className: "tg-actions" },
                   btn("↑", `Posunout ${r + 1}. řádek nahoru`, () => this.moveRow(r, -1)),
                   btn("↓", `Posunout ${r + 1}. řádek dolů`, () => this.moveRow(r, 1)),
@@ -646,7 +722,7 @@
             btn("+ Přidat řádek", "Přidat řádek na konec", () => this.addRow(grid.length), "tg-main"),
             btn("+ Přidat sloupec", "Přidat sloupec vpravo", () => this.addCol(), "tg-main")));
       },
-    });
+    }));
     CMS.registerWidget("tabulka", TableGridControl);
 
     // ---------- AKTUALITA ----------
