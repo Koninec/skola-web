@@ -18,7 +18,7 @@ blocks:
       Jsme malá prvostupňová základní škola se školní družinou s rodinnou atmosférou. Pro všechny naše žáky, jejich rodiče i zaměstnance se snažíme vytvářet podporující a bezpečné prostředí. Vzdělávání vnímáme jako společný proces a proto se snažíme o úzkou spolupráci mezi školou a rodinami. Chceme, aby naše škola byla místem, kde se každý cítí vítán a kde se vzájemně podporujeme v růstu. Chceme, aby každý žák byl vidět, byl slyšet a měl prostor k rozvoji na úroveň osobního maxima. Vzdělávání uskutečňujeme podle školního vzdělávacího programu 
 
 
-      ### **SMART START - učíme, podporujeme rosteme**
+      ## SMART START - učíme, podporujeme, rosteme
 
 
       Od počátku rozvíjíme čtenářskou a pisatelskou a logicko-matematickou gramotnost žáků s cílem vytvořit široký soubor znalostí, dovedností, postojů a hodnot jako kvalitní základ pro další vzdělávání a zvládnutí rozmanitých životních situací. Ve výuce účelně využíváme získané gramotnosti pro rozvíjení kompetence k učení a k řešení problémů, kompetence komunikační a digitální. Rodinný charakter školy a fungující školní komunita efektivně podporují rozvoj kompetence osobnostní a sociální, kompetence k občanství a udržitelnosti a kompetence kulturní. Pravidelné projektové akce a pobyty v přírodě napomáhají u žáků vytvářet pozitivní vztah k přídě a životnímu prostředí, k pohybu, sportu a zdravému životnímu stylu. Na vzdělávání v základní škole navazují činnosti ve školní družině, kde jsou žákům nabízeny jak řízené, tak i spontánní volnočasové aktivity. V rámci školní družiny se mají žáci příležitost zapojit do různých sportovních, uměleckých a činnostně zaměřených kroužků školy nebo kroužků zajišťovaných ověřenými externími subjekty. 
@@ -46,6 +46,10 @@ blocks:
       - Věnujeme se i sociálnímu a emocionálnímu učení, rozvíjíme dovedností
         jako jsou empatie a seberegulace, s ohledem na věková specifika
         podporujeme osobnostní rozvoj žáků.
+      - "Třídy každý rok vyjíždějí na pobyty v přírodě, některé jsou realizovány
+        jako pobyty s plaváním nebo lyžováním. Do vzdělávání i do činností ve
+        školní družině zařazujeme exkurze, výlety a vycházky, návštěvy divadla a
+        kina. Probíhají besedy se zajímavými hosty. "
   - type: text
     body: "## Vedení školy"
   - type: table
