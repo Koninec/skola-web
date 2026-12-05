@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node scripts/dev.mjs",
     "build": "node -e \"require('fs').rmSync('_site',{recursive:true,force:true})\" && eleventy",
-    "cms": "cd .. && node cms-static/node_modules/decap-server/dist/index.js"
+    "cms": "cd .. && node cms-static/node_modules/decap-server/dist/index.js",
+    "test": "node scripts/test-blocks.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0",

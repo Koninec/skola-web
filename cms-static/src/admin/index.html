@@ -44,7 +44,7 @@
     // ------------------------------------------------------------------------------------------
     // Web může běžet v podsložce (GitHub Pages: /skola-web/) – cesty se proto berou relativně
     // k administraci a adresy „/…“ v náhledu dostanou předponu webu (BASE, jinak prázdná).
-    import { renderBlocks, coverFit } from "./blocks.js";
+    import { renderBlocks, coverFit, parseTable, joinTableLines } from "./blocks.js";
     const BASE = new URL("..", location.href).pathname.replace(/\/$/, "");
     const withBase = (u) => {
       const s = String(u ?? "");
@@ -432,6 +432,45 @@
       },
     });
     CMS.registerWidget("pdf_obrazky", PdfImagesControl);
+
+    // Pole „Obsah tabulky“ (config.yml: widget: tabulka). Řádky se nezalamují (dlouhý řádek se posouvá
+    // do strany), takže co je na obrazovce jeden řádek, je i jeden řádek tabulky. Omylem rozdělený řádek
+    // (Enter uprostřed) se při opuštění pole spojí zpět; pod polem je kontrola počtu buněk.
+    const TableTextControl = createClass({
+      getInitialState() { return { joined: 0 }; },
+      handleBlur() {
+        const value = String(this.props.value || "");
+        const lines = joinTableLines(value);
+        const before = value.split(/\r?\n/).filter((l) => l.trim() && !/^\|?\s*:?-{3,}/.test(l.trim())).length;
+        if (lines.length < before) {
+          this.props.onChange(lines.join("\n"));
+          this.setState({ joined: before - lines.length });
+        }
+        this.props.setInactiveStyle && this.props.setInactiveStyle();
+      },
+      render() {
+        const value = String(this.props.value || "");
+        const rows = parseTable(value);
+        const want = rows.length ? rows[0].length : 0;
+        const bad = rows.map((r, i) => ({ r, i })).filter(({ r }) => r.length !== want).slice(0, 5);
+        const msg = { margin: "6px 0 0", fontSize: 13, lineHeight: 1.45 };
+        return h("div", {},
+          h("textarea", { id: this.props.forID, className: this.props.classNameWrapper, value, wrap: "off", spellCheck: false,
+            rows: Math.min(Math.max(value.split("\n").length + 1, 4), 30),
+            style: { whiteSpace: "pre", overflowX: "auto", overflowWrap: "normal", fontFamily: "ui-monospace, Consolas, monospace", fontSize: 13, lineHeight: 1.6 },
+            onChange: (e) => { this.setState({ joined: 0 }); this.props.onChange(e.target.value); },
+            onFocus: () => this.props.setActiveStyle && this.props.setActiveStyle(),
+            onBlur: this.handleBlur }),
+          this.state.joined ? h("p", { role: "status", style: { ...msg, color: "#166534" } },
+            `Spojeno: ${plural(this.state.joined, "řádek byl rozdělený", "řádky byly rozdělené", "řádků bylo rozdělených")} Enterem – patří k řádku nad nimi.`) : null,
+          bad.length ? h("div", { role: "alert", style: { ...msg, color: "#b45309" } },
+            `Záhlaví má ${plural(want, "buňku", "buňky", "buněk")}, ale tyto řádky mají jiný počet:`,
+            h("ul", { style: { margin: "2px 0 0", paddingLeft: 18 } }, bad.map(({ r, i }) =>
+              h("li", { key: i }, `${i + 1}. řádek („${r[0].slice(0, 40)}“): ${plural(r.length, "buňka", "buňky", "buněk")}`))),
+            "Buňky oddělujte svislou čarou |, prázdnou buňku zapište jako || .") : null);
+      },
+    });
+    CMS.registerWidget("tabulka", TableTextControl);
 
     // ---------- AKTUALITA ----------
     // Ukáže: kde se článek objeví na úvodní stránce (nebo proč ne), jak vypadá karta a celý článek.

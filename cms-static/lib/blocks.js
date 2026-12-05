@@ -41,11 +41,26 @@ export function headingAnchors(md) {
 
 // Tabulka zapsaná jako text: řádek = řádek tabulky, buňky oddělené tabulátorem (vložení z Excelu/Wordu)
 // nebo svislou čarou „|“. První řádek je záhlaví (lze vypnout).
-export function parseTable(text) {
-  return String(text || "")
+// Řádek bez | a tabulátoru (když je první řádek má) je pokračování předchozího řádku – redaktor
+// omylem odentroval dlouhý řádek, typicky uprostřed odkazu „[e-mail]⏎(mailto:…)“.
+export function joinTableLines(text) {
+  const lines = String(text || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line && !/^\|?\s*:?-{3,}/.test(line)) // oddělovač z Markdown tabulky přeskočit
+    .filter((line) => line && !/^\|?\s*:?-{3,}/.test(line)); // oddělovač z Markdown tabulky přeskočit
+  const hasSep = (line) => /[|\t]/.test(line);
+  if (!lines.length || !hasSep(lines[0])) return lines;
+  return lines.reduce((out, line) => {
+    if (out.length && !hasSep(line)) {
+      // „[text]“ + „(adresa)“ spojit bez mezery, aby z toho zase byl odkaz
+      out[out.length - 1] += (/\]$/.test(out[out.length - 1]) && line.startsWith("(") ? "" : " ") + line;
+    } else out.push(line);
+    return out;
+  }, []);
+}
+
+export function parseTable(text) {
+  return joinTableLines(text)
     .map((line) => {
       const sep = line.includes("\t") ? "\t" : "|";
       let cells = line.split(sep).map((c) => c.trim());

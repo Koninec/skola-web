@@ -19,7 +19,7 @@ blocks:
 
       Bc. Hana Větrovcová | 1\. A | [vetrovcova.hana@podbelohorska.cz](mailto:vetrovcova.hana@podbelohorska.cz) | 1\. A
 
-      Mgr. Marie Štolcová | 1\. B | [stolcova.marie@podbelohorska.cz](mailto:topolankova.hana@podbelohorska.cz) | 1\. B
+      Mgr. Marie Štolcová | 1\. B | [stolcova.marie@podbelohorska.cz](mailto:stolcova.marie@podbelohorska.cz) | 1\. B
 
       PaedDr. Zuzana Pešíková | 2\. A | [pesikova.zuzana@podbelohorska.cz](mailto:pesikova.zuzana@podbelohorska.cz) | 10
 
@@ -46,9 +46,7 @@ blocks:
     data: >-
       Jméno | Předmět / třída | E-mail
 
-      Mgr. Martin Krupa | M, Vl, Př, 5. B | [reditelna@podbelohorska.cz]
-
-      (mailto:reditelna@podbelohorska.cz)
+      Mgr. Martin Krupa | M, Vl, Př, 5. B | [reditelna@podbelohorska.cz](mailto:reditelna@podbelohorska.cz)
 
       Ing. Viktoriya Fedorenko | Aj 1. a 2. ročníky, 4. B | [fedorenko.viktoriya@podbelohorska.cz](mailto:fedorenko.viktoriya@podbelohorska.cz)
 
@@ -58,9 +56,7 @@ blocks:
 
       David Ždimera | Inf. 5. ročníky | [zdimera.david@podbelohorska.cz](mailto:zdimera.david@podbelohorska.cz)
 
-      MgA. Lucie Laubová | Hv | [laubova.lucie@podbelohorska.cz]
-
-      (mailto:laubova.lucie@podbelohorska.cz)
+      MgA. Lucie Laubová | Hv | [laubova.lucie@podbelohorska.cz](mailto:laubova.lucie@podbelohorska.cz)
   - type: text
     body: "## Asistenti pedagoga"
   - type: table

@@ -107,8 +107,8 @@ x-blocks: &blocks_field
       fields:
         - label: "Obsah tabulky"
           name: "data"
-          widget: "text"
-          hint: "Každý řádek textu = řádek tabulky, buňky oddělte svislou čarou | (např. Kategorie | Cena). Můžete sem také vložit tabulku zkopírovanou z Excelu nebo Wordu. V buňce lze použít **tučně** a [odkaz](/adresa/). Prázdnou buňku zapište jako dvě svislé čáry za sebou."
+          widget: "tabulka"
+          hint: "Každý řádek textu = řádek tabulky, buňky oddělte svislou čarou | (např. Kategorie | Cena). Dlouhý řádek se nezalamuje – posuňte ho do strany, Enter uprostřed řádku nedělejte. Můžete sem také vložit tabulku zkopírovanou z Excelu nebo Wordu. V buňce lze použít **tučně** a [odkaz](/adresa/). Prázdnou buňku zapište jako dvě svislé čáry za sebou."
         - { label: "První řádek je záhlaví", name: "header", widget: "boolean", default: true, required: false }
         - label: "Nadpisy řádků"
           name: "row_headers"
