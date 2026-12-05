@@ -1,6 +1,6 @@
 ---
 layout: page.njk
-title: Základní informace
+title: ZŠ Podbělohorská
 description: "Základní informace o ZŠ Podbělohorská: škola I. stupně, vedení,
   školská rada, školní vzdělávací programy, výroční zprávy, rozpočty a projekty
   EU."
