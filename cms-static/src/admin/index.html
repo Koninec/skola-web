@@ -455,7 +455,8 @@
     const gridFrom = (value) => {
       const rows = parseTable(value).map((r) => r.map((c) => {
         const m = MAILTO_CELL.exec(c);  // „[x@y.cz](mailto:x@y.cz)“ → „x@y.cz“ (odkaz se udělá sám)
-        return m && m[1] === m[2] ? m[1] : c;
+        // „1\. A“ – escapování proti seznamu ze starého editoru; v buňce seznam nevznikne, tak pryč
+        return m && m[1] === m[2] ? m[1] : c.replace(/\\([.#+\-)])/g, "$1");
       }));
       const width = Math.max(2, ...rows.map((r) => r.length));
       while (rows.length < 2) rows.push([]);
