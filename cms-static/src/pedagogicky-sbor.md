@@ -48,9 +48,7 @@ blocks:
 
       Mgr. Martin Krupa | M, Vl, Př, 5. B | [reditelna@podbelohorska.cz]
 
-      (mailto:fedorenko.viktoriya@podbelohorska.cz)
-
-      Mgr. Šárka Levíčková | Čj, Vv, 5. B | [levickova.sarka@podbelohorska.cz](mailto:fedorenko.viktoriya@podbelohorska.cz)
+      (mailto:reditelna@podbelohorska.cz)
 
       Ing. Viktoriya Fedorenko | Aj 1. a 2. ročníky, 4. B | [fedorenko.viktoriya@podbelohorska.cz](mailto:fedorenko.viktoriya@podbelohorska.cz)
 
