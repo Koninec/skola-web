@@ -69,7 +69,7 @@
     // ------------------------------------------------------------------------------------------
     // Web může běžet v podsložce (GitHub Pages: /skola-web/) – cesty se proto berou relativně
     // k administraci a adresy „/…“ v náhledu dostanou předponu webu (BASE, jinak prázdná).
-    import { renderBlocks, coverFit, parseTable } from "./blocks.js";
+    import { renderBlocks, coverFit, parseTable, PIPE } from "./blocks.js";
     const BASE = new URL("..", location.href).pathname.replace(/\/$/, "");
     const withBase = (u) => {
       const s = String(u ?? "");
@@ -539,7 +539,7 @@
       return rows.map((r) => Array.from({ length: width }, (_, i) => r[i] ?? ""));
     };
     const gridText = (grid) => (grid.some((r) => r.some((c) => c.trim()))
-      ? grid.map((r) => "| " + r.map((c) => c.replace(/\|/g, "/").replace(/\s+/g, " ").trim()).join(" | ") + " |").join("\n")
+      ? grid.map((r) => "| " + r.map((c) => c.replace(PIPE, "/").replace(/[ \t\r\n]+/g, " ").trim()).join(" | ") + " |").join("\n")
       : "");
     const TableGridControl = createClass({
       getInitialState() { return { grid: gridFrom(this.props.value), focus: null }; },

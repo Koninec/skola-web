@@ -13,6 +13,9 @@ assert.deepStrictEqual(parseTable("a\tb\n1\t2"), [["a", "b"], ["1", "2"]]);
 assert.deepStrictEqual(parseTable("| a | b |\n|---|---|\n| 1 | 2 |"), [["a", "b"], ["1", "2"]]);
 // úplně prázdný řádek z mřížky administrace se vynechá
 assert.deepStrictEqual(parseTable("| a | b |\n|  |  |\n| 1 |  |"), [["a", "b"], ["1", ""]]);
+// „|“ ve {{ … }} nerozdělí buňku
+assert.deepStrictEqual(parseTable("Kontakt | Telefon\nŘeditel | {{ site.phoneDirector | odkaz }}\n| a | {{ x | y }} |"),
+  [["Kontakt", "Telefon"], ["Ředitel", "{{ site.phoneDirector | odkaz }}"], ["a", "{{ x | y }}"]]);
 // samotný e-mail v buňce = odkaz, ostatní text beze změny
 assert.strictEqual(cellMarkdown("a.b@skola.cz"), "[a.b@skola.cz](mailto:a.b@skola.cz)");
 assert.strictEqual(cellMarkdown("[a@b.cz](mailto:a@b.cz)"), "[a@b.cz](mailto:a@b.cz)");

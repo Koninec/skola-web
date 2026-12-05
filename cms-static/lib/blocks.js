@@ -59,11 +59,15 @@ export function joinTableLines(text) {
   }, []);
 }
 
+// svislá čára, za kterou nenásleduje konec „}}“ bez „{“ mezi nimi (tj. není uvnitř {{ … }})
+export const PIPE = /\|(?![^{]*\}\})/g;
+
 export function parseTable(text) {
   return joinTableLines(text)
     .map((line) => {
       const sep = line.includes("\t") ? "\t" : "|";
-      let cells = line.split(sep).map((c) => c.trim());
+      // „|“ uvnitř {{ site.x | odkaz }} je filtr šablony, ne hranice buňky
+      let cells = line.split(sep === "|" ? PIPE : sep).map((c) => c.trim());
       // zápis ve stylu Markdownu „| a | b |“ – krajní svislé čáry nejsou prázdné buňky
       if (sep === "|" && line.startsWith("|") && line.endsWith("|") && cells.length > 2) {
         cells = cells.slice(1, -1);
