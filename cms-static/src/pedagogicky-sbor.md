@@ -46,6 +46,12 @@ blocks:
     data: >-
       Jméno | Předmět / třída | E-mail
 
+      Mgr. Martin Krupa | M, Vl, Př, 5. B | [reditelna@podbelohorska.cz]
+
+      (mailto:fedorenko.viktoriya@podbelohorska.cz)
+
+      Mgr. Šárka Levíčková | Čj, Vv, 5. B | [levickova.sarka@podbelohorska.cz](mailto:fedorenko.viktoriya@podbelohorska.cz)
+
       Ing. Viktoriya Fedorenko | Aj 1. a 2. ročníky, 4. B | [fedorenko.viktoriya@podbelohorska.cz](mailto:fedorenko.viktoriya@podbelohorska.cz)
 
       Ing. Eliška Osvaldová | Aj 5. ročníky | [osvaldova.eliska@podbelohorska.cz](mailto:osvaldova.eliska@podbelohorska.cz)
@@ -57,8 +63,6 @@ blocks:
       David Ždimera | Inf. 5. ročníky | [zdimera.david@podbelohorska.cz](mailto:zdimera.david@podbelohorska.cz)
 
       MgA. Lucie Laubová | Hv | [laubova.lucie@podbelohorska.cz](mailto:laubova.lucie@podbelohorska.cz)
-
-      Mgr. Marie Štolcová | neuvedeno | [stolcova.marie@podbelohorska.cz](mailto:stolcova.marie@podbelohorska.cz)
   - type: text
     body: "## Asistenti pedagoga"
   - type: table
