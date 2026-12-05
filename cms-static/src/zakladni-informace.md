@@ -21,11 +21,17 @@ blocks:
       ### **SMART START - učíme, podporujeme rosteme**
 
 
-      Od počátku rozvíjíme čtenářskou a pisatelskou a logicko-matematickou gramotnost žáků s cílem vytvořit široký soubor znalostí, dovedností, postojů a hodnot jako kvalitní základ pro další vzdělávání a zvládnutí rozmanitých životních situací. Ve výuce účelně využíváme získané gramotnosti pro rozvíjení kompetence k učení a k řešení problémů, kompetence komunikační a digitální. Rodinný charakter školy a fungující školní komunita efektivně podporují rozvoj kompetence osobnostní a sociální, kompetence k občanství a udržitelnosti a kompetence kulturní.
+      Od počátku rozvíjíme čtenářskou a pisatelskou a logicko-matematickou gramotnost žáků s cílem vytvořit široký soubor znalostí, dovedností, postojů a hodnot jako kvalitní základ pro další vzdělávání a zvládnutí rozmanitých životních situací. Ve výuce účelně využíváme získané gramotnosti pro rozvíjení kompetence k učení a k řešení problémů, kompetence komunikační a digitální. Rodinný charakter školy a fungující školní komunita efektivně podporují rozvoj kompetence osobnostní a sociální, kompetence k občanství a udržitelnosti a kompetence kulturní. Pravidelné projektové akce a pobyty v přírodě napomáhají u žáků vytvářet pozitivní vztah k přídě a životnímu prostředí, k pohybu, sportu a zdravému životnímu stylu.
+
+
+      Jsme škola, která pečuje o svoji komunitu. Organizujeme různé akce a projekty, které spojují žáky, jejich rodiče a pedagogické i další zaměstnance školy. Společně tvoříme bezpečné, příjemné a inspirativní prostředí, kde mají všechny děti možnost růst, učit se a objevovat svět kolem sebe. Hrdě se hlásíme k našim hodnotám, které zahrnují respekt, spolupráci a radost z učení.
   - type: checklist
     items:
-      - Od I. tříd povinná výuka Aj.
-      - Každá třída vyjíždí jednou za rok na školu v přírodě.
+      - Výuka probíhá v menších třídních kolektivech.
+      - Vzdělávání je realizováno moderními metodami a formami práce s žáky.
+      - Každá třída vyjíždí jednou za rok na školu v přírodě. Výuka angličtiny
+        od první třídy, pro žáky se zájmem o anglický jazyk možnost zapojení do
+        školního kroužku Angličtina s rodilým mluvčím
   - type: text
     body: "## Vedení školy"
   - type: table
