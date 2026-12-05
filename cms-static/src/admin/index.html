@@ -24,6 +24,14 @@
     .tg th .tg-btn { padding: 2px 5px; font-size: 11px; margin-left: 4px; }
     .tg-btn.tg-del:hover { background: #fdecec; border-color: #c0392b; color: #c0392b; }
     .tg-bar { display: flex; gap: 8px; margin-top: 8px; }
+    .tg-tools { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+    .tg-btn.tg-tool { min-width: 30px; padding: 6px 9px; font-size: 14px; }
+    .tg-tip { font: 12px/1.3 system-ui, sans-serif; color: #798291; margin-left: 6px; }
+    .tg td.tg-cell { position: relative; }
+    .tg td input.tg-fmt { color: transparent; }
+    .tg-view { position: absolute; inset: 0; padding: 7px 8px; font: 14px/1.3 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    .tg tr.tg-head .tg-view { font-weight: 700; }
+    .tg-view a { color: #3a69c7; text-decoration: underline; }
     .tg-btn.tg-main { padding: 7px 12px; font-weight: 600; color: #3a69c7; }
   </style>
 </head>
@@ -466,7 +474,48 @@
       ? grid.map((r) => "| " + r.map((c) => c.replace(/\|/g, "/").replace(/\s+/g, " ").trim()).join(" | ") + " |").join("\n")
       : "");
     const TableGridControl = createClass({
-      getInitialState() { return { grid: gridFrom(this.props.value) }; },
+      getInitialState() { return { grid: gridFrom(this.props.value), focus: null }; },
+      // Formát vybraného textu v buňce, kde naposledy stál kurzor (bez výběru = celá buňka).
+      // Znovu stejné tlačítko formát zruší.
+      format(open, close) {
+        const f = this.last; if (!f) return alert("Nejdřív klikněte do buňky (případně označte část textu).");
+        const v = this.state.grid[f.r][f.c];
+        const [a, b] = f.s === f.e ? [0, v.length] : [f.s, f.e];
+        const inner = v.slice(a, b);
+        let next, sel;
+        if (inner.startsWith(open) && inner.endsWith(close) && inner.length >= open.length + close.length) {
+          next = v.slice(0, a) + inner.slice(open.length, inner.length - close.length) + v.slice(b);
+          sel = [a, b - open.length - close.length];
+        } else if (a >= open.length && v.slice(a - open.length, a) === open && v.slice(b, b + close.length) === close) {
+          next = v.slice(0, a - open.length) + inner + v.slice(b + close.length);
+          sel = [a - open.length, b - open.length];
+        } else {
+          next = v.slice(0, a) + open + inner + close + v.slice(b);
+          sel = [a, b + open.length + close.length];
+        }
+        this.setCell(f.r, f.c, next);
+        this.refocus(f, sel);
+      },
+      link() {
+        const f = this.last; if (!f) return alert("Nejdřív klikněte do buňky (případně označte text odkazu).");
+        const v = this.state.grid[f.r][f.c];
+        const [a, b] = f.s === f.e ? [0, v.length] : [f.s, f.e];
+        let url = prompt("Adresa odkazu (web, e-mail nebo /stranka/):", "");
+        if (!url || !(url = url.trim())) return;
+        if (/^[^\s@/:]+@[^\s@/]+\.[a-z]{2,}$/i.test(url)) url = "mailto:" + url;
+        else if (!/^(https?:|mailto:|tel:|\/|#)/i.test(url)) url = "https://" + url;
+        const text = v.slice(a, b) || url.replace(/^mailto:|^https?:\/\//, "");
+        const md = `[${text}](${url})`;
+        this.setCell(f.r, f.c, v.slice(0, a) + md + v.slice(b));
+        this.refocus(f, [a, a + md.length]);
+      },
+      refocus(f, sel) {
+        setTimeout(() => {
+          const el = this.root && this.root.querySelector(`input[data-r="${f.r}"][data-c="${f.c}"]`);
+          if (el) { el.focus(); el.setSelectionRange(sel[0], sel[1]); }
+        });
+      },
+      remember(e, r, c) { this.last = { r, c, s: e.target.selectionStart, e: e.target.selectionEnd }; },
       update(grid, focus) {
         this.setState({ grid });
         this.props.onChange(gridText(grid));
@@ -525,7 +574,15 @@
       render() {
         const { grid } = this.state;
         const btn = (label, title, onClick, extra = "") => h("button", { type: "button", className: "tg-btn " + extra, title, "aria-label": title, onClick }, label);
+        const tool = (label, title, onClick, style) => h("button", { type: "button", className: "tg-btn tg-tool", title, "aria-label": title, style,
+          onMouseDown: (e) => e.preventDefault(), onClick }, label);
         return h("div", { className: "tg", ref: (el) => (this.root = el) },
+          h("div", { className: "tg-tools" },
+            tool("B", "Tučně", () => this.format("**", "**"), { fontWeight: 800 }),
+            tool("I", "Kurzíva", () => this.format("*", "*"), { fontStyle: "italic", fontFamily: "Georgia, serif" }),
+            tool("a", "Menší písmo", () => this.format("<small>", "</small>"), { fontSize: 11 }),
+            tool("🔗 Odkaz", "Vložit odkaz", () => this.link()),
+            h("span", { className: "tg-tip" }, "Označte text v buňce a klikněte na tlačítko.")),
           h("div", { className: "tg-scroll" },
             h("table", {},
               h("thead", {}, h("tr", {},
@@ -533,13 +590,18 @@
                   grid[0].length > 1 ? btn("✕", `Smazat ${c + 1}. sloupec`, () => this.removeCol(c)) : null)),
                 h("th", {}))),
               h("tbody", {}, grid.map((row, r) => h("tr", { key: r, className: r === 0 ? "tg-head" : "" },
-                row.map((v, c) => h("td", { key: c }, h("input", {
+                row.map((v, c) => h("td", { key: c, className: "tg-cell" }, h("input", {
+                  className: /[*_[<]/.test(v) && this.state.focus !== r + ":" + c ? "tg-fmt" : "",
+                  onSelect: (e) => this.remember(e, r, c), onKeyUp: (e) => this.remember(e, r, c), onMouseUp: (e) => this.remember(e, r, c),
                   id: r === 0 && c === 0 ? this.props.forID : undefined, type: "text", value: v, "data-r": r, "data-c": c,
                   "aria-label": `${r + 1}. řádek, ${c + 1}. sloupec`,
                   onChange: (e) => this.setCell(r, c, e.target.value),
                   onPaste: (e) => this.handlePaste(e, r, c), onKeyDown: (e) => this.handleKey(e, r, c),
-                  onFocus: () => this.props.setActiveStyle && this.props.setActiveStyle(),
-                  onBlur: () => this.props.setInactiveStyle && this.props.setInactiveStyle() }))),
+                  onFocus: (e) => { this.remember(e, r, c); this.setState({ focus: r + ":" + c }); this.props.setActiveStyle && this.props.setActiveStyle(); },
+                  onBlur: () => { this.setState({ focus: null }); this.props.setInactiveStyle && this.props.setInactiveStyle(); } }),
+                  // naformátovaný vzhled buňky, když v ní nepíšete (tučně, odkaz…)
+                  /[*_[<]/.test(v) && this.state.focus !== r + ":" + c
+                    ? h("div", { className: "tg-view", "aria-hidden": true, dangerouslySetInnerHTML: { __html: md.renderInline(v) } }) : null)),
                 h("td", { className: "tg-actions" },
                   btn("↑", `Posunout ${r + 1}. řádek nahoru`, () => this.moveRow(r, -1)),
                   btn("↓", `Posunout ${r + 1}. řádek dolů`, () => this.moveRow(r, 1)),

@@ -108,7 +108,7 @@ x-blocks: &blocks_field
         - label: "Obsah tabulky"
           name: "data"
           widget: "tabulka"
-          hint: "Vyplňte buňky jako v Excelu. První řádek je záhlaví (dá se vypnout níže). Enter skočí o řádek níž, tlačítka vpravo řádek posunou, vloží pod něj nový nebo ho smažou. Z Excelu nebo Wordu můžete zkopírovat celou tabulku a vložit ji do první buňky. E-mail stačí napsat jako adresu – odkaz se udělá sám. Jinak v buňce lze použít **tučně** a [odkaz](/adresa/)."
+          hint: "Jako v Excelu – lze i vložit tabulku z Excelu. E-mail se sám stane odkazem."
         - { label: "První řádek je záhlaví", name: "header", widget: "boolean", default: true, required: false }
         - label: "Nadpisy řádků"
           name: "row_headers"
