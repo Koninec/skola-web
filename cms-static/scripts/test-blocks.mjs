@@ -1,6 +1,6 @@
 // Rychlá kontrola čtení tabulek: `npm test`
 import assert from "node:assert";
-import { parseTable } from "../lib/blocks.js";
+import { parseTable, cellMarkdown } from "../lib/blocks.js";
 
 // řádek rozdělený Enterem uprostřed odkazu nebo textu se spojí zpět
 assert.deepStrictEqual(
@@ -11,4 +11,10 @@ assert.deepStrictEqual(parseTable("jen\njeden sloupec"), [["jen"], ["jeden sloup
 // vložení z Excelu (tabulátory) a Markdown tabulka
 assert.deepStrictEqual(parseTable("a\tb\n1\t2"), [["a", "b"], ["1", "2"]]);
 assert.deepStrictEqual(parseTable("| a | b |\n|---|---|\n| 1 | 2 |"), [["a", "b"], ["1", "2"]]);
+// úplně prázdný řádek z mřížky administrace se vynechá
+assert.deepStrictEqual(parseTable("| a | b |\n|  |  |\n| 1 |  |"), [["a", "b"], ["1", ""]]);
+// samotný e-mail v buňce = odkaz, ostatní text beze změny
+assert.strictEqual(cellMarkdown("a.b@skola.cz"), "[a.b@skola.cz](mailto:a.b@skola.cz)");
+assert.strictEqual(cellMarkdown("[a@b.cz](mailto:a@b.cz)"), "[a@b.cz](mailto:a@b.cz)");
+assert.strictEqual(cellMarkdown("Aj 5. ročníky"), "Aj 5. ročníky");
 console.log("parseTable: ok");

@@ -10,6 +10,21 @@
   <style>
     /* Bez loga GitHubu na přihlašovacím tlačítku (viz text tlačítka níže) */
     [class*="LoginButtonIcon"] { display: none !important; }
+    /* Mřížka „Obsah tabulky“ (widget tabulka) */
+    .tg-scroll { overflow-x: auto; border: 2px solid #dfdfe3; border-radius: 5px; background: #fff; }
+    .tg table { border-collapse: collapse; width: 100%; }
+    .tg th { font: 600 12px/1.2 system-ui, sans-serif; color: #798291; text-align: left; padding: 4px 6px; background: #f5f5f7; white-space: nowrap; }
+    .tg td { border: 1px solid #e5e5ea; padding: 0; }
+    .tg td input { width: 100%; min-width: 120px; box-sizing: border-box; border: 0; padding: 7px 8px; font: 14px/1.3 system-ui, sans-serif; background: transparent; }
+    .tg td input:focus { outline: 2px solid #3a69c7; outline-offset: -2px; background: #f0f5ff; }
+    .tg tr.tg-head input { font-weight: 700; background: #f5f5f7; }
+    .tg td.tg-actions { white-space: nowrap; padding: 0 4px; border: 0; position: sticky; right: 0; background: #fff; box-shadow: -6px 0 6px -6px rgba(0,0,0,.25); }
+    .tg-btn { border: 1px solid #d0d0d6; background: #fff; border-radius: 4px; cursor: pointer; font-size: 13px; line-height: 1; padding: 5px 7px; margin: 0 1px; color: #313d3e; }
+    .tg-btn:hover { background: #eef2fb; border-color: #3a69c7; }
+    .tg th .tg-btn { padding: 2px 5px; font-size: 11px; margin-left: 4px; }
+    .tg-btn.tg-del:hover { background: #fdecec; border-color: #c0392b; color: #c0392b; }
+    .tg-bar { display: flex; gap: 8px; margin-top: 8px; }
+    .tg-btn.tg-main { padding: 7px 12px; font-weight: 600; color: #3a69c7; }
   </style>
 </head>
 <body>
@@ -44,7 +59,7 @@
     // ------------------------------------------------------------------------------------------
     // Web může běžet v podsložce (GitHub Pages: /skola-web/) – cesty se proto berou relativně
     // k administraci a adresy „/…“ v náhledu dostanou předponu webu (BASE, jinak prázdná).
-    import { renderBlocks, coverFit, parseTable, joinTableLines } from "./blocks.js";
+    import { renderBlocks, coverFit, parseTable } from "./blocks.js";
     const BASE = new URL("..", location.href).pathname.replace(/\/$/, "");
     const withBase = (u) => {
       const s = String(u ?? "");
@@ -433,44 +448,108 @@
     });
     CMS.registerWidget("pdf_obrazky", PdfImagesControl);
 
-    // Pole „Obsah tabulky“ (config.yml: widget: tabulka). Řádky se nezalamují (dlouhý řádek se posouvá
-    // do strany), takže co je na obrazovce jeden řádek, je i jeden řádek tabulky. Omylem rozdělený řádek
-    // (Enter uprostřed) se při opuštění pole spojí zpět; pod polem je kontrola počtu buněk.
-    const TableTextControl = createClass({
-      getInitialState() { return { joined: 0 }; },
-      handleBlur() {
-        const value = String(this.props.value || "");
-        const lines = joinTableLines(value);
-        const before = value.split(/\r?\n/).filter((l) => l.trim() && !/^\|?\s*:?-{3,}/.test(l.trim())).length;
-        if (lines.length < before) {
-          this.props.onChange(lines.join("\n"));
-          this.setState({ joined: before - lines.length });
-        }
-        this.props.setInactiveStyle && this.props.setInactiveStyle();
+    // Pole „Obsah tabulky“ (config.yml: widget: tabulka) – mřížka jako v Excelu: každá buňka je
+    // samostatné políčko, řádky a sloupce se přidávají tlačítky, vložení z Excelu/Wordu tabulku rozšíří.
+    // Ukládá se dál jako text „| a | b |“ (řádek = řádek tabulky), takže web (lib/blocks.js) se nemění.
+    const MAILTO_CELL = /^\[([^\]]+)\]\(mailto:([^)]+)\)$/;
+    const gridFrom = (value) => {
+      const rows = parseTable(value).map((r) => r.map((c) => {
+        const m = MAILTO_CELL.exec(c);  // „[x@y.cz](mailto:x@y.cz)“ → „x@y.cz“ (odkaz se udělá sám)
+        return m && m[1] === m[2] ? m[1] : c;
+      }));
+      const width = Math.max(2, ...rows.map((r) => r.length));
+      while (rows.length < 2) rows.push([]);
+      return rows.map((r) => Array.from({ length: width }, (_, i) => r[i] ?? ""));
+    };
+    const gridText = (grid) => (grid.some((r) => r.some((c) => c.trim()))
+      ? grid.map((r) => "| " + r.map((c) => c.replace(/\|/g, "/").replace(/\s+/g, " ").trim()).join(" | ") + " |").join("\n")
+      : "");
+    const TableGridControl = createClass({
+      getInitialState() { return { grid: gridFrom(this.props.value) }; },
+      update(grid, focus) {
+        this.setState({ grid });
+        this.props.onChange(gridText(grid));
+        if (focus) setTimeout(() => {
+          const el = this.root && this.root.querySelector(`input[data-r="${focus[0]}"][data-c="${focus[1]}"]`);
+          el && el.focus();
+        });
+      },
+      setCell(r, c, v) { if (/	/.test(v)) return this.spread(v, r, c); this.update(this.state.grid.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row))); },
+      addRow(at, focus = true) {
+        const g = this.state.grid.slice();
+        g.splice(at, 0, g[0].map(() => ""));
+        this.update(g, focus ? [at, 0] : null);
+      },
+      removeRow(r) {
+        const g = this.state.grid;
+        if (g[r].some((c) => c.trim()) && !confirm(`Smazat řádek „${g[r].filter(Boolean).join(", ").slice(0, 60)}“?`)) return;
+        this.update(g.length > 1 ? g.filter((_, i) => i !== r) : [g[0].map(() => "")]);
+      },
+      moveRow(r, d) {
+        const g = this.state.grid.slice();
+        if (r + d < 0 || r + d >= g.length) return;
+        [g[r], g[r + d]] = [g[r + d], g[r]];
+        this.update(g);
+      },
+      addCol() { this.update(this.state.grid.map((r) => [...r, ""]), [0, this.state.grid[0].length]); },
+      removeCol(c) {
+        const g = this.state.grid;
+        if (g[0].length < 2) return;
+        if (g.some((r) => r[c].trim()) && !confirm(`Smazat celý sloupec „${g[0][c] || c + 1 + ". sloupec"}“?`)) return;
+        this.update(g.map((r) => r.filter((_, j) => j !== c)));
+      },
+      // Vložení více buněk najednou (z Excelu: tabulátory a konce řádků) – od této buňky doprava a dolů
+      handlePaste(e, r, c) {
+        const text = (e.clipboardData || window.clipboardData).getData("text");
+        if (!/[\t\n]/.test(text.replace(/\r?\n$/, ""))) return;
+        e.preventDefault();
+        this.spread(text, r, c);
+      },
+      spread(text, r, c) {
+        const rows = text.replace(/\r?\n$/, "").split(/\r?\n/).map((l) => l.split("\t"));
+        const width = Math.max(this.state.grid[0].length, c + Math.max(...rows.map((x) => x.length)));
+        const g = this.state.grid.map((row) => Array.from({ length: width }, (_, j) => row[j] ?? ""));
+        rows.forEach((cells, i) => {
+          if (!g[r + i]) g[r + i] = Array(width).fill("");
+          cells.forEach((v, j) => { g[r + i][c + j] = v.trim(); });
+        });
+        this.update(g);
+      },
+      handleKey(e, r, c) {
+        if (e.key !== "Enter") return;  // Enter = o řádek níž (jako v Excelu), na posledním řádku přidá nový
+        e.preventDefault();
+        if (r + 1 < this.state.grid.length) this.update(this.state.grid, [r + 1, c]);
+        else this.addRow(r + 1);
       },
       render() {
-        const value = String(this.props.value || "");
-        const rows = parseTable(value);
-        const want = rows.length ? rows[0].length : 0;
-        const bad = rows.map((r, i) => ({ r, i })).filter(({ r }) => r.length !== want).slice(0, 5);
-        const msg = { margin: "6px 0 0", fontSize: 13, lineHeight: 1.45 };
-        return h("div", {},
-          h("textarea", { id: this.props.forID, className: this.props.classNameWrapper, value, wrap: "off", spellCheck: false,
-            rows: Math.min(Math.max(value.split("\n").length + 1, 4), 30),
-            style: { whiteSpace: "pre", overflowX: "auto", overflowWrap: "normal", fontFamily: "ui-monospace, Consolas, monospace", fontSize: 13, lineHeight: 1.6 },
-            onChange: (e) => { this.setState({ joined: 0 }); this.props.onChange(e.target.value); },
-            onFocus: () => this.props.setActiveStyle && this.props.setActiveStyle(),
-            onBlur: this.handleBlur }),
-          this.state.joined ? h("p", { role: "status", style: { ...msg, color: "#166534" } },
-            `Spojeno: ${plural(this.state.joined, "řádek byl rozdělený", "řádky byly rozdělené", "řádků bylo rozdělených")} Enterem – patří k řádku nad nimi.`) : null,
-          bad.length ? h("div", { role: "alert", style: { ...msg, color: "#b45309" } },
-            `Záhlaví má ${plural(want, "buňku", "buňky", "buněk")}, ale tyto řádky mají jiný počet:`,
-            h("ul", { style: { margin: "2px 0 0", paddingLeft: 18 } }, bad.map(({ r, i }) =>
-              h("li", { key: i }, `${i + 1}. řádek („${r[0].slice(0, 40)}“): ${plural(r.length, "buňka", "buňky", "buněk")}`))),
-            "Buňky oddělujte svislou čarou |, prázdnou buňku zapište jako || .") : null);
+        const { grid } = this.state;
+        const btn = (label, title, onClick, extra = "") => h("button", { type: "button", className: "tg-btn " + extra, title, "aria-label": title, onClick }, label);
+        return h("div", { className: "tg", ref: (el) => (this.root = el) },
+          h("div", { className: "tg-scroll" },
+            h("table", {},
+              h("thead", {}, h("tr", {},
+                grid[0].map((_, c) => h("th", { key: c }, `${c + 1}. sloupec `,
+                  grid[0].length > 1 ? btn("✕", `Smazat ${c + 1}. sloupec`, () => this.removeCol(c)) : null)),
+                h("th", {}))),
+              h("tbody", {}, grid.map((row, r) => h("tr", { key: r, className: r === 0 ? "tg-head" : "" },
+                row.map((v, c) => h("td", { key: c }, h("input", {
+                  id: r === 0 && c === 0 ? this.props.forID : undefined, type: "text", value: v, "data-r": r, "data-c": c,
+                  "aria-label": `${r + 1}. řádek, ${c + 1}. sloupec`,
+                  onChange: (e) => this.setCell(r, c, e.target.value),
+                  onPaste: (e) => this.handlePaste(e, r, c), onKeyDown: (e) => this.handleKey(e, r, c),
+                  onFocus: () => this.props.setActiveStyle && this.props.setActiveStyle(),
+                  onBlur: () => this.props.setInactiveStyle && this.props.setInactiveStyle() }))),
+                h("td", { className: "tg-actions" },
+                  btn("↑", `Posunout ${r + 1}. řádek nahoru`, () => this.moveRow(r, -1)),
+                  btn("↓", `Posunout ${r + 1}. řádek dolů`, () => this.moveRow(r, 1)),
+                  btn("+", `Vložit nový řádek pod ${r + 1}. řádek`, () => this.addRow(r + 1)),
+                  btn("✕", `Smazat ${r + 1}. řádek`, () => this.removeRow(r), "tg-del"))))))),
+          h("div", { className: "tg-bar" },
+            btn("+ Přidat řádek", "Přidat řádek na konec", () => this.addRow(grid.length), "tg-main"),
+            btn("+ Přidat sloupec", "Přidat sloupec vpravo", () => this.addCol(), "tg-main")));
       },
     });
-    CMS.registerWidget("tabulka", TableTextControl);
+    CMS.registerWidget("tabulka", TableGridControl);
 
     // ---------- AKTUALITA ----------
     // Ukáže: kde se článek objeví na úvodní stránce (nebo proč ne), jak vypadá karta a celý článek.

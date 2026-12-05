@@ -69,8 +69,13 @@ export function parseTable(text) {
         cells = cells.slice(1, -1);
       }
       return cells;
-    });
+    })
+    .filter((cells) => cells.some((c) => c)); // úplně prázdný řádek (mřížka v administraci) vynechat
 }
+
+// Buňka, která je jen e-mailová adresa, se zobrazí jako odkaz (redaktor nemusí psát [..](mailto:..))
+const EMAIL = /^[^\s@()[\]|]+@[^\s@()[\]|]+\.[a-z]{2,}$/i;
+export const cellMarkdown = (value) => (EMAIL.test(value) ? `[${value}](mailto:${value})` : value);
 
 // "2026-09-01" (nebo Date) → "2026-09-01" / "1. 9. 2026"
 const isoDate = (value) => {
@@ -107,7 +112,7 @@ const RENDER = {
     if (!rows.length) return "";
     const header = b.header === false ? null : rows.shift();
     const width = Math.max(header ? header.length : 0, ...rows.map((r) => r.length));
-    const cell = (tag, value, attrs = "") => `<${tag}${attrs}>${md.renderInline(value ?? "")}</${tag}>`;
+    const cell = (tag, value, attrs = "") => `<${tag}${attrs}>${md.renderInline(cellMarkdown(value ?? ""))}</${tag}>`;
     const pad = (r) => Array.from({ length: width }, (_, i) => r[i] ?? "");
     const caption = b.caption
       ? `<caption${b.caption_visible ? "" : ' class="visually-hidden"'}>${esc(b.caption)}</caption>` : "";
