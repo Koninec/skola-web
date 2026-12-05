@@ -15,7 +15,9 @@ blocks:
       ## O škole
 
 
-      Jsme škola I. stupně 1.–5. ročník. Do areálu školy patří zahrada se školním hřištěm, pavilon I. tříd a tělocvična, vše v pěkném klidném prostředí vilové čtvrti nad parkem Klamovka. Úspěšně usilujeme o udržení rodinného charakteru malé školy, která je již v Praze pomalu ojedinělá.
+      Jsme malá prvostupňová základní škola s rodinnou atmosférou. Pro všechny naše žáky, jejich rodiče i zaměstnance se snažíme vytvářet podporující a bezpečné prostředí. Vzdělávání vnímáme jako společný proces a proto se snažíme o úzkou spolupráci mezi školou a rodinami. Chceme, aby naše škola byla místem, kde se každý cítí vítán a kde se vzájemně podporujeme v růstu. Chceme, aby každý žák byl vidět, byl slyšet a měl prostor k rozvoji na úroveň osobního maxima.
+
+
 
 
       ## Hlavní motto školy „Dobrý začátek vede k dobrému konci“
