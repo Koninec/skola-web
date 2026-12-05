@@ -49,7 +49,7 @@ blocks:
       - "Třídy každý rok vyjíždějí na pobyty v přírodě, některé jsou realizovány
         jako pobyty s plaváním nebo lyžováním. Do vzdělávání i do činností ve
         školní družině zařazujeme exkurze, výlety a vycházky, návštěvy divadla a
-        kina. Probíhají besedy se zajímavými hosty. "
+        kina. Připravujeme besedy se zajímavými hosty. "
   - type: text
     body: "## Vedení školy"
   - type: table
