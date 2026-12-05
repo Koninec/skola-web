@@ -56,11 +56,11 @@ blocks:
 
       Tamara Haklová | Tv 3. B | [haklova.tamara@podbelohorska.cz](mailto:haklova.tamara@podbelohorska.cz)
 
-      Irena Škořepová | Inf 4. ročníky | [skorepova.irena@podbelohorska.cz](mailto:skorepova.irena@podbelohorska.cz)
-
       David Ždimera | Inf. 5. ročníky | [zdimera.david@podbelohorska.cz](mailto:zdimera.david@podbelohorska.cz)
 
-      MgA. Lucie Laubová | Hv | [laubova.lucie@podbelohorska.cz](mailto:laubova.lucie@podbelohorska.cz)
+      MgA. Lucie Laubová | Hv | [laubova.lucie@podbelohorska.cz]
+
+      (mailto:laubova.lucie@podbelohorska.cz)
   - type: text
     body: "## Asistenti pedagoga"
   - type: table
