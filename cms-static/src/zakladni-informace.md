@@ -34,7 +34,9 @@ blocks:
       - Výuka angličtiny je zařazena od první třídy. Pro žáky se zájmem o
         anglický jazyk možnost zapojení do školního kroužku Angličtina s rodilým
         mluvčím
-      - Při výuce jsou využívány digitální technologie.
+      - Při výuce jsou využívány digitální technologie. Tablety, počítače a
+        další moderní technologie učení zefektivňují a činí ho interaktivním a
+        atraktivním.
   - type: text
     body: "## Vedení školy"
   - type: table
