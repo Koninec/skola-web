@@ -68,14 +68,14 @@ x-blocks: &blocks_field
   typeKey: "type"
   collapsed: true
   label_singular: "blok"
-  hint: "Bloky se na stránce zobrazí pod sebou v tomto pořadí. Blok rozbalíte kliknutím, přesunete táhnutím za záhlaví. Údaje z Nastavení → Kontakty lze vložit zápisem {{ site.phoneOffice | odkaz }}, {{ site.email | odkaz }}, {{ site.ico }} apod."
+  hint: "Pořadí měníte táhnutím za záhlaví. Kontakt vložíte např. {{ site.email | odkaz }}."
   types:
     - label: "Text"
       name: "text"
       widget: "object"
       summary: "{{fields.body | truncate(80)}}"
       fields:
-        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Text", name: "body", hint: "Nadpisy, odstavce, seznamy, odkazy. Kotva nadpisu pro odkazy: „## Nadpis {#kotva}“." }
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Text", name: "body", hint: "Kotva nadpisu pro odkaz: „## Nadpis {#kotva}“." }
     - label: "Upozornění (zvýrazněný rámeček)"
       name: "notice"
       widget: "object"
@@ -99,7 +99,7 @@ x-blocks: &blocks_field
       name: "checklist"
       widget: "object"
       fields:
-        - { label: "Položky", name: "items", widget: "list", add_to_top: true, field: { label: "Položka", name: "item", widget: "string" }, hint: "V položce lze použít **tučně** a [odkaz](/adresa/)." }
+        - { label: "Položky", name: "items", widget: "list", add_to_top: true, field: { label: "Položka", name: "item", widget: "radek" } }
     - label: "Tabulka"
       name: "table"
       widget: "object"
@@ -119,8 +119,8 @@ x-blocks: &blocks_field
             - { label: "Žádné", value: 0 }
             - { label: "1. sloupec", value: 1 }
             - { label: "2. sloupec", value: 2 }
-          hint: "Sloupec, jehož buňky pojmenovávají řádek (zobrazí se tučně, pomáhá čtečkám obrazovky)."
-        - { label: "Popis tabulky", name: "caption", widget: "string", required: false, hint: "Pro nevidomé (čtečky obrazovky). Na webu je skrytý, pokud nezaškrtnete volbu níže." }
+          hint: "Jeho buňky budou tučně (pomáhá čtečkám obrazovky)."
+        - { label: "Popis tabulky", name: "caption", widget: "string", required: false, hint: "Pro čtečky obrazovky; na webu skrytý, pokud nezaškrtnete volbu níže." }
         - { label: "Zobrazit popis nad tabulkou", name: "caption_visible", widget: "boolean", default: false, required: false }
     - label: "Seznam termínů (datum + text)"
       name: "dates"
@@ -211,8 +211,8 @@ x-blocks: &blocks_field
       widget: "object"
       summary: "{{fields.alt}}"
       fields:
-        - { label: "Soubor PDF", name: "pdf", widget: "pdf_obrazky", hint: "Vyberte PDF (např. naskenovanou pozvánku). Stránky se samy převedou na obrázky a pod ně se přidá odkaz „Stáhnout PDF“. Pak stačí uložit." }
-        - { label: "Popis (pro nevidomé)", name: "alt", widget: "string", hint: "Co je v PDF napsáno – hlavní údaje (akce, datum, místo). Nevidomí obrázek nepřečtou." }
+        - { label: "Soubor PDF", name: "pdf", widget: "pdf_obrazky", hint: "Stránky PDF se samy převedou na obrázky a přidá se odkaz „Stáhnout PDF“." }
+        - { label: "Popis (pro nevidomé)", name: "alt", widget: "string", hint: "Hlavní údaje z PDF (akce, datum, místo) pro nevidomé." }
     - label: "HTML (pokročilé)"
       name: "html"
       widget: "object"
@@ -246,7 +246,7 @@ collections:
         date_format: "D. M. YYYY"
         time_format: false
         picker_utc: true
-        hint: "Datum akce nebo zveřejnění. Podle něj se články řadí a dělí do školních roků (září–srpen)."
+        hint: "Podle data se články řadí a dělí do školních roků."
       - label: "Úvodní stránka"
         name: "homepage"
         widget: "select"
@@ -256,7 +256,7 @@ collections:
           - { label: "Automaticky – když patří mezi 3 nejnovější", value: "auto" }
           - { label: "Připnout – vždy ukázat na úvodní stránce (nahoře)", value: "pin" }
           - { label: "Skrýt – jen ve výpisu Aktuality, ne na úvodní stránce", value: "hide" }
-        hint: "Na úvodní stránce jsou 3 karty: nejdřív připnuté články, pak nejnovější. Náhled vpravo ukazuje, kde se článek objeví. Připnutí po akci zase zrušte."
+        hint: "Karty: nejdřív připnuté, pak nejnovější. Připnutí po akci zrušte."
       - label: "Vlastní text data"
         name: "date_label"
         widget: "string"
@@ -292,7 +292,7 @@ collections:
         widget: "object"
         required: false
         collapsed: true
-        hint: "Nepovinné. Když vyplníte datum akce, článek se sám přidá do „Nejbližších termínů“ na úvodní stránce a po akci zase zmizí. Pokud na článek už odkazuje termín v Nastavení → Nejbližší termíny, podruhé se nepřidá."
+        hint: "Nepovinné. Článek se sám přidá do „Nejbližších termínů“ a po akci zmizí."
         fields:
           - { label: "Datum akce", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true, required: false, default: "" }
           - { label: "Do (nepovinné)", name: "until", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true, required: false, default: "" }
@@ -304,8 +304,8 @@ collections:
         widget: "pdf_obrazky"
         cover: true
         required: false
-        hint: "Nepovinné. Vyberte PDF (např. naskenovanou pozvánku) – stránky se samy převedou na obrázky pod text článku a přidá se odkaz „Stáhnout PDF“. Zaškrtnutím „Náhled článku“ u strany ji použijete jako obrázek na kartě článku. Pak stačí uložit."
-      - { label: "Popis PDF (pro nevidomé)", name: "pdf_alt", widget: "string", required: false, hint: "Co je v PDF napsáno – hlavní údaje (akce, datum, místo). Prázdné = nadpis článku." }
+        hint: "Nepovinné. PDF se převede na obrázky; „Náhled článku“ vybere obrázek karty."
+      - { label: "Popis PDF (pro nevidomé)", name: "pdf_alt", widget: "string", required: false, hint: "Hlavní údaje z PDF pro nevidomé. Prázdné = nadpis článku." }
 
   # ------------------------------------------------------------------ STRÁNKY
   # Obsah stránek se skládá z bloků (definice *blocks_field výše).
@@ -357,8 +357,8 @@ collections:
         file: "cms-static/src/_data/site.json"
         fields:
           - { label: "Krátký název školy", name: "name", widget: "string" }
-          - { label: "Adresa webu", name: "url", widget: "string", hint: "Celá adresa webu včetně https://, např. https://www.podbelohorska.cz – používá se v mapě webu pro vyhledávače (sitemap.xml) a v robots.txt. Měňte jen při změně domény." }
-          - { label: "Podtitul v hlavičce", name: "tagline", widget: "string", required: false, hint: "Nepovinné. Text vedle loga (jen na širokých obrazovkách). Prázdné = nezobrazí se." }
+          - { label: "Adresa webu", name: "url", widget: "string", hint: "Celá adresa s https:// (mapa webu, robots.txt). Měňte jen při změně domény." }
+          - { label: "Podtitul v hlavičce", name: "tagline", widget: "string", required: false, hint: "Nepovinné. Text vedle loga na širokých obrazovkách." }
           - { label: "Úplný název", name: "fullName", widget: "string", hint: "Stránka Kontakty – box „Adresa a identifikační údaje“." }
           - { label: "Logo", name: "logo", widget: "image" }
           - { label: "Popis loga", name: "logoAlt", widget: "string" }
@@ -391,7 +391,7 @@ collections:
             widget: "list"
             add_to_top: true
             summary: "{{fields.role}}"
-            hint: "Telefon se bere z údajů výše (Údaj z kontaktů). Vlastní číslo vyplňte jen tehdy, když údaj není vybrán."
+            hint: "Telefon se bere z vybraného údaje; vlastní číslo jen bez něj."
             fields:
               - { label: "Kdo", name: "role", widget: "string" }
               - label: "Údaj z kontaktů"
@@ -418,7 +418,7 @@ collections:
             fields:
               - { label: "Hodina", name: "hodina", widget: "string" }
               - { label: "Čas", name: "cas", widget: "string" }
-          - { label: "Text v patičce (HTML)", name: "footerNote", widget: "string" }
+          - { label: "Text v patičce", name: "footerNote", widget: "radek", html: true }
 
       - name: "navigation"
         label: "Menu"
@@ -429,7 +429,7 @@ collections:
             widget: "list"
             add_to_top: true
             summary: "{{fields.title}} ({{fields.url}})"
-            hint: "Adresy stránek ve tvaru /kontakty/. Podstránky v podmenu tvoří zároveň boční menu stránek."
+            hint: "Adresy ve tvaru /kontakty/. Podmenu je zároveň boční menu stránek."
             fields:
               - { label: "Název", name: "title", widget: "string" }
               - { label: "Adresa", name: "url", widget: "string" }
@@ -460,14 +460,14 @@ collections:
             widget: "list"
             add_to_top: true
             summary: "{{fields.date | date('D. M. YYYY')}} – {{fields.title}}"
-            hint: "Řadí se automaticky podle data. Proběhlé termíny (po datu „Do“, jinak po „Datum“) se na webu samy skryjí při nejbližším sestavení webu – smazat je můžete kdykoli. Další termíny se přidají samy z Aktualit (pole „Termín akce“ u článku) – náhled vpravo je ukazuje také."
+            hint: "Řadí se podle data, proběhlé se samy skryjí. Přidávají se i z Aktualit."
             fields:
               - { label: "Datum", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true }
               - { label: "Název", name: "title", widget: "string" }
               - { label: "Doplňující text", name: "meta", widget: "string", required: false, hint: "Např. „úterý, 16.00–19.00“." }
               - { label: "Do (nepovinné)", name: "until", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true, required: false, default: "" }
               - { label: "Odkaz", name: "url", widget: "string", required: false, hint: "Např. /skolni-rok/#organizace nebo /aktuality/vanocni-dilny-2026/" }
-              - { label: "Článek z Aktualit (místo odkazu)", name: "article", widget: "relation", collection: "aktuality", value_field: "{{slug}}", search_fields: ["title"], display_fields: ["title"], required: false, hint: "Nepovinné. Vyberte článek, na který má termín odkazovat – pak nemusíte vypisovat Odkaz. Když je vyplněný Odkaz, má přednost." }
+              - { label: "Článek z Aktualit (místo odkazu)", name: "article", widget: "relation", collection: "aktuality", value_field: "{{slug}}", search_fields: ["title"], display_fields: ["title"], required: false, hint: "Nepovinné. Místo Odkazu vyberte článek; vyplněný Odkaz má přednost." }
 
       - name: "home"
         label: "Úvodní stránka – texty"
@@ -538,24 +538,24 @@ collections:
             add_to_top: true
             required: false
             summary: "{{fields.rok}} – {{fields.nazev}}"
-            hint: "Zprávu za předchozí kalendářní rok zveřejněte do 1. března (i když nebyla podána žádná žádost – „0 žádostí“). Nejnovější dejte nahoru. Vyplňte buď soubor PDF, nebo odkaz (např. na centrální registr výročních zpráv)."
+            hint: "Za minulý rok zveřejněte do 1. 3. (i „0 žádostí“). Nejnovější nahoru."
             fields:
               - { label: "Rok", name: "rok", widget: "string", hint: "Kalendářní rok, za který zpráva je, např. 2026." }
               - { label: "Název", name: "nazev", widget: "string", default: "Výroční zpráva o činnosti v oblasti poskytování informací" }
-              - { label: "Soubor PDF", name: "soubor", widget: "file", required: false, hint: "Nahraje se do knihovny médií (/assets/uploads/). PDF ukládejte přístupné (Word → Uložit jako PDF → Možnosti → Značky struktury dokumentu)." }
-              - { label: "Nebo odkaz", name: "url", widget: "string", required: false, hint: "Jen když není nahraný soubor, např. /ke-stazeni/… nebo odkaz do registru výročních zpráv." }
+              - { label: "Soubor PDF", name: "soubor", widget: "file", required: false, hint: "PDF ukládejte přístupné (Word → PDF → Možnosti → Značky struktury)." }
+              - { label: "Nebo odkaz", name: "url", widget: "string", required: false, hint: "Jen bez nahraného souboru, např. /ke-stazeni/… nebo registr zpráv." }
           - label: "Informace poskytnuté na žádost (§ 5 odst. 3)"
             name: "poskytnuteInformace"
             widget: "list"
             add_to_top: true
             required: false
             summary: "{{fields.datum}} – {{fields.predmet}}"
-            hint: "Zveřejněte do 15 dnů od poskytnutí informace a ponechte zveřejněné nejméně 6 let; starší než 6 let lze smazat. Nezveřejňujte osobní údaje žadatele ani jiných osob (jméno, adresu, e-mail) – jen předmět žádosti a poskytnutou informaci. Nejnovější dejte nahoru."
+            hint: "Do 15 dnů, ponechat 6 let. Bez osobních údajů žadatele. Nejnovější nahoru."
             fields:
               - { label: "Datum poskytnutí", name: "datum", widget: "datetime", format: "YYYY-MM-DD", date_format: "D. M. YYYY", time_format: false, picker_utc: true }
               - { label: "Předmět žádosti", name: "predmet", widget: "string", hint: "Např. „Počet žáků v jednotlivých třídách ve školním roce 2026/2027“." }
               - { label: "Poskytnutá informace (text)", name: "text", widget: "text", required: false, hint: "Stručně poskytnutá informace, nebo doplněk k přiloženému souboru." }
-              - { label: "Soubor (odpověď, PDF)", name: "soubor", widget: "file", required: false, hint: "Nahraje se do knihovny médií (/assets/uploads/). Před nahráním začerněte osobní údaje." }
+              - { label: "Soubor (odpověď, PDF)", name: "soubor", widget: "file", required: false, hint: "Před nahráním začerněte osobní údaje." }
               - { label: "Nebo odkaz", name: "url", widget: "string", required: false, hint: "Jen když není nahraný soubor." }
 
       - name: "archiv"
@@ -580,7 +580,7 @@ collections:
                 fields:
                   - { label: "Datum (text)", name: "date", widget: "string", required: false, hint: "Prázdné = „bez data“." }
                   - { label: "Datum strojově (RRRR-MM-DD)", name: "datetime", widget: "string", required: false }
-                  - { label: "Text (může obsahovat HTML odkaz)", name: "text", widget: "string" }
+                  - { label: "Text", name: "text", widget: "radek", html: true }
           - { label: "Nadpis seznamu dokumentů", name: "docs_title", widget: "string" }
           - label: "Dokumenty"
             name: "docs"

@@ -31,7 +31,9 @@
     .tg td input.tg-fmt { color: transparent; }
     .tg-view { position: absolute; inset: 0; padding: 7px 8px; font: 14px/1.3 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
     .tg tr.tg-head .tg-view { font-weight: 700; }
-    .tg-view a { color: #3a69c7; text-decoration: underline; }
+    .tg-view a, .tg-line-view a { color: #3a69c7; text-decoration: underline; }
+    .tg-line-view { font: 13px/1.4 system-ui, sans-serif; margin-top: 6px; color: #313d3e; }
+    .tg-line-view > span:first-child { color: #798291; }
     .tg-btn.tg-main { padding: 7px 12px; font-weight: 600; color: #3a69c7; }
   </style>
 </head>
@@ -459,6 +461,72 @@
     // Pole „Obsah tabulky“ (config.yml: widget: tabulka) – mřížka jako v Excelu: každá buňka je
     // samostatné políčko, řádky a sloupce se přidávají tlačítky, vložení z Excelu/Wordu tabulku rozšíří.
     // Ukládá se dál jako text „| a | b |“ (řádek = řádek tabulky), takže web (lib/blocks.js) se nemění.
+    // ---------- FORMÁTOVÁNÍ V JEDNOŘÁDKOVÝCH POLÍCH (tabulka, „radek“) ----------
+    // Tlačítka B / I / a / Odkaz obalí vybraný text (bez výběru celé pole); znovu stejné tlačítko formát zruší.
+    // Markdown pro pole, která web převádí z Markdownu; HTML pro pole vkládaná na web jako HTML (field html: true).
+    const FMT = {
+      md: { bold: ["**", "**"], italic: ["*", "*"], small: ["<small>", "</small>"], link: (t, u) => `[${t}](${u})` },
+      html: { bold: ["<strong>", "</strong>"], italic: ["<em>", "</em>"], small: ["<small>", "</small>"], link: (t, u) => `<a href="${u}">${t}</a>` },
+    };
+    // → { value, sel } (sel = nový výběr [od, do])
+    const fmtApply = (kind, mode, v, s, e) => {
+      const [a, b] = s === e ? [0, v.length] : [s, e];
+      const inner = v.slice(a, b);
+      if (kind === "link") {
+        let url = prompt("Adresa odkazu (web, e-mail nebo /stranka/):", "");
+        if (!url || !(url = url.trim())) return null;
+        if (/^[^\s@/:]+@[^\s@/]+\.[a-z]{2,}$/i.test(url)) url = "mailto:" + url;
+        else if (!/^(https?:|mailto:|tel:|\/|#)/i.test(url)) url = "https://" + url;
+        const out = FMT[mode].link(inner || url.replace(/^mailto:|^https?:\/\//, ""), url);
+        return { value: v.slice(0, a) + out + v.slice(b), sel: [a, a + out.length] };
+      }
+      const [open, close] = FMT[mode][kind];
+      if (inner.startsWith(open) && inner.endsWith(close) && inner.length >= open.length + close.length) {
+        return { value: v.slice(0, a) + inner.slice(open.length, inner.length - close.length) + v.slice(b), sel: [a, b - open.length - close.length] };
+      }
+      if (a >= open.length && v.slice(a - open.length, a) === open && v.slice(b, b + close.length) === close) {
+        return { value: v.slice(0, a - open.length) + inner + v.slice(b + close.length), sel: [a - open.length, b - open.length] };
+      }
+      return { value: v.slice(0, a) + open + inner + close + v.slice(b), sel: [a, b + open.length + close.length] };
+    };
+    const fmtHtml = (mode, v) => (mode === "html" ? v : md.renderInline(v));
+    const hasFmt = (v) => /[*_[<]/.test(v);
+    // Lišta tlačítek; mousedown nebere kurzor z pole, takže výběr zůstane
+    const fmtTools = (onClick, tip) => {
+      const tool = (kind, label, title, style) => h("button", { type: "button", className: "tg-btn tg-tool", title, "aria-label": title, style,
+        onMouseDown: (e) => e.preventDefault(), onClick: () => onClick(kind) }, label);
+      return h("div", { className: "tg-tools" },
+        tool("bold", "B", "Tučně", { fontWeight: 800 }),
+        tool("italic", "I", "Kurzíva", { fontStyle: "italic", fontFamily: "Georgia, serif" }),
+        tool("small", "a", "Menší písmo", { fontSize: 11 }),
+        tool("link", "🔗 Odkaz", "Vložit odkaz"),
+        tip ? h("span", { className: "tg-tip" }, tip) : null);
+    };
+
+    // Jednořádkové pole s formátováním (config.yml: widget: radek; html: true = ukládá HTML místo Markdownu)
+    const LineControl = createClass({
+      mode() { return this.props.field && this.props.field.get("html") ? "html" : "md"; },
+      act(kind) {
+        const el = this.input; if (!el) return;
+        const r = fmtApply(kind, this.mode(), String(this.props.value || ""), el.selectionStart, el.selectionEnd);
+        if (!r) return;
+        this.props.onChange(r.value);
+        setTimeout(() => { el.focus(); el.setSelectionRange(r.sel[0], r.sel[1]); });
+      },
+      render() {
+        const v = String(this.props.value || "");
+        return h("div", {},
+          fmtTools((k) => this.act(k), "Označte text a klikněte na tlačítko."),
+          h("input", { id: this.props.forID, type: "text", className: this.props.classNameWrapper, value: v, ref: (el) => (this.input = el),
+            onChange: (e) => this.props.onChange(e.target.value),
+            onFocus: () => this.props.setActiveStyle && this.props.setActiveStyle(),
+            onBlur: () => this.props.setInactiveStyle && this.props.setInactiveStyle() }),
+          hasFmt(v) ? h("div", { className: "tg-line-view" }, h("span", {}, "Na webu: "),
+            h("span", { dangerouslySetInnerHTML: { __html: fmtHtml(this.mode(), v) } })) : null);
+      },
+    });
+    CMS.registerWidget("radek", LineControl);
+
     const MAILTO_CELL = /^\[([^\]]+)\]\(mailto:([^)]+)\)$/;
     const gridFrom = (value) => {
       const rows = parseTable(value).map((r) => r.map((c) => {
@@ -475,39 +543,13 @@
       : "");
     const TableGridControl = createClass({
       getInitialState() { return { grid: gridFrom(this.props.value), focus: null }; },
-      // Formát vybraného textu v buňce, kde naposledy stál kurzor (bez výběru = celá buňka).
-      // Znovu stejné tlačítko formát zruší.
-      format(open, close) {
+      // Formát textu v buňce, kde naposledy stál kurzor (sdílené fmtApply)
+      act(kind) {
         const f = this.last; if (!f) return alert("Nejdřív klikněte do buňky (případně označte část textu).");
-        const v = this.state.grid[f.r][f.c];
-        const [a, b] = f.s === f.e ? [0, v.length] : [f.s, f.e];
-        const inner = v.slice(a, b);
-        let next, sel;
-        if (inner.startsWith(open) && inner.endsWith(close) && inner.length >= open.length + close.length) {
-          next = v.slice(0, a) + inner.slice(open.length, inner.length - close.length) + v.slice(b);
-          sel = [a, b - open.length - close.length];
-        } else if (a >= open.length && v.slice(a - open.length, a) === open && v.slice(b, b + close.length) === close) {
-          next = v.slice(0, a - open.length) + inner + v.slice(b + close.length);
-          sel = [a - open.length, b - open.length];
-        } else {
-          next = v.slice(0, a) + open + inner + close + v.slice(b);
-          sel = [a, b + open.length + close.length];
-        }
-        this.setCell(f.r, f.c, next);
-        this.refocus(f, sel);
-      },
-      link() {
-        const f = this.last; if (!f) return alert("Nejdřív klikněte do buňky (případně označte text odkazu).");
-        const v = this.state.grid[f.r][f.c];
-        const [a, b] = f.s === f.e ? [0, v.length] : [f.s, f.e];
-        let url = prompt("Adresa odkazu (web, e-mail nebo /stranka/):", "");
-        if (!url || !(url = url.trim())) return;
-        if (/^[^\s@/:]+@[^\s@/]+\.[a-z]{2,}$/i.test(url)) url = "mailto:" + url;
-        else if (!/^(https?:|mailto:|tel:|\/|#)/i.test(url)) url = "https://" + url;
-        const text = v.slice(a, b) || url.replace(/^mailto:|^https?:\/\//, "");
-        const md = `[${text}](${url})`;
-        this.setCell(f.r, f.c, v.slice(0, a) + md + v.slice(b));
-        this.refocus(f, [a, a + md.length]);
+        const r = fmtApply(kind, "md", this.state.grid[f.r][f.c], f.s, f.e);
+        if (!r) return;
+        this.setCell(f.r, f.c, r.value);
+        this.refocus(f, r.sel);
       },
       refocus(f, sel) {
         setTimeout(() => {
@@ -574,15 +616,8 @@
       render() {
         const { grid } = this.state;
         const btn = (label, title, onClick, extra = "") => h("button", { type: "button", className: "tg-btn " + extra, title, "aria-label": title, onClick }, label);
-        const tool = (label, title, onClick, style) => h("button", { type: "button", className: "tg-btn tg-tool", title, "aria-label": title, style,
-          onMouseDown: (e) => e.preventDefault(), onClick }, label);
         return h("div", { className: "tg", ref: (el) => (this.root = el) },
-          h("div", { className: "tg-tools" },
-            tool("B", "Tučně", () => this.format("**", "**"), { fontWeight: 800 }),
-            tool("I", "Kurzíva", () => this.format("*", "*"), { fontStyle: "italic", fontFamily: "Georgia, serif" }),
-            tool("a", "Menší písmo", () => this.format("<small>", "</small>"), { fontSize: 11 }),
-            tool("🔗 Odkaz", "Vložit odkaz", () => this.link()),
-            h("span", { className: "tg-tip" }, "Označte text v buňce a klikněte na tlačítko.")),
+          fmtTools((k) => this.act(k), "Označte text v buňce a klikněte na tlačítko."),
           h("div", { className: "tg-scroll" },
             h("table", {},
               h("thead", {}, h("tr", {},
@@ -591,7 +626,7 @@
                 h("th", {}))),
               h("tbody", {}, grid.map((row, r) => h("tr", { key: r, className: r === 0 ? "tg-head" : "" },
                 row.map((v, c) => h("td", { key: c, className: "tg-cell" }, h("input", {
-                  className: /[*_[<]/.test(v) && this.state.focus !== r + ":" + c ? "tg-fmt" : "",
+                  className: hasFmt(v) && this.state.focus !== r + ":" + c ? "tg-fmt" : "",
                   onSelect: (e) => this.remember(e, r, c), onKeyUp: (e) => this.remember(e, r, c), onMouseUp: (e) => this.remember(e, r, c),
                   id: r === 0 && c === 0 ? this.props.forID : undefined, type: "text", value: v, "data-r": r, "data-c": c,
                   "aria-label": `${r + 1}. řádek, ${c + 1}. sloupec`,
@@ -600,7 +635,7 @@
                   onFocus: (e) => { this.remember(e, r, c); this.setState({ focus: r + ":" + c }); this.props.setActiveStyle && this.props.setActiveStyle(); },
                   onBlur: () => { this.setState({ focus: null }); this.props.setInactiveStyle && this.props.setInactiveStyle(); } }),
                   // naformátovaný vzhled buňky, když v ní nepíšete (tučně, odkaz…)
-                  /[*_[<]/.test(v) && this.state.focus !== r + ":" + c
+                  hasFmt(v) && this.state.focus !== r + ":" + c
                     ? h("div", { className: "tg-view", "aria-hidden": true, dangerouslySetInnerHTML: { __html: md.renderInline(v) } }) : null)),
                 h("td", { className: "tg-actions" },
                   btn("↑", `Posunout ${r + 1}. řádek nahoru`, () => this.moveRow(r, -1)),
