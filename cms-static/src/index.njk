@@ -27,7 +27,7 @@ permalink: "{{ '/' ~ variant ~ '/' if variant else '/' }}"
             {%- else %}
             <div class="card-img ph" style="background-image: url('{{ d.thumb }}')" role="img" aria-label="{{ d.image_alt or d.title }}"></div>
             {%- endif %}
-            {%- else %}
+            {%- elif not d.bezFotky %}
             <div class="card-img ph {{ post.fileSlug | phFor }}" aria-hidden="true"></div>
             {%- endif %}
             <div class="card-body">

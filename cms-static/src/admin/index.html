@@ -10,6 +10,62 @@
   <style>
     /* Bez loga GitHubu na přihlašovacím tlačítku (viz text tlačítka níže) */
     [class*="LoginButtonIcon"] { display: none !important; }
+    /* Výběr fotky aktuality (widget fotka) */
+    .fk { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; max-height: 340px; overflow-y: auto; padding: 4px; border: 2px solid #dfdfe3; border-radius: 5px; background: #fff; }
+    .fk-opt { aspect-ratio: 16 / 9; padding: 0; border: 3px solid transparent; border-radius: 4px; overflow: hidden; cursor: pointer; background: #f5f5f7; font: 600 13px system-ui, sans-serif; color: #313d3e; }
+    .fk-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fk-opt:hover { border-color: #9db4e3; }
+    .fk-opt.is-on { border-color: #3a69c7; box-shadow: 0 0 0 2px #3a69c7; }
+    /* Mřížka „Obsah tabulky“ (widget tabulka) */
+    .tg-scroll { overflow-x: auto; border: 2px solid #dfdfe3; border-radius: 5px; background: #fff; }
+    .tg table { border-collapse: collapse; width: 100%; }
+    .tg th { font: 600 12px/1.2 system-ui, sans-serif; color: #798291; text-align: left; padding: 4px 6px; background: #f5f5f7; white-space: nowrap; }
+    .tg td { border: 1px solid #e5e5ea; padding: 0; }
+    .tg td input { width: 100%; min-width: 120px; box-sizing: border-box; border: 0; padding: 7px 8px; font: 14px/1.3 system-ui, sans-serif; background: transparent; }
+    .tg td input:focus { outline: 2px solid #3a69c7; outline-offset: -2px; background: #f0f5ff; }
+    .tg tr.tg-head input { font-weight: 700; background: #f5f5f7; }
+    .tg td.tg-actions { white-space: nowrap; padding: 0 4px; border: 0; position: sticky; right: 0; background: #fff; box-shadow: -6px 0 6px -6px rgba(0,0,0,.25); }
+    .tg-btn { border: 1px solid #d0d0d6; background: #fff; border-radius: 4px; cursor: pointer; font-size: 13px; line-height: 1; padding: 5px 7px; margin: 0 1px; color: #313d3e; }
+    .tg-btn:hover { background: #eef2fb; border-color: #3a69c7; }
+    .tg th .tg-btn { padding: 2px 5px; font-size: 11px; margin-left: 4px; }
+    .tg-btn.tg-del:hover { background: #fdecec; border-color: #c0392b; color: #c0392b; }
+    .tg-bar { display: flex; gap: 8px; margin-top: 8px; }
+    .tg-tools { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+    .tg-btn.tg-tool { min-width: 30px; padding: 6px 9px; font-size: 14px; }
+    .tg-tip { font: 12px/1.3 system-ui, sans-serif; color: #798291; margin-left: 6px; }
+    .tg td.tg-cell { position: relative; }
+    .tg td input.tg-fmt { color: transparent; }
+    .tg-view { position: absolute; inset: 0; padding: 7px 8px; font: 14px/1.3 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    .tg tr.tg-head .tg-view { font-weight: 700; }
+    .tg-view a, .tg-line-view a { color: #3a69c7; text-decoration: underline; }
+    .tg-line-view { font: 13px/1.4 system-ui, sans-serif; margin-top: 6px; color: #313d3e; }
+    .tg-chip { display: inline-block; background: #e8effc; color: #1e3a8a; border: 1px solid #c3d3f5; border-radius: 10px; padding: 0 7px; line-height: 1.5; font-size: .92em; }
+    .tg-chip::before { content: "📇 "; font-size: .85em; }
+    .tg-sel { width: 100%; min-width: 150px; border: 0; padding: 6px 4px; font: 14px/1.3 system-ui, sans-serif; background: #f3f7fe; color: #1e3a8a; cursor: pointer; }
+    .tg-sel:focus { outline: 2px solid #3a69c7; outline-offset: -2px; }
+    .tg-btn.tg-pick { padding: 5px 6px; max-width: 210px; color: #1e3a8a; }
+    .tg-pickrow { display: flex; align-items: center; }
+    .tg-pickrow .tg-sel { flex: 1; }
+    .tg-btn.tg-edit { flex: none; padding: 4px 6px; color: #1e3a8a; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tg-dlg { border: 0; border-radius: 10px; padding: 22px 24px; width: min(440px, 92vw); box-shadow: 0 12px 40px rgba(0,0,0,.25); font: 15px/1.4 system-ui, sans-serif; color: #313d3e; }
+    .tg-dlg::backdrop { background: rgba(20,30,50,.45); }
+    .tg-dlg h2 { margin: 0 0 14px; font-size: 19px; }
+    .tg-dlg label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 14px; }
+    .tg-dlg input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 10px; border: 2px solid #dfdfe3; border-radius: 6px; font: 15px system-ui, sans-serif; }
+    .tg-dlg input:focus { border-color: #3a69c7; outline: none; }
+    .tg-dlg input[readonly] { background: #f3f3f5; color: #555; }
+    .tg-dlg-note { margin: 4px 0 0; font-size: 13px; color: #666; }
+    .tg-dlg-err { min-height: 1.2em; margin: 8px 0; color: #b42318; font-size: 14px; }
+    .tg-dlg-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tg-line { position: relative; }
+    .tg-line input.tg-fmt { color: transparent !important; }
+    .tg-line-over > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tg-line-over { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 20px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    .tg-line-view > span:first-child { color: #798291; }
+    .tg-btn.tg-main { padding: 7px 12px; font-weight: 600; color: #3a69c7; }
+    .tg td.kl-pre { width: 30%; }
+    .tg td.kl-pre input { min-width: 80px; color: #555; }
+    .tg tr.kl-gap td { border-top: 10px solid #f5f5f7; }
   </style>
 </head>
 <body>
@@ -44,7 +100,7 @@
     // ------------------------------------------------------------------------------------------
     // Web může běžet v podsložce (GitHub Pages: /skola-web/) – cesty se proto berou relativně
     // k administraci a adresy „/…“ v náhledu dostanou předponu webu (BASE, jinak prázdná).
-    import { renderBlocks, coverFit } from "./blocks.js";
+    import { renderBlocks, coverFit, parseTable, PIPE, htmlSlot, fillSlots, inlineHtml, safeUrl, stripComments } from "./blocks.js";
     const BASE = new URL("..", location.href).pathname.replace(/\/$/, "");
     const withBase = (u) => {
       const s = String(u ?? "");
@@ -118,20 +174,29 @@
         if (v === undefined || v === null) return m;
         if (f === "radky" || f === "seznam") {
           if (!Array.isArray(v)) return m;
-          return v.map((r) => (f === "radky" ? `<tr><th scope="row">${esc(r.hodina)}</th><td>${esc(r.cas)}</td></tr>` : `<li>${esc(r.hodina)} ${esc(r.cas)}</li>`)).join("");
+          // celá tabulka / celý seznam – jako siteRows v eleventy.config.js
+          return htmlSlot(f === "radky"
+            ? '<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Hodina</th><th scope="col">Čas</th></tr></thead><tbody>'
+              + v.map((r) => `<tr><th scope="row">${esc(r.hodina)}</th><td>${esc(r.cas)}</td></tr>`).join("") + "</tbody></table></div>"
+            : `<ul>${v.map((r) => `<li>${esc(r.hodina)} ${esc(r.cas)}</li>`).join("")}</ul>`);
         }
         if (typeof v === "object") return m;
         if (f === "tel") return esc(telHref(v));
-        if (f === "odkaz") return `<a href="${String(v).includes("@") ? "mailto:" + esc(v) : "tel:" + telHref(v)}">${esc(v)}</a>`;
+        if (f === "odkaz") return htmlSlot(`<a href="${String(v).includes("@") ? "mailto:" + esc(v) : "tel:" + telHref(v)}">${esc(v)}</a>`);
         return esc(v);
-      }).replace(/\{\{\s*infz\.(\w+)\s*\}\}/g, '<p><mark>[Sem se vloží seznam z Nastavení → Povinné informace – žádosti]</mark></p>');
+      }).replace(/\{\{\s*infz\.(\w+)\s*\}\}/g, () => htmlSlot('<p><mark>[Sem se vloží seznam z Nastavení → Povinné informace – žádosti]</mark></p>'));
     }
 
-    // Markdown jako na webu: "## Nadpis {#kotva}" → <h2 id="kotva">
+    // Markdown jako na webu: bez HTML redaktora (zobrazí se jako text), odkazy jen http(s)/mailto/tel/na web;
+    // HTML webu ze zápisů {{ site.… }} vrátí fillSlots (lib/blocks.js). "## Nadpis {#kotva}" → <h2 id="kotva">
+    marked.use({ renderer: {
+      html: (raw) => esc(raw),
+      link(href, title, text) { return safeUrl(href) ? false : text; },
+    } });
     const md = {
-      render: (text) => marked.parse(String(text || ""), { gfm: true, breaks: false })
-        .replace(/<h([1-6])>([\s\S]*?)\s*\\?\{#([A-Za-z0-9_-]+)\\?\}\s*<\/h\1>/g, '<h$1 id="$3">$2</h$1>'),
-      renderInline: (text) => marked.parseInline(String(text || "")),
+      render: (text) => fillSlots(marked.parse(stripComments(text), { gfm: true, breaks: false })
+        .replace(/<h([1-6])>([\s\S]*?)\s*\\?\{#([A-Za-z0-9_-]+)\\?\}\s*<\/h\1>/g, '<h$1 id="$3">$2</h$1>')),
+      renderInline: (text) => fillSlots(marked.parseInline(stripComments(text))),
     };
 
     // ---------- společné části stránek ----------
@@ -161,7 +226,7 @@
         img && p.thumbFit ? h("div", { className: "card-img ph" }, h("img", { src: withBase(img), alt: "",
             style: { "--pos": p.thumbFit.pos, "--zoom": p.thumbFit.zoom, "--pos-m": p.thumbFit.posM, "--zoom-m": p.thumbFit.zoomM } }))
           : img ? h("div", { className: "card-img ph", style: { backgroundImage: cssUrl(img) } })
-          : h("div", { className: "card-img ph " + (p.ph || "ph-a") }),
+          : p.ph ? h("div", { className: "card-img ph " + p.ph }) : null,
         h("div", { className: "card-body" },
           h("h3", {}, h("a", { href: "#" }, p.card_title || p.title || "(bez nadpisu)")),
           h("p", { className: "card-date" }, h("time", {}, p.card_date || p.date_label || cz(p.date)), p.card_meta || ""),
@@ -258,7 +323,7 @@
               h("a", { className: "footer-link-ext", href: "#" }, "Městská část Praha 5"))),
           h("div", {}, h("h2", { className: "footer-title" }, "Zvonění"),
             h("table", { className: "hours hours-footer" }, h("tbody", {}, (site.zvoneni || []).map((r, i) => h("tr", { key: i }, h("th", {}, r.hodina), h("td", {}, r.cas))))))),
-        h("div", { className: "container footer-bottom" }, html(site.footerNote || "", "p")));
+        h("div", { className: "container footer-bottom" }, html(inlineHtml(site.footerNote), "p")));
     }
 
     // ---------- WIDGET „PDF jako obrázek“ (pdf_obrazky) ----------
@@ -433,6 +498,539 @@
     });
     CMS.registerWidget("pdf_obrazky", PdfImagesControl);
 
+    // Pole „Obsah tabulky“ (config.yml: widget: tabulka) – mřížka jako v Excelu: každá buňka je
+    // samostatné políčko, řádky a sloupce se přidávají tlačítky, vložení z Excelu/Wordu tabulku rozšíří.
+    // Ukládá se dál jako text „| a | b |“ (řádek = řádek tabulky), takže web (lib/blocks.js) se nemění.
+    // ---------- ÚDAJE Z KONTAKTŮ ({{ site.x }}) ----------
+    // Redaktor kód nevidí: v tabulce vybírá údaj z nabídky, jinde vidí štítek s hodnotou (mimo psaní).
+    // Na webu se kód nahradí hodnotou z Nastavení → Kontakty (eleventy.config.js), takže změna je na jednom místě.
+    const SITE_RE = /\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(tel|odkaz|radky|seznam)\s*)?\}\}/g;
+    const ONLY_SITE = /^\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(?:tel|odkaz)\s*)?\}\}$/;
+    let SITE = { list: [], values: {} };
+    let YML = "", SITE_FIELDS = [];  // SITE_FIELDS = pole kolekce Nastavení → Kontakty a údaje školy (popisky z config.yml)
+    // údaje + „Další kontakty“ (extraContacts: { label, key, value }) → jeden seznam a hodnoty podle klíče
+    const setSite = (data) => {
+      const extra = (data.extraContacts || []).filter((x) => x && x.key && x.value);
+      const values = { ...data, ...Object.fromEntries(extra.map((x) => [x.key, x.value])) };
+      const list = SITE_FIELDS.filter(({ key }) => typeof data[key] === "string" && data[key] && !/^url$|Url$|^logo|^tagline$|^headerAddress$|^footerNote$/.test(key))
+        .concat(extra.map(({ key, label }) => ({ key, label, extra: true })));
+      SITE = { list, values, data };
+    };
+    const siteReady = Promise.all([
+      fetch("./config.yml", { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
+      loadData(),
+    ]).then(([yml, data]) => {
+      YML = yml;
+      const part = (yml.split('\n      - name: "site"')[1] || "").split("\n      - name: ")[0];
+      SITE_FIELDS = [...part.matchAll(/label: "([^"]+)", name: "([A-Za-z0-9_]+)"/g)].map(([, label, key]) => ({ key, label }));
+      setSite((data && data.site) || {});
+    });
+
+    // Čtení a zápis site.json přímo (popup kontaktu ukládá hned, nezávisle na stránce):
+    // lokálně přes decap-server (local_backend), jinak GitHub API přes api_root – stejně jako Decap.
+    const SITE_PATH = "cms-static/src/_data/site.json";
+    const LOCAL_API = "http://localhost:8081/api/v1";
+    const ymlVal = (k) => (YML.match(new RegExp(`^  ${k}: (\\S+)`, "m")) || [])[1];
+    const localCall = (action, params) => fetch(LOCAL_API, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, params: { branch: ymlVal("branch"), ...params } }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Uložení se nepovedlo (" + r.status + ")."))));
+    const ghCall = (method, body) => {
+      const user = JSON.parse(localStorage.getItem("decap-cms-user") || "{}");
+      const url = `${ymlVal("api_root") || "https://api.github.com"}/repos/${ymlVal("repo")}/contents/${SITE_PATH}` + (method === "GET" ? `?ref=${ymlVal("branch")}` : "");
+      return fetch(url, { method, cache: "no-store", headers: { Authorization: "token " + (user.access_token || user.token), "Content-Type": "application/json" }, body: body && JSON.stringify(body) })
+        .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(new Error(j.message || "Uložení se nepovedlo (" + r.status + ").")))));
+    };
+    const utf8 = { dec: (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0))),
+      enc: (s) => { let o = ""; new TextEncoder().encode(s).forEach((b) => (o += String.fromCharCode(b))); return btoa(o); } };
+    let useLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const readSite = async () => {
+      if (useLocal) {
+        try { const e = await localCall("getEntry", { path: SITE_PATH }); return { data: JSON.parse(e.data) }; }
+        catch (err) { if (err instanceof TypeError) useLocal = false; else throw err; }  // decap-server neběží → GitHub
+      }
+      const f = await ghCall("GET");
+      return { data: JSON.parse(utf8.dec(f.content)), sha: f.sha };
+    };
+    const writeSite = (data, sha, message) => {
+      const raw = JSON.stringify(data, null, 2) + "\n";
+      if (useLocal) return localCall("persistEntry", {
+        dataFiles: [{ path: SITE_PATH, raw, slug: "site" }], assets: [], options: { commitMessage: message, useWorkflow: false, status: "draft", collectionName: "nastaveni" } });
+      return ghCall("PUT", { message, content: utf8.enc(raw), sha, branch: ymlVal("branch") });
+    };
+    // aktuální údaje (preview-data.json je z posledního sestavení webu, nový kontakt by v něm ještě chyběl)
+    let freshSite;
+    const siteFresh = () => (freshSite = freshSite || readSite().then(({ data }) => setSite(data)).catch(() => { freshSite = null; }));
+    const SITE_VIEWS = new Set();
+
+    // Nový / upravený kontakt → hned do Nastavení → Kontakty; vrátí klíč údaje.
+    // Vestavěné údaje (phoneDirector…) mění jen hodnotu, „Další kontakty“ i popisek.
+    const saveContact = async ({ key, label, value }) => {
+      const { data, sha } = await readSite();
+      const extra = data.extraContacts || [];
+      if (key && key in data && key !== "extraContacts") data[key] = value;
+      else {
+        data.extraContacts = extra;
+        if (!key) {
+          const words = label.normalize("NFD").replace(/[̀-ͯ]/g, "").match(/[A-Za-z0-9]+/g) || ["Kontakt"];
+          const base = (value.includes("@") ? "email" : "phone") + words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join("").slice(0, 30);
+          key = base;
+          for (let i = 2; key in data || extra.some((x) => x.key === key); i++) key = base + i;
+        }
+        const item = extra.find((x) => x.key === key);
+        if (item) Object.assign(item, { label, value }); else extra.push({ label, key, value });
+      }
+      await writeSite(data, sha, `Úprava kontaktů: ${label}`);
+      setSite(data);
+      freshSite = Promise.resolve();
+      SITE_VIEWS.forEach((v) => v.forceUpdate());
+      return key;
+    };
+
+    // Popup kontaktu (nativní <dialog>): Kdo / co + telefon nebo e-mail. Ukládá sám, chybu ukáže v okně.
+    // → klíč údaje, "plain" (jen prázdný řádek) nebo null (zrušeno)
+    const contactDialog = ({ key, plain } = {}) => new Promise((done) => {
+      const it = key && SITE.list.find((x) => x.key === key);
+      const lockLabel = it && !it.extra;
+      const contact = !key || /^(phone|email)/.test(key);
+      const d = document.createElement("dialog");
+      d.className = "tg-dlg";
+      d.innerHTML = `<form method="dialog">
+        <h2>${key ? "Upravit kontakt" : "Nový kontakt"}</h2>
+        <label>Kdo / co<input name="label" required autocomplete="off" placeholder="např. Školní jídelna"></label>
+        <label>${contact ? "Telefon nebo e-mail" : "Hodnota"}<input name="value" required autocomplete="off"${contact ? ' placeholder="774 123 456 nebo jmeno@podbelohorska.cz"' : ""}></label>
+        <p class="tg-dlg-note">Uloží se hned do Nastavení → Kontakty a platí všude na webu, kde se údaj používá.</p>
+        <p class="tg-dlg-err" role="alert"></p>
+        <div class="tg-dlg-bar"><button class="tg-btn tg-main" value="ok">Uložit</button>${plain ? '<button class="tg-btn" value="plain" formnovalidate>Jen prázdný řádek</button>' : ""}<button class="tg-btn" value="cancel" formnovalidate>Zrušit</button></div>
+      </form>`;
+      const f = d.querySelector("form"), err = d.querySelector(".tg-dlg-err");
+      f.label.value = it ? it.label : ""; f.label.readOnly = !!lockLabel;
+      if (lockLabel) f.label.title = "Název vestavěného údaje se nemění, jen hodnota.";
+      f.value.value = key ? SITE.values[key] || "" : "";
+      const finish = (res) => { d.close(); d.remove(); done(res); };
+      d.addEventListener("cancel", (e) => { e.preventDefault(); finish(null); });
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const how = e.submitter && e.submitter.value;
+        if (how !== "ok") return finish(how === "plain" ? "plain" : null);
+        const label = f.label.value.trim(), value = f.value.value.trim().replace(/\s+/g, " ");
+        if (contact && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value) && !/^\+?[\d ]{9,}$/.test(value))
+          return (err.textContent = "Zadejte telefon (např. 774 123 456) nebo e-mail.");
+        err.textContent = "Ukládám…";
+        f.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        try { finish(await saveContact({ key, label, value })); }
+        catch (x) { err.textContent = x.message || "Uložení se nepovedlo."; f.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+      });
+      document.body.appendChild(d);
+      d.showModal();
+      (lockLabel ? f.value : f.label).focus();
+    });
+    const siteLabel = (key) => (SITE.list.find((x) => x.key === key) || {}).label || key;
+    const siteCode = (key) => `{{ site.${key}${/^(phone|email)/.test(key) ? " | odkaz" : ""} }}`;
+    // kód → štítek s hodnotou (HTML); „| tel“ je uvnitř adresy odkazu, tam jen hodnota
+    // „[{{ site.email }}](<mailto:{{ site.email }}>)“ ukáže jako jeden štítek
+    const MAILTO_SITE = /\[(\{\{\s*site\.(\w+)\s*\}\})\]\(<?mailto:\{\{\s*site\.\2\s*\}\}>?\)/g;
+    const siteChips = (v) => String(v).replace(MAILTO_SITE, "$1").replace(SITE_RE, (m, key, filter) => {
+      const val = SITE.values[key];
+      if (filter === "tel") return val ? telHref(val) : m;
+      if (filter === "radky" || filter === "seznam") return htmlSlot(`<span class="tg-chip">${esc(siteLabel(key))}</span>`);
+      return htmlSlot(`<span class="tg-chip" title="Automaticky z Nastavení → Kontakty: ${esc(siteLabel(key))}. Měňte tam.">${esc(val || siteLabel(key))}</span>`);
+    });
+    const hasCode = (v) => /\{\{/.test(v);
+    // možnosti nabídky u údaje z kontaktů (tabulka, kontaktní karty); "__edit" / "__new" / "" = vlastní text
+    const siteOptions = (key) => {
+      const known = SITE.list.some((x) => x.key === key);
+      return [known ? null : h("option", { key: "_cur", value: key }, "📇 " + siteLabel(key)),
+        ...SITE.list.map((x) => h("option", { key: x.key, value: x.key }, `📇 ${SITE.values[x.key]} – ${x.label}`)),
+        known ? h("option", { key: "_edit", value: "__edit" }, "✎ Upravit tento kontakt…") : null,
+        h("option", { key: "_new", value: "__new" }, "➕ Nový kontakt…"),
+        h("option", { key: "_own", value: "" }, "✎ Napsat vlastní text")];
+    };
+    // tlačítko ✎ u údaje → rovnou popup „Upravit kontakt“ (jen u známého údaje)
+    const editBtn = (key, onClick, text = "✎") => {
+      if (!SITE.list.some((x) => x.key === key)) return null;
+      const t = `Upravit kontakt ${siteLabel(key)} všude na webu`;
+      return h("button", { type: "button", key: "e" + key, className: "tg-btn tg-edit", title: t, "aria-label": t,
+        onMouseDown: (e) => e.preventDefault(), onClick: onClick || (() => contactDialog({ key })) }, text);
+    };
+    // nabídka údaje + ✎ vedle
+    const pickRow = (sel, btn) => h("div", { className: "tg-pickrow" }, sel, btn);
+    // komponenta se po načtení údajů překreslí (štítky, nabídka)
+    const withSite = (cls) => ({
+      ...cls,
+      componentDidMount() { SITE_VIEWS.add(this); siteReady.then(siteFresh).then(() => SITE_VIEWS.has(this) && this.forceUpdate()); },
+      componentWillUnmount() { SITE_VIEWS.delete(this); },
+    });
+
+    // ---------- FORMÁTOVÁNÍ V JEDNOŘÁDKOVÝCH POLÍCH (tabulka, „radek“) ----------
+    // Tlačítka B / I / a / Odkaz obalí vybraný text (bez výběru celé pole); znovu stejné tlačítko formát zruší.
+    // Markdown pro pole, která web převádí z Markdownu; HTML pro pole vkládaná na web jako HTML (field html: true).
+    const FMT = {
+      md: { bold: ["**", "**"], italic: ["*", "*"], small: ["<small>", "</small>"], link: (t, u) => `[${t}](${u})` },
+      html: { bold: ["<strong>", "</strong>"], italic: ["<em>", "</em>"], small: ["<small>", "</small>"], link: (t, u) => `<a href="${u}">${t}</a>` },
+    };
+    // → { value, sel } (sel = nový výběr [od, do])
+    const fmtApply = (kind, mode, v, s, e) => {
+      if (kind.startsWith("site:")) {
+        // mezera od okolního textu, ať se údaj nespojí se slovem
+        const code = (s > 0 && /\S/.test(v[s - 1]) ? " " : "") + siteCode(kind.slice(5)) + (e < v.length && /\S/.test(v[e]) ? " " : "");
+        return { value: v.slice(0, s) + code + v.slice(e), sel: [s + code.length, s + code.length] };
+      }
+      const [a, b] = s === e ? [0, v.length] : [s, e];
+      const inner = v.slice(a, b);
+      if (kind === "link") {
+        let url = prompt("Adresa odkazu (web, e-mail nebo /stranka/):", "");
+        if (!url || !(url = url.trim())) return null;
+        if (/^[^\s@/:]+@[^\s@/]+\.[a-z]{2,}$/i.test(url)) url = "mailto:" + url;
+        else if (!/^(https?:|mailto:|tel:|\/|#)/i.test(url)) url = "https://" + url;
+        const out = FMT[mode].link(inner || url.replace(/^mailto:|^https?:\/\//, ""), url);
+        return { value: v.slice(0, a) + out + v.slice(b), sel: [a, a + out.length] };
+      }
+      const [open, close] = FMT[mode][kind];
+      if (inner.startsWith(open) && inner.endsWith(close) && inner.length >= open.length + close.length) {
+        return { value: v.slice(0, a) + inner.slice(open.length, inner.length - close.length) + v.slice(b), sel: [a, b - open.length - close.length] };
+      }
+      if (a >= open.length && v.slice(a - open.length, a) === open && v.slice(b, b + close.length) === close) {
+        return { value: v.slice(0, a - open.length) + inner + v.slice(b + close.length), sel: [a - open.length, b - open.length] };
+      }
+      return { value: v.slice(0, a) + open + inner + close + v.slice(b), sel: [a, b + open.length + close.length] };
+    };
+    const fmtHtml = (mode, v) => (mode === "html" ? fillSlots(inlineHtml(siteChips(v))) : md.renderInline(siteChips(v)));
+    const hasFmt = (v) => /[*_[<{]/.test(v);
+    // Lišta tlačítek; mousedown nebere kurzor z pole, takže výběr zůstane
+    // plain: jen „Údaj z kontaktů“ (pole, které web nevykresluje jako Markdown)
+    const fmtTools = (onClick, tip, plain, extra) => {
+      const tool = (kind, label, title, style) => h("button", { type: "button", className: "tg-btn tg-tool", title, "aria-label": title, style,
+        onMouseDown: (e) => e.preventDefault(), onClick: () => onClick(kind) }, label);
+      return h("div", { className: "tg-tools" },
+        plain ? null : tool("bold", "B", "Tučně", { fontWeight: 800 }),
+        plain ? null : tool("italic", "I", "Kurzíva", { fontStyle: "italic", fontFamily: "Georgia, serif" }),
+        plain ? null : tool("small", "a", "Menší písmo", { fontSize: 11 }),
+        plain ? null : tool("link", "🔗 Odkaz", "Vložit odkaz"),
+        h("select", { className: "tg-btn tg-tool tg-pick", value: "", "aria-label": "Vložit údaj z kontaktů",
+          title: "Telefon, e-mail nebo adresa z Nastavení → Kontakty – na webu se vždy ukáže aktuální hodnota",
+          onChange: (e) => {
+            const k = e.target.value; e.target.value = "";
+            if (k === "__new") contactDialog().then((key) => key && onClick("site:" + key));
+            else if (k) onClick("site:" + k);
+          } },
+          h("option", { value: "" }, "📇 Údaj z kontaktů…"),
+          SITE.list.map((x) => h("option", { key: x.key, value: x.key }, `${x.label}: ${SITE.values[x.key]}`)),
+          h("option", { value: "__new" }, "➕ Nový kontakt…")),
+        extra,
+        tip ? h("span", { className: "tg-tip" }, tip) : null);
+    };
+
+    // Jednořádkové pole s formátováním (config.yml: widget: radek; html: true = ukládá HTML místo Markdownu)
+    const LineControl = createClass(withSite({
+      getInitialState() { return { focus: false }; },
+      mode() { return this.props.field && this.props.field.get("html") ? "html" : "md"; },
+      act(kind) {
+        const el = this.input; if (!el) return;
+        const r = fmtApply(kind, this.mode(), String(this.props.value || ""), el.selectionStart, el.selectionEnd);
+        if (!r) return;
+        this.props.onChange(r.value);
+        setTimeout(() => { el.focus(); el.setSelectionRange(r.sel[0], r.sel[1]); });
+      },
+      render() {
+        const v = String(this.props.value || "");
+        const plain = this.props.field && this.props.field.get("plain");
+        // ✎ pro každý údaj v hodnotě (štítky v poli jsou jen překryv, kliknout na ně nejde)
+        const keys = [...new Set([...v.matchAll(SITE_RE)].filter((m) => m[2] !== "radky" && m[2] !== "seznam").map((m) => m[1]))];
+        return h("div", {},
+          fmtTools((k) => this.act(k), plain ? null : "Označte text a klikněte na tlačítko.", plain,
+            keys.map((k) => editBtn(k, null, "✎ " + siteLabel(k)))),
+          h("div", { className: "tg-line" },
+            h("input", { id: this.props.forID, type: "text", value: v, ref: (el) => (this.input = el),
+              className: this.props.classNameWrapper + (hasCode(v) && !this.state.focus ? " tg-fmt" : ""),
+              onChange: (e) => this.props.onChange(e.target.value),
+              onFocus: () => { this.setState({ focus: true }); this.props.setActiveStyle && this.props.setActiveStyle(); },
+              onBlur: () => { this.setState({ focus: false }); this.props.setInactiveStyle && this.props.setInactiveStyle(); } }),
+            hasCode(v) && !this.state.focus
+              ? h("div", { className: "tg-line-over", "aria-hidden": true },
+                h("span", { dangerouslySetInnerHTML: { __html: fmtHtml(this.mode(), v) } })) : null),
+          hasFmt(v) && this.state.focus ? h("div", { className: "tg-line-view" }, h("span", {}, "Na webu: "),
+            h("span", { dangerouslySetInnerHTML: { __html: fmtHtml(this.mode(), v) } })) : null);
+      },
+    }));
+    CMS.registerWidget("radek", LineControl);
+
+    const MAILTO_CELL = /^\[([^\]]+)\]\(mailto:([^)]+)\)$/;
+    const gridFrom = (value) => {
+      const rows = parseTable(value).map((r) => r.map((c) => {
+        const m = MAILTO_CELL.exec(c);  // „[x@y.cz](mailto:x@y.cz)“ → „x@y.cz“ (odkaz se udělá sám)
+        // „1\. A“ – escapování proti seznamu ze starého editoru; v buňce seznam nevznikne, tak pryč
+        return m && m[1] === m[2] ? m[1] : c.replace(/\\([.#+\-)])/g, "$1");
+      }));
+      const width = Math.max(2, ...rows.map((r) => r.length));
+      while (rows.length < 2) rows.push([]);
+      return rows.map((r) => Array.from({ length: width }, (_, i) => r[i] ?? ""));
+    };
+    const gridText = (grid) => (grid.some((r) => r.some((c) => c.trim()))
+      ? grid.map((r) => "| " + r.map((c) => c.replace(PIPE, "/").replace(/[ \t\r\n]+/g, " ").trim()).join(" | ") + " |").join("\n")
+      : "");
+    const TableGridControl = createClass(withSite({
+      getInitialState() { return { grid: gridFrom(this.props.value), focus: null }; },
+      // Formát textu v buňce, kde naposledy stál kurzor (sdílené fmtApply)
+      act(kind) {
+        const f = this.last; if (!f) return alert("Nejdřív klikněte do buňky (případně označte část textu).");
+        const r = fmtApply(kind, "md", this.state.grid[f.r][f.c], f.s, f.e);
+        if (!r) return;
+        this.setCell(f.r, f.c, r.value);
+        this.refocus(f, r.sel);
+      },
+      refocus(f, sel) {
+        setTimeout(() => {
+          const el = this.root && this.root.querySelector(`input[data-r="${f.r}"][data-c="${f.c}"]`);
+          if (el) { el.focus(); el.setSelectionRange(sel[0], sel[1]); }
+        });
+      },
+      // buňka, která je jen údaj z kontaktů: nabídka s popisky a hodnotami (bez kódu)
+      sitePick(v, r, c) {
+        const key = ONLY_SITE.exec(v)[1];
+        return pickRow(h("select", { className: "tg-sel", value: key, "data-r": r, "data-c": c,
+          "aria-label": `${r + 1}. řádek, ${c + 1}. sloupec – údaj z kontaktů`,
+          title: "Automaticky z Nastavení → Kontakty – na webu se vždy ukáže aktuální hodnota",
+          onChange: (e) => {
+            const k = e.target.value;
+            if (k === "__edit") return this.editContact(key, r);
+            if (k === "__new") return contactDialog().then((n) => n && this.setCell(r, c, siteCode(n)));
+            const g = this.state.grid.map((row, i) => (i === r ? row.map((x, j) => (j === c ? (k ? siteCode(k) : "") : x)) : row));
+            this.update(g, k ? null : [r, c]);  // „vlastní text“ → prázdná buňka s kurzorem
+          } },
+          siteOptions(key)), editBtn(key, () => this.editContact(key, r)));
+      },
+      // úprava údaje; změněný popisek „Dalšího kontaktu“ se přepíše i v 1. sloupci řádku, pokud ho obsahoval
+      editContact(key, r) {
+        const old = siteLabel(key);
+        contactDialog({ key }).then((k) => {
+          const now = siteLabel(key);
+          if (k && now !== old && this.state.grid[r][0] === old) this.setCell(r, 0, now);
+        });
+      },
+      // sloupec s údaji z kontaktů (aspoň jedna buňka pod záhlavím) → nový řádek se zakládá přes popup
+      contactCol() {
+        const g = this.state.grid;
+        return g[0].findIndex((_, c) => g.some((row, r) => r > 0 && ONLY_SITE.test(row[c])));
+      },
+      addContactRow(at) {
+        const col = this.contactCol();
+        if (col < 0) return this.addRow(at);
+        contactDialog({ plain: true }).then((k) => {
+          if (k === "plain") return this.addRow(at);
+          if (!k) return;
+          const g = this.state.grid.slice();
+          g.splice(at, 0, g[0].map((_, j) => (j === col ? siteCode(k) : j === 0 ? siteLabel(k) : "")));
+          this.update(g);
+        });
+      },
+      remember(e, r, c) { this.last = { r, c, s: e.target.selectionStart, e: e.target.selectionEnd }; },
+      update(grid, focus) {
+        this.setState({ grid });
+        this.props.onChange(gridText(grid));
+        if (focus) setTimeout(() => {
+          const el = this.root && this.root.querySelector(`input[data-r="${focus[0]}"][data-c="${focus[1]}"]`);
+          if (el) { el.focus(); this.last = { r: focus[0], c: focus[1], s: 0, e: 0 }; }
+        });
+      },
+      setCell(r, c, v) { if (/	/.test(v)) return this.spread(v, r, c); this.update(this.state.grid.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row))); },
+      addRow(at, focus = true) {
+        const g = this.state.grid.slice();
+        g.splice(at, 0, g[0].map(() => ""));
+        this.update(g, focus ? [at, 0] : null);
+      },
+      removeRow(r) {
+        const g = this.state.grid;
+        if (g[r].some((c) => c.trim()) && !confirm(`Smazat řádek „${g[r].filter(Boolean).join(", ").slice(0, 60)}“?`)) return;
+        this.update(g.length > 1 ? g.filter((_, i) => i !== r) : [g[0].map(() => "")]);
+      },
+      moveRow(r, d) {
+        const g = this.state.grid.slice();
+        if (r + d < 0 || r + d >= g.length) return;
+        [g[r], g[r + d]] = [g[r + d], g[r]];
+        this.update(g);
+      },
+      addCol() { this.update(this.state.grid.map((r) => [...r, ""]), [0, this.state.grid[0].length]); },
+      removeCol(c) {
+        const g = this.state.grid;
+        if (g[0].length < 2) return;
+        if (g.some((r) => r[c].trim()) && !confirm(`Smazat celý sloupec „${g[0][c] || c + 1 + ". sloupec"}“?`)) return;
+        this.update(g.map((r) => r.filter((_, j) => j !== c)));
+      },
+      // Vložení více buněk najednou (z Excelu: tabulátory a konce řádků) – od této buňky doprava a dolů
+      handlePaste(e, r, c) {
+        const text = (e.clipboardData || window.clipboardData).getData("text");
+        if (!/[\t\n]/.test(text.replace(/\r?\n$/, ""))) return;
+        e.preventDefault();
+        this.spread(text, r, c);
+      },
+      spread(text, r, c) {
+        const rows = text.replace(/\r?\n$/, "").split(/\r?\n/).map((l) => l.split("\t"));
+        const width = Math.max(this.state.grid[0].length, c + Math.max(...rows.map((x) => x.length)));
+        const g = this.state.grid.map((row) => Array.from({ length: width }, (_, j) => row[j] ?? ""));
+        rows.forEach((cells, i) => {
+          if (!g[r + i]) g[r + i] = Array(width).fill("");
+          cells.forEach((v, j) => { g[r + i][c + j] = v.trim(); });
+        });
+        this.update(g);
+      },
+      handleKey(e, r, c) {
+        if (e.key !== "Enter") return;  // Enter = o řádek níž (jako v Excelu), na posledním řádku přidá nový
+        e.preventDefault();
+        if (r + 1 < this.state.grid.length) this.update(this.state.grid, [r + 1, c]);
+        else this.addRow(r + 1);
+      },
+      render() {
+        const { grid } = this.state;
+        const btn = (label, title, onClick, extra = "") => h("button", { type: "button", className: "tg-btn " + extra, title, "aria-label": title, onClick }, label);
+        return h("div", { className: "tg", ref: (el) => (this.root = el) },
+          fmtTools((k) => this.act(k), "Označte text v buňce a klikněte na tlačítko."),
+          h("div", { className: "tg-scroll" },
+            h("table", {},
+              h("thead", {}, h("tr", {},
+                grid[0].map((_, c) => h("th", { key: c }, `${c + 1}. sloupec `,
+                  grid[0].length > 1 ? btn("✕", `Smazat ${c + 1}. sloupec`, () => this.removeCol(c)) : null)),
+                h("th", {}))),
+              h("tbody", {}, grid.map((row, r) => h("tr", { key: r, className: r === 0 ? "tg-head" : "" },
+                row.map((v, c) => h("td", { key: c, className: "tg-cell" }, ONLY_SITE.test(v) ? this.sitePick(v, r, c) : h("input", {
+                  className: hasFmt(v) && this.state.focus !== r + ":" + c ? "tg-fmt" : "",
+                  onSelect: (e) => this.remember(e, r, c), onKeyUp: (e) => this.remember(e, r, c), onMouseUp: (e) => this.remember(e, r, c),
+                  id: r === 0 && c === 0 ? this.props.forID : undefined, type: "text", value: v, "data-r": r, "data-c": c,
+                  "aria-label": `${r + 1}. řádek, ${c + 1}. sloupec`,
+                  onChange: (e) => this.setCell(r, c, e.target.value),
+                  onPaste: (e) => this.handlePaste(e, r, c), onKeyDown: (e) => this.handleKey(e, r, c),
+                  onFocus: (e) => { this.remember(e, r, c); this.setState({ focus: r + ":" + c }); this.props.setActiveStyle && this.props.setActiveStyle(); },
+                  onBlur: () => { this.setState({ focus: null }); this.props.setInactiveStyle && this.props.setInactiveStyle(); } }),
+                  // naformátovaný vzhled buňky, když v ní nepíšete (tučně, odkaz…)
+                  hasFmt(v) && !ONLY_SITE.test(v) && this.state.focus !== r + ":" + c
+                    ? h("div", { className: "tg-view", "aria-hidden": true, dangerouslySetInnerHTML: { __html: md.renderInline(siteChips(v)) } }) : null)),
+                h("td", { className: "tg-actions" },
+                  btn("↑", `Posunout ${r + 1}. řádek nahoru`, () => this.moveRow(r, -1)),
+                  btn("↓", `Posunout ${r + 1}. řádek dolů`, () => this.moveRow(r, 1)),
+                  btn("+", `Vložit nový řádek pod ${r + 1}. řádek`, () => this.addContactRow(r + 1)),
+                  btn("✕", `Smazat ${r + 1}. řádek`, () => this.removeRow(r), "tg-del"))))))),
+          h("div", { className: "tg-bar" },
+            btn("+ Přidat řádek", "Přidat řádek na konec", () => this.addContactRow(grid.length), "tg-main"),
+            btn("+ Přidat sloupec", "Přidat sloupec vpravo", () => this.addCol(), "tg-main")));
+      },
+    }));
+    CMS.registerWidget("tabulka", TableGridControl);
+
+    // Pole „Kontakt (telefon, e-mail…)“ v kontaktních kartách (config.yml: widget: kontakt).
+    // Řádek = jedna položka: údaj z kontaktů (nabídka jako v tabulce, volitelně popisek před ním, např. „Tel.:“)
+    // nebo vlastní text. Ukládá se stejný Markdown jako dřív: řádky spojené „\“ + konec řádku, prázdný řádek = odstavec.
+    const LINE_SITE = /^(?:(.*) )?(\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(?:tel|odkaz)\s*)?\}\})$/;
+    // → { pre: popisek před údajem, key, code: zápis údaje, jak je uložený } nebo null (vlastní text)
+    const siteLine = (t) => {
+      const m = LINE_SITE.exec(t.replace(MAILTO_SITE, "$1"));
+      if (!m || /\{\{/.test(m[1] || "")) return null;
+      const pre = m[1] || "";
+      return { pre, key: m[3], code: t.slice(pre ? pre.length + 1 : 0) };
+    };
+    const linesFrom = (v) => {
+      const lines = []; let gap = false;
+      String(v || "").split("\n").forEach((raw) => { if (!raw) gap = true; else { lines.push({ text: raw.replace(/\\$/, ""), gap }); gap = false; } });
+      return lines;
+    };
+    const linesText = (lines) => lines.filter((l) => l.text.trim())
+      .map((l, i) => (i ? (l.gap ? "\n\n" : "\\\n") : "") + l.text).join("");
+    const ContactLinesControl = createClass(withSite({
+      getInitialState() {
+        const v = String(this.props.value || "");
+        const lines = linesFrom(v);
+        return { lines, raw: linesText(lines) !== v, focus: null };  // raw: jiný tvar (seznam…) → obyčejné pole
+      },
+      update(lines, focus) {
+        this.setState({ lines });
+        this.props.onChange(linesText(lines));
+        if (focus != null) setTimeout(() => {
+          const el = this.root && this.root.querySelector(`input[data-i="${focus}"]`);
+          if (el) { el.focus(); this.last = { i: focus, s: el.value.length, e: el.value.length }; }
+        });
+      },
+      setText(i, text) { this.update(this.state.lines.map((l, j) => (j === i ? { ...l, text } : l))); },
+      add(k) {
+        const lines = [...this.state.lines, { text: k ? siteCode(k) : "", gap: false }];
+        this.update(lines, k ? null : lines.length - 1);
+      },
+      remove(i) {
+        const lines = this.state.lines.map((l, j) => (j === i + 1 ? { ...l, gap: l.gap || this.state.lines[i].gap } : l));
+        this.update(lines.filter((_, j) => j !== i));
+      },
+      act(kind) {
+        const f = this.last; if (!f || !this.state.lines[f.i]) return alert("Nejdřív klikněte do řádku s textem.");
+        const r = fmtApply(kind, "md", this.state.lines[f.i].text, f.s, f.e);
+        if (!r) return;
+        this.setText(f.i, r.value);
+        setTimeout(() => { const el = this.root && this.root.querySelector(`input[data-i="${f.i}"]`); if (el) { el.focus(); el.setSelectionRange(r.sel[0], r.sel[1]); } });
+      },
+      remember(e, i) { this.last = { i, s: e.target.selectionStart, e: e.target.selectionEnd }; },
+      pick(i, { pre, key }, k) {
+        const withPre = (s) => (pre ? pre + " " : "") + s;
+        if (k === "__edit") return contactDialog({ key });
+        if (k === "__new") return contactDialog().then((n) => n && this.setText(i, withPre(siteCode(n))));
+        if (k) return this.setText(i, withPre(siteCode(k)));
+        this.update(this.state.lines.map((l, j) => (j === i ? { ...l, text: pre } : l)), i);  // vlastní text
+      },
+      render() {
+        const { lines } = this.state;
+        if (this.state.raw) return h("textarea", { id: this.props.forID, className: this.props.classNameWrapper, rows: 5,
+          value: String(this.props.value || ""), onChange: (e) => this.props.onChange(e.target.value) });
+        const btn = (label, title, onClick, extra = "") => h("button", { type: "button", className: "tg-btn " + extra, title, "aria-label": title, onClick }, label);
+        const parsed = lines.map((l) => siteLine(l.text));
+        const input = (i, value, label, onChange, extra) => h("input", { type: "text", value, "data-i": extra ? undefined : i, "aria-label": label,
+          id: i === 0 && !extra ? this.props.forID : undefined, placeholder: extra ? "Popisek (nepovinné)" : "Text řádku",
+          className: !extra && hasFmt(value) && this.state.focus !== i ? "tg-fmt" : "",
+          onChange: (e) => onChange(e.target.value),
+          onSelect: extra ? undefined : (e) => this.remember(e, i), onKeyUp: extra ? undefined : (e) => this.remember(e, i),
+          onFocus: (e) => { if (!extra) { this.remember(e, i); this.setState({ focus: i }); } this.props.setActiveStyle && this.props.setActiveStyle(); },
+          onBlur: () => { this.setState({ focus: null }); this.props.setInactiveStyle && this.props.setInactiveStyle(); } });
+        return h("div", { className: "tg", ref: (el) => (this.root = el) },
+          parsed.some((p) => !p) ? fmtTools((k) => this.act(k), "Označte text v řádku a klikněte na tlačítko.") : null,
+          lines.length ? h("div", { className: "tg-scroll" }, h("table", {}, h("tbody", {}, lines.map((l, i) => {
+            const p = parsed[i];
+            return h("tr", { key: i, className: l.gap && i ? "kl-gap" : "" },
+              p ? h("td", { className: "tg-cell kl-pre" }, input(i, p.pre, `${i + 1}. řádek – popisek před údajem`,
+                (t) => this.setText(i, (t ? t + " " : "") + p.code), true)) : null,
+              h("td", { className: "tg-cell", colSpan: p ? 1 : 2 },
+                p ? pickRow(h("select", { className: "tg-sel", value: p.key, "aria-label": `${i + 1}. řádek – údaj z kontaktů`,
+                  title: "Automaticky z Nastavení → Kontakty – na webu se vždy ukáže aktuální hodnota",
+                  onChange: (e) => this.pick(i, p, e.target.value) }, siteOptions(p.key)), editBtn(p.key))
+                  : input(i, l.text, `${i + 1}. řádek`, (t) => this.setText(i, t)),
+                !p && hasFmt(l.text) && this.state.focus !== i
+                  ? h("div", { className: "tg-view", "aria-hidden": true, dangerouslySetInnerHTML: { __html: md.renderInline(siteChips(l.text)) } }) : null),
+              h("td", { className: "tg-actions" }, btn("✕", `Smazat ${i + 1}. řádek`, () => this.remove(i), "tg-del")));
+          })))) : null,
+          h("div", { className: "tg-bar" },
+            h("select", { className: "tg-btn tg-main", value: "", "aria-label": "Přidat řádek", style: { maxWidth: 220 },
+              onChange: (e) => {
+                const k = e.target.value; e.target.value = "";
+                if (k === "__new") contactDialog().then((n) => n && this.add(n));
+                else if (k === "__text") this.add(null);
+                else if (k) this.add(k);
+              } },
+              h("option", { value: "" }, "+ Přidat řádek…"),
+              SITE.list.map((x) => h("option", { key: x.key, value: x.key }, `📇 ${SITE.values[x.key]} – ${x.label}`)),
+              h("option", { value: "__new" }, "➕ Nový kontakt…"),
+              h("option", { value: "__text" }, "✎ Vlastní text"))));
+      },
+    }));
+    CMS.registerWidget("kontakt", ContactLinesControl);
+
+    // ---------- WIDGET „Fotka“ (fotka) ----------
+    // Hodnota: "" = náhodná zástupná fotka, "bez" = karta bez fotky, "photo-…" = fotka ze seznamu
+    // _data/fotky.json (přijde v preview-data.json; web jiné id nepřijme).
+    const stockSrc = (id, w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
+    const FotkaControl = withData(({ value, onChange, forID }, data) => {
+      const v = value || "";
+      const opt = (val, label, content) => h("button", { type: "button", key: val || "auto", title: label, "aria-label": label,
+        "aria-pressed": v === val, className: "fk-opt" + (v === val ? " is-on" : ""), onClick: () => onChange(val) }, content);
+      return h("div", { className: "fk", id: forID },
+        opt("", "Náhodná fotka", h("span", {}, "🎲 Náhodná")),
+        opt("bez", "Bez fotky", h("span", {}, "∅ Bez fotky")),
+        (data.fotky || []).map((id, i) => opt(id, "Fotka " + (i + 1), h("img", { src: stockSrc(id, 240), alt: "", loading: "lazy" }))));
+    });
+    CMS.registerWidget("fotka", FotkaControl);
+
     // ---------- AKTUALITA ----------
     // Ukáže: kde se článek objeví na úvodní stránce (nebo proč ne), jak vypadá karta a celý článek.
     const ArticlePreview = withData(({ entry, getAsset, widgetFor }, data) => {
@@ -442,8 +1040,8 @@
       const published = data.posts || [];
       const me = {
         slug, current: true, date: iso(d.date), title: d.title || "", card_title: d.card_title, card_date: d.card_date,
-        card_meta: d.card_meta, date_label: d.date_label, perex: d.perex, excerpt: excerpt(d.body), image: d.image || (d.pdf && d.pdf.cover) || "", thumbFit: coverFit(d.image, d.pdf),
-        homepage: d.homepage || "auto", ph: (published.find((p) => p.slug === slug) || {}).ph || "ph-a",
+        card_meta: d.card_meta, date_label: d.date_label, perex: d.perex, excerpt: excerpt(d.body), image: d.image || (d.pdf && d.pdf.cover) || ((data.fotky || []).includes(d.fotka) ? stockSrc(d.fotka, 800) : ""), thumbFit: coverFit(d.image, d.pdf),
+        homepage: d.homepage || "auto", ph: d.fotka === "bez" ? "" : (published.find((p) => p.slug === slug) || {}).ph || "ph-a",
         url: "/aktuality/" + slug + "/", termin: d.termin && d.termin.date ? d.termin : null,
       };
       const before = homeNewsOrder(published, count);
@@ -480,19 +1078,22 @@
           h("div", { className: "prose" },
             h("article", { className: "article" },
               date ? h("p", { className: "article-date" }, h("time", {}, date)) : null,
-              d.image ? h("p", {}, h("img", { src: withBase(getAsset(d.image)), alt: d.image_alt || d.title || "" })) : null,
+              d.image ? h("p", {}, h("img", { src: withBase(getAsset(d.image)), alt: d.image_alt || d.title || "" }))
+                : (data.fotky || []).includes(d.fotka) ? h("p", {}, h("img", { src: stockSrc(d.fotka, 1200), alt: d.image_alt || d.title || "" })) : null,
               widgetFor("body"),
+              d.blocks && d.blocks.length ? html(renderBlocks(assetBlocks(d.blocks, getAsset), md, (t) => siteVars(t, site))) : null,
               d.pdf ? html(renderBlocks([{ type: "pdf", pdf: pdfAssets(d.pdf, getAsset), alt: d.pdf_alt || d.title }], md)) : null))),
         siteFooter(site, data.navigation));
     });
 
     // ---------- STRÁNKA (bloky) ----------
+    // obrázky a PDF v blocích – adresy z rozepsaného záznamu (i nenahrané soubory)
+    const assetBlocks = (blocks, getAsset) => (blocks || []).map((b) => (b && b.type === "image" && b.src ? { ...b, src: String(getAsset(b.src)) }
+      : b && b.type === "pdf" ? { ...b, pdf: pdfAssets(b.pdf, getAsset) } : b));
     const PagePreview = withData(({ entry, getAsset }, data) => {
       const d = toJS(entry.get("data")) || {};
       const site = data.site || {};
-      const blocks = (d.blocks || []).map((b) => (b && b.type === "image" && b.src ? { ...b, src: String(getAsset(b.src)) }
-        : b && b.type === "pdf" ? { ...b, pdf: pdfAssets(b.pdf, getAsset) } : b));
-      const body = renderBlocks(blocks, md, (t) => siteVars(t, site));
+      const body = renderBlocks(assetBlocks(d.blocks, getAsset), md, (t) => siteVars(t, site));
       return h("div", {},
         pageHead(d.title, ["Úvod"], d.lead, d.image ? cssUrl(getAsset(d.image)) : null),
         h("div", { className: "container page-layout no-sidebar" }, html(body, "div", { className: "prose" })));
@@ -584,7 +1185,7 @@
             h("h2", { className: "year-heading" }, d.title), d.intro ? h("p", {}, d.intro) : null,
             (d.years || []).map((y, i) => h("div", { key: i }, h("h3", {}, y.title),
               h("ul", { className: "archive-list" }, (y.items || []).map((it, j) => h("li", { key: j },
-                it.date ? h("time", {}, it.date) : h("span", { className: "no-date" }, "bez data"), " ", html(it.text || "", "span")))))),
+                it.date ? h("time", {}, it.date) : h("span", { className: "no-date" }, "bez data"), " ", html(inlineHtml(it.text), "span")))))),
             (d.docs || []).length ? h("h3", {}, d.docs_title) : null,
             h("ul", { className: "doc-list" }, (d.docs || []).map((doc, i) => h("li", { key: i }, h("a", { href: "#" },
               h("span", { className: "doc-badge" }, doc.badge), " ", doc.title, doc.meta ? h("span", { className: "doc-meta" }, " " + doc.meta) : null)))))));

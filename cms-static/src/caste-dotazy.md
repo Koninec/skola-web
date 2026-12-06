@@ -30,9 +30,7 @@ blocks:
         answer: |-
           První hodina začíná v **8:00**. Dopolední vyučování:
 
-          <ul>
           {{ site.zvoneni | seznam }}
-          </ul>
 
           [Zvonění ve škole a přestávky →](/skolni-rok/#zvoneni)
       - question: Kdy jsou třídní schůzky?

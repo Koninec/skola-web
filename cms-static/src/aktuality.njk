@@ -39,7 +39,7 @@ isListing: true
         <h3 id="{{ year.id | archiveAnchor(collections.aktualityByYear) }}">{{ year.title }}</h3>
         <ul class="archive-list">
           {%- for item in year.items %}
-          <li>{% if item.date %}<time{% if item.datetime %} datetime="{{ item.datetime }}"{% endif %}>{{ item.date }}</time>{% else %}<span class="no-date">bez data</span>{% endif %} {{ item.text | safe }}</li>
+          <li>{% if item.date %}<time{% if item.datetime %} datetime="{{ item.datetime }}"{% endif %}>{{ item.date }}</time>{% else %}<span class="no-date">bez data</span>{% endif %} {{ item.text | inlineHtml | safe }}</li>
           {%- endfor %}
         </ul>
         {%- endfor %}

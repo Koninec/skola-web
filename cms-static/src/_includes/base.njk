@@ -137,7 +137,7 @@
       </div>
     </div>
     <div class="container footer-bottom">
-      <p>{{ site.footerNote | safe }}</p>
+      <p>{{ site.footerNote | inlineHtml | safe }}</p>
     </div>
   </footer>
 

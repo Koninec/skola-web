@@ -5,7 +5,10 @@ Cloudflare Worker v této složce (zdarma, bez serveru). Redaktor si v přihlaš
 
 - **účet GitHub** – redaktor potřebuje vlastní účet GitHub s právem zápisu (Write) do repozitáře,
 - **e-mail a heslo** – účet mu založí správce skriptem `redaktori.mjs`; GitHub nepotřebuje.
-  Do repozitáře za něj zapisuje worker tokenem, který smí jen do tohoto jednoho repozitáře.
+  Do repozitáře za něj zapisuje worker tokenem, který smí jen do tohoto jednoho repozitáře,
+  a to jen soubory spravované administrací (články, stránky, data v `_data`, nahrané dokumenty
+  a obrázky) – ne šablony, skripty ani administraci. Seznam je v `src/index.js` (`EDITOR_FILES`):
+  při přidání kolekce nebo souboru do `config.yml` ho doplňte. Kontrola: `node cms-oauth/test.mjs`.
   Autorem commitu je „Jméno (administrace)“; e-mail redaktora se do veřejné historie nezapisuje.
 
 Adresa workeru: `https://skola-web-cms-oauth.davidzdimera007.workers.dev`
@@ -19,6 +22,7 @@ Ve složce `cms-oauth` (jednou předtím `npx wrangler login`):
 node redaktori.mjs pridat jana.novakova@skola.cz "Jana Nováková"
 node redaktori.mjs heslo jana.novakova@skola.cz
 node redaktori.mjs odebrat jana.novakova@skola.cz
+node redaktori.mjs role jana.novakova@skola.cz admin      # správce; zpět: … redaktor
 node redaktori.mjs seznam
 ```
 
@@ -26,10 +30,15 @@ node redaktori.mjs seznam
   bezpečně (osobně, SMS). Ve workeru se ukládá jen hash (PBKDF2-SHA256). Nový účet začne fungovat
   zhruba **do minuty**.
 - `heslo` = nové heslo (zapomenuté heslo); dosavadní přihlášení redaktora tím přestanou platit.
+  `node redaktori.mjs heslo <e-mail> "vlastni heslo"` nastaví zvolené heslo (aspoň 6 znaků) – jen pro testovací účty.
 - `odebrat` ukončí přístup nejpozději do minuty, i když je redaktor zrovna přihlášený.
 - Přihlášení platí 30 dní, pak se redaktor přihlásí znovu. Po 10 chybných heslech se e-mail
   na 15 minut zablokuje.
 - Redaktor si heslo sám změnit nemůže; o nové požádá správce.
+- **Role:** nový účet je *redaktor* – smí měnit jen obsah z administrace (články, stránky, data,
+  nahrané dokumenty a obrázky). *Správce* (`role … admin`) smí v repozitáři webu měnit cokoli,
+  i šablony, skripty a administraci – dávejte ji jen tomu, kdo web technicky spravuje. Změna role
+  platí do minuty a redaktor se nemusí znovu přihlašovat.
 
 ## Nastavení od nuly (jednou)
 
@@ -50,6 +59,11 @@ node redaktori.mjs seznam
 4. **Podpisový klíč:** `npx wrangler secret put SESSION_SECRET` a vložte dlouhý náhodný řetězec
    (např. z `$b = [byte[]]::new(32); [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`). Změnou klíče se
    všichni redaktoři s e-mailem odhlásí.
+5. **Noční sestavení webu:** v Cloudflare *Workers & Pages* → projekt `podbelohorska` → *Settings → Builds →
+   Deploy Hooks* (větev, ze které se web nasazuje), zkopírovat URL a `npx wrangler secret put DEPLOY_HOOK_URL`.
+   Worker ji pak každou noc v 00:15 UTC zavolá (`[triggers]` ve `wrangler.toml`). URL je tajná –
+   kdo ji zná, může spouštět sestavení. Vyzkoušet: `npx wrangler dev --test-scheduled` a otevřít
+   `http://localhost:8787/__scheduled`.
 
 ## Vlastní doména / další adresy
 

@@ -7,12 +7,18 @@ compatibility_date = "2026-12-01"
 [vars]
 # Weby, kterým se smí předat přihlášení (oddělené čárkou, bez lomítka na konci).
 # Lokální vývoj (localhost) worker nepotřebuje – používá local_backend a decap-server.
-ALLOWED_ORIGINS = "https://koninec.github.io"
+# lepsi-nightbot.online = testovací doména; ji i koninec.github.io po spuštění na doméně školy smazat.
+ALLOWED_ORIGINS = "https://www.podbelohorska.cz,https://podbelohorska.cz,https://lepsi-nightbot.online,https://www.lepsi-nightbot.online,https://koninec.github.io"
 # Repozitář webu – redaktoři přihlášení e-mailem smí zapisovat jen sem.
 # Po převodu na účet školy změnit (stejně jako `repo` v cms-static/src/admin/config.yml).
 REPO = "Koninec/skola-web"
 # Tajné hodnoty NEPSAT sem – nastavují se příkazem `npx wrangler secret put <NÁZEV>`:
-#   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_REPO_TOKEN, SESSION_SECRET
+#   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_REPO_TOKEN, SESSION_SECRET, DEPLOY_HOOK_URL
+
+# Noční sestavení webu (skryjí se proběhlé termíny): worker zavolá deploy hook Workers Builds (projekt podbelohorska)
+# (tajná hodnota DEPLOY_HOOK_URL). 00:15 UTC = po půlnoci pražského času v zimě i v létě.
+[triggers]
+crons = ["15 0 * * *"]
 
 # Účty redaktorů s přihlášením e-mailem (spravuje skript redaktori.mjs).
 [[kv_namespaces]]

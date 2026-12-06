@@ -24,7 +24,7 @@ blocks:
 
       **Doplňková činnost:** škola má od 6. 12. 2000 živnostenské oprávnění k živnosti volné s obory činnosti „Výchova a mimoškolní vzdělávání“ a „Pronájem nebytových prostor a pozemků včetně poskytování jiných než základních služeb“ (živnostenský rejstřík, [ARES](https://ares.gov.cz/ekonomicke-subjekty?ico=69781885)). V rozpočtu doplňkové činnosti jsou výnosy z pronájmu (viz bod 8.2).
 
-      <mark>[DOPLNÍ ŠKOLA: číslo a datum usnesení Zastupitelstva MČ Praha 5, kterým byla zřizovací listina vydána, vymezení hlavního účelu, předmětu činnosti a okruhů doplňkové činnosti podle zřizovací listiny a PDF jejího úplného znění (/ke-stazeni/…) – veřejně se je dohledat nepodařilo]</mark>
+      [DOPLNÍ ŠKOLA: číslo a datum usnesení Zastupitelstva MČ Praha 5, kterým byla zřizovací listina vydána, vymezení hlavního účelu, předmětu činnosti a okruhů doplňkové činnosti podle zřizovací listiny a PDF jejího úplného znění (/ke-stazeni/…) – veřejně se je dohledat nepodařilo]
   - type: checklist
     items:
       - '**Zřizovatel:** Městská část Praha 5, Úřad městské části Praha 5, Štefánikova 236/13, 246/15, 150 22 Praha 5, [www.praha5.cz](https://www.praha5.cz/)'
@@ -176,7 +176,7 @@ blocks:
     body: |-
       Další dokumenty a formuláře jsou na stránce [Dokumenty ke stažení](/dokumenty/).
 
-      <mark>[DOPLNÍ ŠKOLA: PDF zřizovací listiny (č. 24/0/OŠK/2006 ve znění dodatků, viz bod 2) a koncepce rozvoje školy – Česká školní inspekce v roce 2025 uvádí, že ředitel naplňuje „koncepci a vizi dalšího rozvoje školy“, dokument ale není veřejně dostupný]</mark>
+      [DOPLNÍ ŠKOLA: PDF zřizovací listiny (č. 24/0/OŠK/2006 ve znění dodatků, viz bod 2) a koncepce rozvoje školy – Česká školní inspekce v roce 2025 uvádí, že ředitel naplňuje „koncepci a vizi dalšího rozvoje školy“, dokument ale není veřejně dostupný]
 
       ### 8.2 Rozpočet {#bod-8-2}
 
@@ -209,7 +209,7 @@ blocks:
 
       **Změny rozpočtu:** Rada městské části Praha 5 škole navýšila neinvestiční příspěvek na provoz v roce 2025 o 9 800 Kč na vzdělávání pedagogů (usnesení č. [RMČ/24/486/2025](https://usneseni.praha5.cz/usneseni/usneseni/105254)) a o 30 000 Kč na akce pro žáky (usnesení č. [RMČ/24/487/2025](https://usneseni.praha5.cz/usneseni/usneseni/105255)), obojí ze dne 26. 5. 2025. V roce 2026 jej navýšila o 31 000 Kč na vzdělávání pedagogů (usnesení č. [RMČ/23/466/2026](https://usneseni.praha5.cz/usneseni/usneseni/108933)) a o 25 000 Kč na akce pro žáky (usnesení č. [RMČ/23/465/2026](https://usneseni.praha5.cz/usneseni/usneseni/108932)), obojí ze dne 25. 5. 2026.
 
-      <mark>[DOPLNÍ ŠKOLA: případné další změny rozpočtu 2025 a 2026 (např. změny odpisového plánu nebo použití fondů schválené zřizovatelem), které se v usneseních Rady MČ Praha 5 dohledat nepodařilo]</mark>
+      [DOPLNÍ ŠKOLA: případné další změny rozpočtu 2025 a 2026 (např. změny odpisového plánu nebo použití fondů schválené zřizovatelem), které se v usneseních Rady MČ Praha 5 dohledat nepodařilo]
 
       ## 9\. Žádosti o informace {#bod-9}
 
@@ -281,17 +281,17 @@ blocks:
     body: |-
       ### 12.2 Rozhodnutí nadřízeného orgánu o výši úhrad za poskytnutí informací {#bod-12-2}
 
-      <mark>[DOPLNÍ ŠKOLA: rozhodnutí nadřízeného orgánu o výši úhrad za poslední 2 roky; pokud žádné nebylo vydáno, uvést „Nadřízený orgán nevydal žádné rozhodnutí o výši úhrady za poskytnutí informací.“]</mark>
+      [DOPLNÍ ŠKOLA: rozhodnutí nadřízeného orgánu o výši úhrad za poslední 2 roky; pokud žádné nebylo vydáno, uvést „Nadřízený orgán nevydal žádné rozhodnutí o výši úhrady za poskytnutí informací.“]
 
       ## 13\. Licenční smlouvy {#bod-13}
 
       ### 13.1 Vzory licenčních smluv {#bod-13-1}
 
-      <mark>[DOPLNÍ ŠKOLA: vzor licenční smlouvy, pokud ho škola k poskytování informací potřebuje; jinak uvést „Škola vzory licenčních smluv nevyužívá.“]</mark>
+      [DOPLNÍ ŠKOLA: vzor licenční smlouvy, pokud ho škola k poskytování informací potřebuje; jinak uvést „Škola vzory licenčních smluv nevyužívá.“]
 
       ### 13.2 Výhradní licence {#bod-13-2}
 
-      <mark>[DOPLNÍ ŠKOLA: licenční smlouvy o výhradních licencích poskytnutých školou; pokud žádná nebyla poskytnuta, uvést „Škola neposkytla žádnou výhradní licenci.“]</mark>
+      [DOPLNÍ ŠKOLA: licenční smlouvy o výhradních licencích poskytnutých školou; pokud žádná nebyla poskytnuta, uvést „Škola neposkytla žádnou výhradní licenci.“]
 
       ## 14\. Výroční zpráva podle zákona o svobodném přístupu k informacím {#bod-14}
 
@@ -301,7 +301,7 @@ blocks:
 
       {{ infz.vyrocniZpravy }}
 
-      <mark>[DOPLNÍ ŠKOLA: výroční zprávy podle § 18 za předchozí roky – ve výročních zprávách o činnosti školy ani na webu školy nejsou; zprávu za rok 2026 zveřejnit nejpozději do 1. 3. 2027]</mark>
+      [DOPLNÍ ŠKOLA: výroční zprávy podle § 18 za předchozí roky – ve výročních zprávách o činnosti školy ani na webu školy nejsou; zprávu za rok 2026 zveřejnit nejpozději do 1. 3. 2027]
 
       ## Informace poskytnuté na žádost (§ 5 odst. 3) {#poskytnute-informace}
 
@@ -309,7 +309,7 @@ blocks:
 
       {{ infz.poskytnuteInformace }}
 
-      <mark>[DOPLNÍ ŠKOLA: doplnit informace poskytnuté na žádost za posledních 6 let, pokud nějaké byly poskytnuty]</mark>
+      [DOPLNÍ ŠKOLA: doplnit informace poskytnuté na žádost za posledních 6 let, pokud nějaké byly poskytnuty]
 
       ## Další informace {#dalsi-informace}
   - type: checklist

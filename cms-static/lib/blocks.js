@@ -11,6 +11,86 @@
 const esc = (value) => String(value ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// ---------------------------------------------------------------------------------------------
+// Bezpečnost obsahu z administrace: redaktor nesmí na web ani do administrace dostat vlastní HTML
+// nebo skript (skript na stejné adrese jako administrace by přečetl přihlášení správce).
+// Markdown proto HTML neprouští; HTML, které vytváří web sám (zápisy {{ site.x | odkaz }}, tabulky
+// zvonění, štítky v administraci), se do textu vloží jako značka \uE000n\uE001 a po převodu
+// Markdownu se nahradí zpět (htmlSlot → fillSlots). Stejné HTML = stejná značka, seznam neroste.
+const slots = [];
+const slotIndex = new Map();
+export function htmlSlot(html) {
+  let i = slotIndex.get(html);
+  if (i === undefined) slotIndex.set(html, (i = slots.push(html) - 1));
+  return `\uE000${i}\uE001`;
+}
+export const fillSlots = (out) => String(out ?? "")
+  .replace(/<p>\s*\uE000(\d+)\uE001\s*<\/p>/g, (m, i) => slots[i] ?? "") // blok (tabulka) nemá být v <p>
+  .replace(/\uE000(\d+)\uE001/g, (m, i) => slots[i] ?? "");
+
+// Poznámky pro redaktory v textu <!-- … --> se nevykreslují (Markdown bez HTML by je ukázal jako text)
+export const stripComments = (text) => String(text ?? "").replace(/<!--[\s\S]*?(?:-->|$)/g, "");
+
+// Adresa odkazu: http(s), mailto, tel nebo adresa na webu; jinak "" (javascript:, data: …).
+// Prohlížeč v názvu schématu ignoruje mezery a řídicí znaky – stejně se to tu i kontroluje.
+export function safeUrl(value) {
+  const s = String(value ?? "").trim();
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(s.replace(/[\u0000- \u007f-\u009f]/g, ""));
+  return !scheme || ["http", "https", "mailto", "tel"].includes(scheme[1].toLowerCase()) ? s : "";
+}
+
+// Entity v hodnotě atributu (&amp; &#58; &colon; …) – kvůli kontrole adresy jako prohlížeč
+export const decodeEntities = (s) => String(s ?? "").replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt|colon|tab|newline);?/gi,
+  (m, e) => {
+    const k = e.toLowerCase();
+    if (k[0] === "#") {
+      const n = k[1] === "x" ? parseInt(k.slice(2), 16) : Number(k.slice(1));
+      return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : "";
+    }
+    return { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", colon: ":", tab: "\t", newline: "\n" }[k];
+  });
+
+// Pole ukládaná jako HTML (patička, položky archivu): projde jen <strong> <em> <b> <i> <small> <br>
+// a <a href> s bezpečnou adresou (případně target="_blank"); ostatní značky se zobrazí jako text.
+const INLINE_TAGS = new Set(["strong", "em", "b", "i", "small", "br"]);
+export function inlineHtml(value) {
+  return String(value ?? "").split(/(<[^<>]*>)/).map((part, i) => {
+    if (i % 2 === 0) return part.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const m = /^<(\/?)([a-z]+)(\s[^>]*?)?\s*\/?>$/i.exec(part);
+    const tag = m && m[2].toLowerCase();
+    if (m && INLINE_TAGS.has(tag)) return tag === "br" ? "<br>" : `<${m[1]}${tag}>`;
+    if (m && tag === "a") {
+      if (m[1]) return "</a>";
+      const href = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(m[3] || "");
+      const url = href ? safeUrl(decodeEntities(href[1] ?? href[2])) : "";
+      const blank = /\starget\s*=\s*["']?_blank\b/i.test(m[3] || "");
+      return `<a href="${esc(url || "#")}"${blank ? ' target="_blank" rel="noopener"' : ""}>`;
+    }
+    return esc(part);
+  }).join("");
+}
+
+// Blok „Mapa / video“: jen adresy z několika známých služeb, z odkazu se sestaví adresa pro <iframe>
+export function embedUrl(value) {
+  let u;
+  try { u = new URL(String(value ?? "").trim()); } catch { return ""; }
+  if (u.protocol !== "https:") return "";
+  const host = u.hostname.replace(/^www\./, "");
+  if (["youtube.com", "youtube-nocookie.com", "youtu.be", "m.youtube.com"].includes(host)) {
+    const id = host === "youtu.be" ? u.pathname.slice(1)
+      : u.searchParams.get("v") || (/^\/(?:embed|shorts|live)\/([^/]+)/.exec(u.pathname) || [])[1];
+    return /^[\w-]{6,20}$/.test(id || "") ? `https://www.youtube-nocookie.com/embed/${id}` : "";
+  }
+  if (host === "vimeo.com" || host === "player.vimeo.com") {
+    const id = (/^\/(?:video\/)?(\d+)/.exec(u.pathname) || [])[1];
+    return id ? `https://player.vimeo.com/video/${id}` : "";
+  }
+  if (host === "openstreetmap.org" && u.pathname === "/export/embed.html") return u.href;
+  if (host === "google.com" && u.pathname.startsWith("/maps/embed")) return u.href;
+  if ((host === "mapy.cz" || host === "frame.mapy.cz") && /^\/s\/[\w-]+$/.test(u.pathname)) return `https://frame.mapy.cz${u.pathname}`;
+  return "";
+}
+
 // Kotva musí být bezpečná pro atribut id a pro odkaz #…
 const cleanId = (value) => String(value || "").trim().replace(/^#/, "").replace(/[^A-Za-z0-9_-]/g, "");
 
@@ -41,21 +121,45 @@ export function headingAnchors(md) {
 
 // Tabulka zapsaná jako text: řádek = řádek tabulky, buňky oddělené tabulátorem (vložení z Excelu/Wordu)
 // nebo svislou čarou „|“. První řádek je záhlaví (lze vypnout).
-export function parseTable(text) {
-  return String(text || "")
+// Řádek bez | a tabulátoru (když je první řádek má) je pokračování předchozího řádku – redaktor
+// omylem odentroval dlouhý řádek, typicky uprostřed odkazu „[e-mail]⏎(mailto:…)“.
+export function joinTableLines(text) {
+  const lines = String(text || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line && !/^\|?\s*:?-{3,}/.test(line)) // oddělovač z Markdown tabulky přeskočit
+    .filter((line) => line && !/^\|?\s*:?-{3,}/.test(line)); // oddělovač z Markdown tabulky přeskočit
+  const hasSep = (line) => /[|\t]/.test(line);
+  if (!lines.length || !hasSep(lines[0])) return lines;
+  return lines.reduce((out, line) => {
+    if (out.length && !hasSep(line)) {
+      // „[text]“ + „(adresa)“ spojit bez mezery, aby z toho zase byl odkaz
+      out[out.length - 1] += (/\]$/.test(out[out.length - 1]) && line.startsWith("(") ? "" : " ") + line;
+    } else out.push(line);
+    return out;
+  }, []);
+}
+
+// svislá čára, za kterou nenásleduje konec „}}“ bez „{“ mezi nimi (tj. není uvnitř {{ … }})
+export const PIPE = /\|(?![^{]*\}\})/g;
+
+export function parseTable(text) {
+  return joinTableLines(text)
     .map((line) => {
       const sep = line.includes("\t") ? "\t" : "|";
-      let cells = line.split(sep).map((c) => c.trim());
+      // „|“ uvnitř {{ site.x | odkaz }} je filtr šablony, ne hranice buňky
+      let cells = line.split(sep === "|" ? PIPE : sep).map((c) => c.trim());
       // zápis ve stylu Markdownu „| a | b |“ – krajní svislé čáry nejsou prázdné buňky
       if (sep === "|" && line.startsWith("|") && line.endsWith("|") && cells.length > 2) {
         cells = cells.slice(1, -1);
       }
       return cells;
-    });
+    })
+    .filter((cells) => cells.some((c) => c)); // úplně prázdný řádek (mřížka v administraci) vynechat
 }
+
+// Buňka, která je jen e-mailová adresa, se zobrazí jako odkaz (redaktor nemusí psát [..](mailto:..))
+const EMAIL = /^[^\s@()[\]|]+@[^\s@()[\]|]+\.[a-z]{2,}$/i;
+export const cellMarkdown = (value) => (EMAIL.test(value) ? `[${value}](mailto:${value})` : value);
 
 // "2026-09-01" (nebo Date) → "2026-09-01" / "1. 9. 2026"
 const isoDate = (value) => {
@@ -71,7 +175,7 @@ const czDate = (iso) => {
 const docBadge =(href) => (/\.(pdf)($|[?#])/i.test(href) ? "PDF"
   : /\.(docx?|odt|rtf)($|[?#])/i.test(href) ? "DOC"
   : /\.(xlsx?|ods)($|[?#])/i.test(href) ? "XLS" : "Web");
-const hrefOf = (value) => String(value || "").trim().replace(/ /g, "%20");
+const hrefOf = (value) => safeUrl(String(value || "").trim().replace(/ /g, "%20"));
 
 const RENDER = {
   text: (b, md) => md.render(b.body || ""),
@@ -92,7 +196,7 @@ const RENDER = {
     if (!rows.length) return "";
     const header = b.header === false ? null : rows.shift();
     const width = Math.max(header ? header.length : 0, ...rows.map((r) => r.length));
-    const cell = (tag, value, attrs = "") => `<${tag}${attrs}>${md.renderInline(value ?? "")}</${tag}>`;
+    const cell = (tag, value, attrs = "") => `<${tag}${attrs}>${md.renderInline(cellMarkdown(value ?? ""))}</${tag}>`;
     const pad = (r) => Array.from({ length: width }, (_, i) => r[i] ?? "");
     const caption = b.caption
       ? `<caption${b.caption_visible ? "" : ' class="visually-hidden"'}>${esc(b.caption)}</caption>` : "";
@@ -165,8 +269,11 @@ const RENDER = {
       + `  <li><a href="${esc(href)}"><span class="doc-badge">PDF</span>Stáhnout PDF</a></li>\n</ul>`;
   },
 
-  // Pokročilé: libovolné HTML (mapa, vložené video…). Redaktoři by ho běžně měnit neměli.
-  html: (b) => String(b.code || ""),
+  // Mapa nebo video (YouTube, Vimeo, Mapy.cz, OpenStreetMap, Google Mapy) – jen ze známých služeb, viz embedUrl
+  embed: (b) => {
+    const src = embedUrl(b.url);
+    return src ? `<iframe class="embed" title="${esc(b.title || "Mapa nebo video")}" loading="lazy" src="${esc(src)}" allowfullscreen></iframe>` : "";
+  },
 };
 
 export function renderBlocks(blocks, md, pre = (s) => s) {
@@ -174,7 +281,9 @@ export function renderBlocks(blocks, md, pre = (s) => s) {
   return blocks
     .filter((b) => b && RENDER[b.type])
     .map((b) => RENDER[b.type](mapStrings(b, pre), md))
-    .join("\n");
+    .join("\n")
+    // poznámka „[DOPLNÍ ŠKOLA: …]“ se na webu zvýrazní – redaktor nepíše <mark>
+    .replace(/(?<!<mark>)\\?\[DOPLNÍ ŠKOLA:[^\]]*\]/g, (m) => `<mark>${m.replace(/^\\/, "")}</mark>`);
 }
 
 // Projde všechny textové hodnoty bloku (i v seznamech) funkcí `pre` – zápisy {{ site.… }} se tak

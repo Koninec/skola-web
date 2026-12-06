@@ -406,13 +406,14 @@ a:hover { color: var(--accent-hover); }
 }
 .feature-logo { max-height: 240px; width: auto; }
 
-.check-list { margin: 0 0 1em; padding: 0; list-style: none; }
-.check-list li {
+/* Odrážky v rámečku (.panel) vypadají jako .check-list – editor tak píše obyčejný seznam */
+.check-list, .prose .panel ul { margin: 0 0 1em; padding: 0; list-style: none; }
+.check-list li, .prose .panel ul > li {
   position: relative;
   padding: 6px 0 6px 20px;
   border-bottom: 1px solid var(--border);
 }
-.check-list li::before {
+.check-list li::before, .prose .panel ul > li::before {
   content: "";
   position: absolute;
   left: 0; top: 15px;

@@ -147,5 +147,5 @@ fonts: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family
       </tbody>
     </table>
   </div>
-  <p class="wrap foot-note">{{ site.footerNote | safe }}</p>
+  <p class="wrap foot-note">{{ site.footerNote | inlineHtml | safe }}</p>
 </footer>

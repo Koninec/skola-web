@@ -8,12 +8,20 @@ const shorten = (text, max = 160) => {
   return t.slice(0, t.lastIndexOf(" ", max - 1)).replace(/[\s.,;:–-]+$/, "") + "…";
 };
 
+// Fotka vybraná v administraci (pole „fotka“): jen id ze seznamu _data/fotky.json, jinak nic
+const stockUrl = (data) => (data.fotky?.fotky || []).includes(data.fotka)
+  ? `https://images.unsplash.com/${data.fotka}?auto=format&fit=crop&w=1200&q=70` : "";
+
 export default {
   layout: "article.njk",
   permalink: (data) => `/aktuality/${data.page.fileSlug}/`,
   eleventyComputed: {
     // náhledový obrázek (karta, sdílení): Obrázek → strana PDF zaškrtnutá jako „Náhled článku“
-    thumb: (data) => data.image || (data.pdf && data.pdf.cover) || "",
+    thumb: (data) => data.image || (data.pdf && data.pdf.cover) || stockUrl(data),
+    // obrázek v článku: vlastní Obrázek → vybraná fotka
+    articleImage: (data) => data.image || stockUrl(data),
+    // „Bez fotky“: karta bez náhodné zástupné fotky
+    bezFotky: (data) => data.fotka === "bez",
     // výřez strany PDF na kartě (posun, přiblížení) – null u vlastního Obrázku
     thumbFit: (data) => coverFit(data.image, data.pdf),
     // vlastní popis → perex → začátek textu článku (bez značek Markdownu) → nadpis

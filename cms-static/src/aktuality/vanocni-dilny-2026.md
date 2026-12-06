@@ -6,9 +6,9 @@ card_date: "úterý 15. 12. 2026, 16.00–19.00"
 image_alt: "Ilustrační obrázek – vánoční dílny"
 perex: "V úterý 15. 12. od 16.00 do 19.00 budou v učebnách hlavní budovy připraveny dílničky, kde bude možno vyrábět vánoční dekorace pod vedením zaměstnanců školy."
 ---
-<p><strong>Kdy?</strong> v úterý 15. 12. 2026<br>
-<strong>V kolik?</strong> 16.00 – 19.00<br>
-<strong>Kde?</strong> V hlavní budově školy</p>
+**Kdy?** v úterý 15. 12. 2026\
+**V kolik?** 16.00 – 19.00\
+**Kde?** V hlavní budově školy
 
 V učebnách budou připraveny dílničky, kde bude možno vyrábět vánoční dekorace pod vedením zaměstnanců školy. Ve školní jídelně Vám nabídneme malé občerstvení.
 

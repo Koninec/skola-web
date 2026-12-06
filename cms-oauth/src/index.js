@@ -16,7 +16,8 @@
 //   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET – GitHub OAuth App (tajné)
 //   GITHUB_REPO_TOKEN      – fine-grained token jen na REPO, Contents: Read and write (tajné)
 //   SESSION_SECRET         – náhodný klíč pro podpis přihlášení e-mailem (tajné)
-//   USERS (KV)             – účty redaktorů: user:<email> -> {"hash","name"}
+//   DEPLOY_HOOK_URL        – deploy hook Workers Builds pro noční sestavení (tajné)
+//   USERS (KV)             – účty redaktorů: user:<email> -> {"hash","name","role"?} (role "admin" = správce)
 
 const GH_API = "https://api.github.com";
 const SESSION_DAYS = 30;
@@ -34,6 +35,12 @@ export default {
     if (p === "/callback") return githubCallback(request, env, url);
     if (p === "/login" && request.method === "POST") return emailLogin(request, env, url);
     return new Response("Decap CMS – přihlášení do administrace", { status: 200 });
+  },
+  // Noční sestavení webu (cron ve wrangler.toml) – deploy hook Workers Builds
+  async scheduled(event, env) {
+    if (!env.DEPLOY_HOOK_URL) throw new Error("Chybí tajná hodnota DEPLOY_HOOK_URL");
+    const res = await fetch(env.DEPLOY_HOOK_URL, { method: "POST" });
+    if (!res.ok) throw new Error(`Deploy hook vrátil ${res.status}`);
   },
 };
 
@@ -196,7 +203,7 @@ async function readSession(env, token) {
   // Účet musí pořád existovat a mít stejné heslo (odebraný redaktor ztratí přístup).
   const user = await env.USERS.get(`user:${s.e}`, "json");
   if (!user || user.hash.slice(-12) !== s.v) return null;
-  return { email: s.e, name: user.name || s.e };
+  return { email: s.e, name: user.name || s.e, admin: user.role === "admin" };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -243,6 +250,10 @@ async function api(request, env, url) {
     if (lp !== repo && !lp.startsWith(`${repo}/`)) {
       return json({ message: "Tato adresa není pro redaktory povolená." }, 403, cors);
     }
+    // Správce (role admin v redaktori.mjs) smí v repozitáři cokoli, redaktor jen obsah z administrace.
+    if (!s.admin && !["GET", "HEAD"].includes(request.method) && !editorWrite(request.method, lp.slice(repo.length), body)) {
+      return json({ message: "Tuto změnu redaktor přihlášený e-mailem uložit nemůže (jen obsah z administrace)." }, 403, cors);
+    }
     headers.set("Authorization", `token ${env.GITHUB_REPO_TOKEN}`);
     // Autor commitu = jméno redaktora (e-mail se do veřejné historie nezapisuje).
     if (request.method === "POST" && lp === `${repo}/git/commits` && body) {
@@ -261,6 +272,43 @@ async function api(request, env, url) {
   if (link) out.set("Link", link.split(GH_API).join(`${url.origin}/api`));
   for (const [k, v] of Object.entries(cors)) out.set(k, v);
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: out });
+}
+
+// Redaktor přihlášený e-mailem smí měnit jen soubory, které spravuje administrace (cms-static/src/admin/config.yml),
+// ne šablony, skripty, konfiguraci ani samotnou administraci. Číst smí celý repozitář.
+// Decap ukládá: POST git/blobs → POST git/trees (base_tree + soubory) → POST git/commits → PATCH git/refs/heads/main.
+// Při přidání kolekce nebo souboru do config.yml doplňte cestu sem.
+const EDITOR_FILES = new Set([
+  "_data/aktualityPage.json", "_data/archiv.json", "_data/home.json", "_data/infz.json",
+  "_data/navigation.json", "_data/site.json", "_data/terminy.json",
+  "caste-dotazy.md", "dokumenty.md", "druzina.md", "fotogalerie.md", "gdpr.md", "jidelna.md", "kontakty.md",
+  "krouzky.md", "pedagogicky-sbor.md", "povinne-zverejnovane-informace.md", "prohlaseni-o-pristupnosti.md",
+  "skolni-rok.md", "stiznosti.md", "vedeni-skoly.md", "zakladni-informace.md",
+].map((f) => `cms-static/src/${f}`));
+// Nahrávané soubory: dokumenty a obrázky, ne HTML/SVG/JS (běžely by na stejné adrese jako administrace).
+const UPLOAD_EXT = new Set(["pdf", "jpg", "jpeg", "png", "webp", "gif", "avif", "tif", "tiff",
+  "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "txt", "csv", "zip", "mp4", "mp3"]);
+
+function editorPath(p) {
+  if (EDITOR_FILES.has(p) || /^cms-static\/src\/aktuality\/[a-z0-9-]+\.md$/.test(p)) return true;
+  const m = /^cms-static\/src\/assets\/uploads\/[^/]+\.([^./]+)$/.exec(String(p));
+  return !!m && UPLOAD_EXT.has(m[1].toLowerCase());
+}
+
+function editorWrite(method, rel, body) {
+  if (method === "POST" && (rel === "/git/blobs" || rel === "/git/commits")) return true;
+  try {
+    const data = JSON.parse(dec.decode(body));
+    if (method === "POST" && rel === "/git/trees") {
+      // Jen změny nad stávajícím stromem (base_tree), jednotlivé soubory na povolených cestách; sha null = smazání.
+      return typeof data.base_tree === "string" && Array.isArray(data.tree) && data.tree.length > 0 &&
+        data.tree.every((e) => e && e.mode === "100644" && e.type === "blob" && editorPath(e.path));
+    }
+    if (method === "PATCH" && rel === "/git/refs/heads/main") return data.force !== true;
+  } catch {
+    return false;
+  }
+  return false;
 }
 
 function json(data, status, extra = {}) {

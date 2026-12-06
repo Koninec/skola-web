@@ -9,11 +9,10 @@ HTML webu o složku výš, ale texty, aktuality, menu a kontakty lze upravovat v
 - **Žádná databáze, žádné PHP, žádný server.** Na hostingu jsou jen hotové soubory HTML, CSS a JS.
   Není co „hacknout“ ani pravidelně aktualizovat (na rozdíl od WordPressu).
 - **Administrace neběží na webu školy.** Stránka `/admin/` je jen JavaScriptová aplikace; změny
-  ukládá jako commity do Git repozitáře. Hosting (Netlify / Cloudflare Pages) pak web sám znovu
-  sestaví a zveřejní – obvykle do 1 minuty.
+  ukládá jako commity do Git repozitáře. Hosting (Cloudflare) pak web sám znovu
+  sestaví a zveřejní – obvykle do 1–2 minut.
 - **Kompletní historie změn.** Každá úprava je v Gitu, jde dohledat kdo a kdy co změnil a cokoli vrátit.
-- **Zdarma.** Netlify i Cloudflare Pages mají bezplatné tarify, které školnímu webu bohatě stačí.
-  Platí se jen doména.
+- **Zdarma.** Bezplatný tarif Cloudflare Workers školnímu webu bohatě stačí. Platí se jen doména.
 
 ## Spuštění na vlastním počítači
 
@@ -45,27 +44,43 @@ v `src/` a web se do ~1 s přegeneruje a otevřená stránka se sama obnoví.
 > běží na 8082. Adresa <http://localhost:8081> sama o sobě ukáže jen „Cannot GET /“ – to je v pořádku.
 >
 > **Složka:** `npm run cms` spouští proxy z kořene repozitáře (`skola-web/`), protože cesty
-> v `config.yml` začínají `cms-static/…` – stejně jako je vidí Netlify/GitHub. Pokud spouštíte
+> v `config.yml` začínají `cms-static/…` – stejně jako je vidí GitHub. Pokud spouštíte
 > `npx decap-server` ručně, spusťte ho v kořeni `skola-web`, ne ve `cms-static`.
 
-## Zveřejnění na Netlify (doporučeno)
+## Zveřejnění na Cloudflare (Worker se statickými soubory)
 
-1. **Git repozitář:** projekt už je v soukromém repozitáři `Koninec/skola-web` (větev `main`).
+Web běží jako Cloudflare Worker, který jen servíruje hotové soubory z `_site` (bez vlastního kódu).
+Nastavení je v `cms-static/wrangler.jsonc`: název `podbelohorska`, složka `_site`, stránka 404,
+adresy `/stranka/` → `stranka/index.html`, vypnuté adresy `*.workers.dev` i veřejné náhledy a vlastní domény (`routes`).
+
+1. **Git repozitář:** projekt je v repozitáři `Koninec/skola-web`, soukromý repozitář je v pořádku.
    Web je v podsložce `cms-static/`, proto cesty v `src/admin/config.yml` začínají `cms-static/…`.
-2. **Propojení:** na [app.netlify.com](https://app.netlify.com/) → *Add new site* → *Import an existing project*
-   → vyberte repozitář (soukromý repozitář je v pořádku – Netlify si vyžádá přístup).
-   **Base directory nastavte na `cms-static`.** Zbytek se načte ze souboru `cms-static/netlify.toml`
-   (příkaz `npm run build`, složka `_site`).
-3. **Přihlášení do administrace (GitHub přes Netlify OAuth)** – viz následující kapitola.
-4. **Doména:** *Domain management* → přidejte doménu školy a nastavte DNS podle návodu Netlify
-   (HTTPS certifikát se vystaví automaticky).
+2. **GitHub aplikace:** na <https://github.com/settings/installations> u „Cloudflare Workers and Pages“
+   povolte **jen repozitář `skola-web`**.
+3. **Projekt:** [dash.cloudflare.com](https://dash.cloudflare.com/) → *Workers & Pages → Create application →
+   From Git repository → GitHub* → vybrat **existující** repozitář `skola-web` (ne „Clone a public repository“ –
+   to by založilo kopii). Nastavení:
+   - *Project name*: `podbelohorska` (musí se shodovat s `name` ve `wrangler.jsonc`)
+   - *Build command*: `npm ci && npm run build`, *Deploy command*: `npx wrangler deploy`
+   - *Advanced settings → Path*: `/cms-static`; *Enable Preview builds*: vypnout
+   - Verze Node.js se načte ze souboru `cms-static/.node-version` (22), jinak proměnná `NODE_VERSION` = `22`.
+4. **Větev:** *Settings → Builds → Branch control* – produkční větev (`main`).
+5. **Doména:** vlastní doména Workeru musí být zóna ve stejném účtu Cloudflare (DNS domény spravuje
+   Cloudflare). Domény jsou ve `wrangler.jsonc` (`routes`, `custom_domain: true`) a nastaví se při nasazení
+   včetně HTTPS certifikátu. Doména `podbelohorska.cz` má zapnutý **DNSSEC** – před změnou jmenných
+   serverů ho u registrátora vypněte (jinak doména i e-mail přestanou fungovat) a po aktivaci zóny
+   ho zapněte znovu v Cloudflare.
+
+Omezení bezplatného tarifu: soubor nejvýš 25 MiB (velká PDF se při sestavení zmenší, viz
+`lib/pdf-compress.js`), 20 000 souborů, 3 000 minut sestavování za měsíc. Požadavky na statické
+soubory jsou zdarma a bez limitu.
 
 ## Přihlášení do administrace (backend GitHub)
 
 Administrace používá backend **`github`** Decap CMS (`src/admin/config.yml`): redaktor se přihlásí
 **svým účtem GitHub** a změny se ukládají jako commity přímo do repozitáře. Přihlášení (OAuth)
 zprostředkuje malý **Cloudflare Worker** ze složky [`cms-oauth/`](../cms-oauth/README.md) – funguje
-na GitHub Pages, Netlify i vlastní doméně. Redaktor se může přihlásit i **e-mailem a heslem**
+na jakémkoli hostingu i vlastní doméně. Redaktor se může přihlásit i **e-mailem a heslem**
 bez účtu GitHub – účty zakládá správce skriptem `cms-oauth/redaktori.mjs`. Nastavení workeru,
 GitHub OAuth App a správa redaktorů jsou v `cms-oauth/README.md`.
 
@@ -79,20 +94,6 @@ backend:
 local_backend: true
 ```
 
-**Starší varianta – OAuth přes Netlify** (jen pro web hostovaný na Netlify; v `config.yml` pak
-`base_url: https://api.netlify.com`):
-
-1. **GitHub OAuth App:** na GitHubu (ideálně v organizaci školy) → *Settings → Developer settings →
-   OAuth Apps → New OAuth App* (<https://github.com/settings/developers>).
-   - *Application name*: např. „Web ZŠ Podbělohorská – administrace“
-   - *Homepage URL*: adresa webu (např. `https://www.podbelohorska.cz`)
-   - **Authorization callback URL: `https://api.netlify.com/auth/done`**
-   - Po vytvoření zkopírujte *Client ID* a vygenerujte *Client secret* (GitHub ho ukáže jen jednou).
-2. **Netlify:** v projektu webu → *Project configuration → Security → OAuth* (dříve *Site configuration
-   → Access & security → OAuth*) → *Authentication providers → Install provider* → **GitHub** →
-   vložte Client ID a Client secret → *Install*.
-3. Otevřete `https://(adresa-webu)/admin/` → *Přihlásit přes GitHub* → povolte aplikaci.
-
 **Redaktoři** potřebují **účet GitHub s právem zápisu (Write) do repozitáře** – bez něj se do
 administrace nedostanou. Doporučeno zapnout dvoufázové ověření (2FA).
 
@@ -103,32 +104,17 @@ a pak se přihlásí na `/admin/`. **Odebrání:** tamtéž *Remove* – příst
 Seznam redaktorů revidujte aspoň jednou za pololetí.
 
 **Převod repozitáře na účet školy:** po převodu (*Settings → Transfer ownership*) změňte v
-`src/admin/config.yml` hodnotu `repo` na `<organizace-skoly>/skola-web` a v Netlify znovu propojte
-repozitář (*Project configuration → Build & deploy → Link repository*). OAuth App je vhodné
-vytvořit znovu v organizaci školy a v Netlify vyměnit Client ID a secret.
+`src/admin/config.yml` hodnotu `repo` na `<organizace-skoly>/skola-web`, v Cloudflare znovu
+propojte repozitář (GitHub aplikaci povolte v organizaci školy) a upravte worker podle
+`cms-oauth/README.md` (`REPO`, nový token). OAuth App je vhodné vytvořit znovu v organizaci školy.
 
 **Alternativa – Sveltia CMS:** [Sveltia CMS](https://sveltiacms.app/) je moderní náhrada Decap CMS,
 která čte tentýž `config.yml`. V `src/admin/index.html` stačí nahradit skript `decap-cms.js`
 skriptem `https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js` (s pevnou verzí) a v `config.yml`
-smazat řádky `base_url` a `auth_endpoint` (přihlášení přes Netlify OAuth pak Sveltia použije sama).
-Sveltia nepodporuje `local_backend` ani `decap-server` – lokálně místo toho otevírá přímo složku
+ponechat `base_url` a `auth_endpoint` (worker `cms-oauth`). Sveltia nepodporuje `local_backend` ani `decap-server` – lokálně místo toho otevírá přímo složku
 projektu v prohlížeči (Chrome/Edge). Náhledové šablony v `index.html` je pak potřeba ověřit.
 Viz <https://sveltiacms.app/docs/migration/netlify-decap-cms>.
 
-> **Starší varianta (Netlify Identity + Git Gateway):** Netlify Git Gateway označuje jako
-> *deprecated*, proto se už nepoužívá. Zakomentovaný blok `git-gateway` zůstal v `config.yml` jen
-> jako záloha; jeho obnovení by vyžadovalo vrátit skript `netlify-identity-widget.js` do
-> `src/admin/index.html` a zapnout v Netlify Identity a Git Gateway. Pokud byla Identity na Netlify
-> dříve zapnutá, po přechodu ji vypněte (*Identity → Disable*) a pozvané uživatele smažte.
-
-## Alternativa: Cloudflare Pages
-
-1. Na Cloudflare → *Workers & Pages* → *Create* → *Pages* → připojte repozitář.
-   Build command `npm run build`, output directory `_site`, proměnná `NODE_VERSION = 22`.
-2. Přihlášení přes GitHub funguje stejně, jen OAuth místo Netlify zprostředkuje malá proxy – např.
-   [decap-proxy](https://github.com/sterlingwes/decap-proxy) na Cloudflare Workers (zdarma).
-   OAuth App na GitHubu pak má callback URL podle návodu proxy.
-3. V `src/admin/config.yml` změňte `base_url` na adresu proxy (`auth_endpoint` podle návodu proxy).
 
 ## Návod pro redaktory
 
@@ -180,7 +166,7 @@ Změnu PDF udělejte znovu tlačítkem *Nahradit jiným PDF…* (staré soubory 
 1. **Stránky** → vyberte stránku (např. *Školní jídelna*).
 2. Obsah stránky je složený z **bloků** (pole *Obsah stránky*): Text, Upozornění, Rámeček, Dva rámečky,
    Seznam s fajfkami, Tabulka, Seznam termínů, Karty s odkazy, Kontaktní karty, Časté dotazy,
-   Dokumenty ke stažení, Tlačítko, Obrázek, PDF jako obrázek (a HTML pro správce). Blok rozbalíte kliknutím na šipku,
+   Dokumenty ke stažení, Tlačítko, Obrázek, PDF jako obrázek, Mapa / video. Blok rozbalíte kliknutím na šipku,
    přesunete táhnutím za záhlaví (≡), nový přidáte tlačítkem **Přidat**, smažete křížkem.
 3. Text se píše jako ve Wordu (tučně, odkaz, nadpis, seznam). Kotva nadpisu pro odkazy typu
    `/jidelna/#platby` se píše za nadpis: `Placení obědů {#platby}` – kotvy neměňte, odkazují na ně jiné stránky.
@@ -189,6 +175,12 @@ Změnu PDF udělejte znovu tlačítkem *Nahradit jiným PDF…* (staré soubory 
 5. Telefon/e-mail z *Nastavení → Kontakty a údaje školy* vložíte zápisem `{{ site.phoneOffice | odkaz }}`
    – v náhledu i na webu se zobrazí aktuální hodnota.
 6. Náhled vpravo ukazuje stránku přesně jako na webu.
+7. **HTML v obsahu nefunguje** (bezpečnost – skript v textu by na stejné adrese jako administrace
+   přečetl přihlášení ostatních): napsané značky se zobrazí jako text, poznámka `<!-- … -->` se nezobrazí.
+   Mapu nebo video vložíte blokem **Mapa / video** (YouTube, Vimeo, Mapy.cz, OpenStreetMap, Google Mapy).
+   Odkazy berou jen `https:`, `http:`, `mailto:`, `tel:` a adresy na webu. Záhlaví článků a stránek
+   (front matter) nesmí měnit šablonu ani adresu výstupu – sestavení webu jinak skončí chybou.
+   Pravidla jsou v `lib/blocks.js` (bezpečnost obsahu) a `eleventy.config.js` (checkContentFrontMatter).
 
 ### Co se kde upravuje
 
@@ -212,17 +204,13 @@ Změnu PDF udělejte znovu tlačítkem *Nahradit jiným PDF…* (staré soubory 
 - Do textu kterékoli stránky lze vložit údaj z *Kontakty a údaje školy* zápisem `{{ site.ico }}`,
   `{{ site.email }}`, `{{ site.phoneOffice | tel }}` (číslo pro odkaz `tel:`) apod. Stránky GDPR a Stížnosti
   mají identifikační údaje zatím přímo v textu – při změně IČ / datové schránky je upravte i tam.
-- Obsah se zobrazí po uložení a sestavení webu (Netlify, obvykle do minuty). Lokálně (`npm start`) hned.
+- Obsah se zobrazí po uložení a sestavení webu (Cloudflare, obvykle do 1–2 minut). Lokálně (`npm start`) hned.
 
 ### Denní sestavení (proběhlé termíny)
 
 Proběhlé termíny se skrývají **při sestavení webu**. Když týden nikdo nic neuloží, web se nesestaví a
-staré termíny by zůstaly vidět. Proto je v repozitáři `.github/workflows/netlify-daily-build.yml`, který
-každou noc (00:15 UTC) zavolá *build hook* Netlify:
-
-1. Netlify → *Site configuration → Build & deploy → Build hooks → Add build hook* (větev `main`) → zkopírujte URL.
-2. GitHub → *Settings → Secrets and variables → Actions → New repository secret*: `NETLIFY_BUILD_HOOK` = ta URL.
-3. Vyzkoušejte: GitHub → *Actions* → „Netlify – denní sestavení“ → *Run workflow*.
+staré termíny by zůstaly vidět. Proto worker `cms-oauth` každou noc (00:15 UTC) zavolá *deploy hook*
+Workers Builds – nastavení v `cms-oauth/README.md` (bod 5, tajná hodnota `DEPLOY_HOOK_URL`).
 
 Pro test jiného „dneška“ lze sestavit `BUILD_DATE=2027-01-15 npm run build`.
 
@@ -235,6 +223,7 @@ Všechny dokumenty (ŠVP, výroční zprávy, rozpočty, střednědobé výhledy
 jsou uložené přímo v projektu ve složce **`src/ke-stazeni/`**, obrázky ze starého webu (logo, plakáty
 publicity EU) v **`src/pic/`**. Kopírují se beze změny na adresy `/ke-stazeni/<název souboru>` a
 `/pic/<název>` – **stejné adresy jako na starém webu**, takže dosavadní odkazy na dokumenty fungují dál.
+Přílohy z ještě staršího webu (Drupal, 2007–2012) jsou v **`src/files/`** (adresy `/files/…`).
 Soubory proto nepřejmenovávejte. Škola je musí mít zveřejněné dálkovým přístupem (školský zákon,
 InfZ, rozpočtová pravidla) – nemažte je bez náhrady.
 
@@ -244,7 +233,7 @@ Nový dokument: soubor PDF vložte do `src/ke-stazeni/` (název nejlépe bez dia
 nahraje PDF přímo v bloku (pole *Soubor*) – uloží se do knihovny médií (`/assets/uploads/`).
 
 Staré adresy stránek (`/kontakty.php`, `/ke-stazeni.php`, `/galerie.php` …) trvale (301) přesměrovává
-soubor `src/_redirects` – Netlify ho čte z publikované složky `_site/`.
+soubor `src/_redirects` – Cloudflare ho čte z publikované složky `_site/`.
 
 ## Struktura projektu
 
@@ -253,7 +242,9 @@ cms-static/
 ├── package.json            # skripty: npm start / npm run build
 ├── eleventy.config.js      # nastavení Eleventy, filtry `date` (česká data, pražský čas), `upcoming`, kolekce aktualit
 ├── lib/blocks.js           # vykreslení bloků obsahu stránek (sdílí ho i náhled v administraci)
-├── netlify.toml            # nastavení sestavení pro Netlify
+├── lib/pdf-compress.js     # zmenšení velkých PDF v _site (jen fotky, zbytek beze změny)
+├── wrangler.jsonc          # nasazení na Cloudflare (statické soubory z _site, domény)
+├── .node-version           # verze Node.js pro sestavení na Cloudflare
 └── src/
     ├── index.njk           # úvodní stránka (aktuality: kolekce homeNews = připnuté + nejnovější, termíny)
     ├── preview-data.njk    # /admin/preview-data.json – data pro náhledy v administraci
@@ -276,8 +267,9 @@ cms-static/
     ├── assets/             # style.css, script.js, uploads/ (obrázky nahrané z CMS)
     ├── ke-stazeni/         # dokumenty PDF (adresy /ke-stazeni/… jako na starém webu)
     ├── pic/                # logo a obrázky ze starého webu (/pic/…)
-    ├── _redirects          # přesměrování starých adres *.php (Netlify)
-    ├── _headers            # hlavičky HTTP – kódování UTF-8 pro llms.txt a robots.txt (Netlify)
+    ├── files/              # přílohy z webu z let 2007–2012 (/files/…)
+    ├── _redirects          # přesměrování starých adres *.php (Cloudflare)
+    ├── _headers            # hlavičky HTTP – UTF-8 pro llms.txt a robots.txt, noindex pro testovací doménu
     ├── llms.njk            # /llms.txt – souhrn webu pro AI asistenty (generuje se z dat)
     └── admin/              # Decap CMS: index.html + config.yml
 ```

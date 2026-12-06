@@ -8,7 +8,7 @@
 // a stránky smazaných článků zmizí. Prohlížeč se pak sám obnoví – kromě administrace /admin/,
 // kde by obnovení smazalo rozepsaný formulář.
 //
-// Produkce (Netlify) tohle nepoužívá – tam běží `npm run build`.
+// Produkce (Cloudflare) tohle nepoužívá – tam běží `npm run build`.
 //
 // Proměnné prostředí: PORT (výchozí 8082), OUT_DIR (obsluhovaná složka, výchozí _site).
 
@@ -31,7 +31,8 @@ const ELEVENTY_CLI = path.join(process.cwd(), "node_modules", "@11ty", "eleventy
 function runEleventy(outDir) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [ELEVENTY_CLI, "--quiet", `--output=${outDir}`],
-      { stdio: ["ignore", "ignore", "inherit"] });
+      // DEV=1: bez zmenšování PDF (lib/pdf-compress.js), ať je každé přegenerování rychlé
+      { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, DEV: "1" } });
     child.on("error", reject);
     child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`Eleventy skončil s kódem ${code}`))));
   });
@@ -139,7 +140,7 @@ function adminWithoutReload({ url }) {
 }
 
 // Textové soubory s češtinou (llms.txt, robots.txt) s kódováním UTF-8 – dev server posílá jen „text/plain“
-// a prohlížeč pak diakritiku rozsype. Na Netlify totéž zajišťuje soubor src/_headers.
+// a prohlížeč pak diakritiku rozsype. Na Cloudflare totéž zajišťuje soubor src/_headers.
 function txtUtf8({ url }) {
   let body;
   try { body = fs.readFileSync(path.join(OUT, url.pathname)); } catch { return; }

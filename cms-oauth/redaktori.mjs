@@ -4,7 +4,10 @@
 //
 //   node redaktori.mjs pridat jana.novakova@skola.cz "Jana Nováková"   -> vypíše nové heslo
 //   node redaktori.mjs heslo  jana.novakova@skola.cz                   -> nové heslo (stará přihlášení končí)
+//   node redaktori.mjs heslo  jana.novakova@skola.cz "vlastni heslo"    -> nastaví zvolené heslo (min. 6 znaků)
 //   node redaktori.mjs odebrat jana.novakova@skola.cz                  -> přístup končí do minuty
+//   node redaktori.mjs role   jana.novakova@skola.cz admin             -> správce: smí měnit i šablony a kód webu
+//   node redaktori.mjs role   jana.novakova@skola.cz redaktor          -> jen obsah z administrace (výchozí)
 //   node redaktori.mjs seznam
 //
 // Heslo se generuje náhodně a ukáže se jen jednou – předejte ho redaktorovi bezpečně (osobně, SMS).
@@ -54,16 +57,19 @@ function hash(password) {
   return `pbkdf2$${ITERATIONS}$${salt.toString("base64")}$${h.toString("base64")}`;
 }
 
-function save(email, name) {
-  const password = newPassword();
+function put(email, user) {
   const dir = mkdtempSync(join(tmpdir(), "redaktor-"));
   const file = join(dir, "user.json");
   try {
-    writeFileSync(file, JSON.stringify({ hash: hash(password), name }));
+    writeFileSync(file, JSON.stringify(user));
     wrangler(["kv", "key", "put", `user:${email}`, "--path", `"${file}"`]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+function save(email, name, password = newPassword(), role) {
+  put(email, { hash: hash(password), name, ...(role === "admin" ? { role } : {}) });
   console.log(`\nE-mail:  ${email}\nJméno:   ${name}\nHeslo:   ${password}\n`);
   console.log("Heslo se už znovu nezobrazí – předejte ho redaktorovi bezpečně.");
 }
@@ -109,7 +115,29 @@ switch (cmd) {
       console.error(`Účet ${email} neexistuje.`);
       process.exit(1);
     }
-    save(email, user.name || email);
+    const own = rest.join(" ");
+    if (rest.length && own.length < 6) {
+      console.error("Vlastní heslo musí mít aspoň 6 znaků.");
+      process.exit(1);
+    }
+    save(email, user.name || email, own || undefined, user.role);
+    break;
+  }
+  case "role": {
+    const email = checkEmail(arg);
+    const role = rest[0];
+    if (role !== "admin" && role !== "redaktor") {
+      console.error("Role je admin nebo redaktor: node redaktori.mjs role <e-mail> admin|redaktor");
+      process.exit(1);
+    }
+    const user = existing(email);
+    if (!user) {
+      console.error(`Účet ${email} neexistuje.`);
+      process.exit(1);
+    }
+    const { role: _old, ...rest2 } = user;
+    put(email, role === "admin" ? { ...rest2, role } : rest2);
+    console.log(`Účet ${email}: ${role === "admin" ? "správce (smí měnit celý web)" : "redaktor (jen obsah z administrace)"} – platí do minuty.`);
     break;
   }
   case "odebrat": {
@@ -128,7 +156,8 @@ switch (cmd) {
   default:
     console.log(`Použití (ve složce cms-oauth):
   node redaktori.mjs pridat <e-mail> "Jméno Příjmení"
-  node redaktori.mjs heslo <e-mail>
+  node redaktori.mjs heslo <e-mail> [vlastní heslo]
   node redaktori.mjs odebrat <e-mail>
+  node redaktori.mjs role <e-mail> admin|redaktor
   node redaktori.mjs seznam`);
 }

@@ -36,19 +36,8 @@ blocks:
       ## Zvonění ve škole a přestávky {#zvoneni}
 
       Dopolední vyučování:
-  - type: html
-    code: |-
-      <div class="table-wrap">
-        <table class="data-table">
-          <caption class="visually-hidden">Zvonění – dopolední vyučování</caption>
-          <thead>
-            <tr><th scope="col">Hodina</th><th scope="col">Čas</th></tr>
-          </thead>
-          <tbody>
-            {{ site.zvoneni | radky }}
-          </tbody>
-        </table>
-      </div>
+
+      {{ site.zvoneni | radky }}
   - type: text
     body: '## Další informace pro rodiče'
   - type: links

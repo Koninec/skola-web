@@ -23,7 +23,7 @@ blocks:
     body: |-
       ## Přihlašování žáků do ŠD na školní rok 2026/2027 {#prihlasovani}
 
-      <p class="article-date"><time datetime="2026-04-10">10. 4. 2026</time></p>
+      *10. 4. 2026*
 
       Žáci letošních 1. a 2. tříd, kteří jsou v tomto školním roce 2025/26 přihlášeni do ŠD, budou dostávat předběžné přihlášky v květnu.
 
@@ -71,7 +71,7 @@ blocks:
 
       ### Navýšení úplaty za školní družinu
 
-      <p class="article-date"><time datetime="2025-05-30">30. 5. 2025</time></p>
+      *30. 5. 2025*
 
       Vážení rodiče,
 

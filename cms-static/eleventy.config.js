@@ -3,8 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { HtmlBasePlugin } from "@11ty/eleventy";
-import { renderBlocks, headingAnchors, coverFit } from "./lib/blocks.js";
+import { renderBlocks, headingAnchors, coverFit, htmlSlot, fillSlots, inlineHtml, safeUrl, decodeEntities, stripComments } from "./lib/blocks.js";
 import { mergeTerminy } from "./lib/terminy.js";
+import { shrinkPdfs } from "./lib/pdf-compress.js";
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen",
   "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const MONTHS_GEN = ["ledna", "února", "března", "dubna", "května", "června",
@@ -79,6 +80,22 @@ function upcomingDates(list, posts) {
     .sort((a, b) => toDate(a.date) - toDate(b.date));
 }
 
+// Kontrola záhlaví obsahu z administrace (volá ji čtení front matter, viz setFrontMatterParsingOptions)
+const FM_DENY = new Set(["templateEngineOverride", "pagination", "dynamicPermalink", "permalinkBypassOutputDir"]);
+function checkContentFrontMatter(data, filePath) {
+  const file = String(filePath || "").split("\\").join("/");
+  const m = /\/src\/(aktuality\/)?([^/]+)\.md$/i.exec(file);
+  if (!m || !data || typeof data !== "object") return data;
+  const isPost = Boolean(m[1]);
+  for (const key of Object.keys(data)) {
+    const bad = /^eleventy/i.test(key) || FM_DENY.has(key)
+      || (key === "permalink" && (isPost || data.permalink !== `/${m[2]}/`))
+      || (key === "layout" && data.layout !== (isPost ? "article.njk" : "page.njk"));
+    if (bad) throw new Error(`${file}: pole „${key}“ v záhlaví obsahu není povolené (bezpečnost obsahu z administrace).`);
+  }
+  return data;
+}
+
 // Počet karet aktualit na úvodní stránce
 const HOME_NEWS_COUNT = 3;
 
@@ -89,27 +106,33 @@ function phFor(slug) {
   return "ph-" + "abcde"[h % 5];
 }
 
-// Nahradí zápisy {{ site.klic }} / {{ site.klic | tel|odkaz|radky|seznam }} hodnotami ze site.json
+// {{ site.zvoneni | radky }} → celá tabulka, | seznam → celý seznam; na jednom řádku, aby z něj
+// Markdown udělal blok HTML – v textu pak stačí samotný zápis (redaktor nepíše <ul>, <table>)
+function siteRows(rows, filter, e) {
+  return filter === "radky"
+    ? '<div class="table-wrap"><table class="data-table"><caption class="visually-hidden">Zvonění</caption>'
+      + '<thead><tr><th scope="col">Hodina</th><th scope="col">Čas</th></tr></thead><tbody>'
+      + rows.map((r) => `<tr><th scope="row">${e(r.hodina)}</th><td>${e(r.cas)}</td></tr>`).join("") + "</tbody></table></div>"
+    : `<ul>${rows.map((r) => `<li>${e(r.hodina)} ${e(r.cas)}</li>`).join("")}</ul>`;
+}
+
+// Nahradí zápisy {{ site.klic }} /{{ site.klic | tel|odkaz|radky|seznam }} hodnotami ze site.json
 function replaceSitePlaceholders(content, site) {
   if (!content || !content.includes("{{")) return content;
   const inline = /\{\{\s*site\.([A-Za-z0-9_]+)\s*(?:\|\s*(tel|odkaz|radky|seznam)\s*)?\}\}/g;
   return content.replace(inline, (match, key, filter, offset, whole) => {
-    const value = site && site[key];
+    // „Další kontakty“ z administrace (site.extraContacts) fungují stejně jako pevné údaje
+    const value = site && (site[key] ?? (site.extraContacts || []).find((x) => x && x.key === key)?.value);
     if (value === undefined || value === null) return match;
-    // odsazení řádku se zápisem – další vygenerované řádky dostanou stejné
-    const lineStart = whole.lastIndexOf("\n", offset - 1) + 1;
-    const indent = /^[ \t]*/.exec(whole.slice(lineStart, offset))[0];
     if (filter === "radky" || filter === "seznam") {
       if (!Array.isArray(value)) return match;
-      return value.map((row) => filter === "radky"
-        ? `<tr><th scope="row">${escapeHtml(row.hodina)}</th><td>${escapeHtml(row.cas)}</td></tr>`
-        : `<li>${escapeHtml(row.hodina)} ${escapeHtml(row.cas)}</li>`).join("\n" + indent);
+      return htmlSlot(siteRows(value, filter, escapeHtml)); // HTML webu projde Markdownem bez HTML (lib/blocks.js)
     }
     if (typeof value === "object") return match;
     if (filter === "tel") return escapeHtml(telHref(value));
     if (filter === "odkaz") {
       const href = String(value).includes("@") ? `mailto:${value}` : `tel:${telHref(value)}`;
-      return `<a href="${escapeHtml(href)}">${escapeHtml(value)}</a>`;
+      return htmlSlot(`<a href="${escapeHtml(safeUrl(href))}">${escapeHtml(value)}</a>`);
     }
     return escapeHtml(value);
   });
@@ -274,12 +297,17 @@ export default function (eleventyConfig) {
   // jako dřív, takže staré odkazy na dokumenty fungují i na novém webu (viz README-CMS.md)
   eleventyConfig.addPassthroughCopy({ "src/ke-stazeni": "ke-stazeni" });
   eleventyConfig.addPassthroughCopy({ "src/pic": "pic" });
+  // Přílohy z ještě staršího webu (Drupal, 2007–2012) – stejné adresy /files/…
+  eleventyConfig.addPassthroughCopy({ "src/files": "files" });
   eleventyConfig.ignores.add("src/ke-stazeni/**");
   eleventyConfig.ignores.add("src/pic/**");
+  eleventyConfig.ignores.add("src/files/**");
+  // Velká PDF (fotky z mobilu) se v _site zmenší – text a stránky zůstanou, viz lib/pdf-compress.js
+  if (!process.env.DEV) eleventyConfig.on("eleventy.after", ({ dir }) => shrinkPdfs(dir.output));
 
-  // Přesměrování starých adres (*.php) – Netlify čte soubor _redirects z publikované složky
+  // Přesměrování starých adres (*.php) – Cloudflare čte soubor _redirects z publikované složky
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
-  // Hlavičky HTTP (kódování UTF-8 pro llms.txt a robots.txt) – Netlify čte soubor _headers
+  // Hlavičky HTTP (kódování UTF-8 pro llms.txt a robots.txt) – Cloudflare čte soubor _headers
   eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
 
   // Ikona webu v záložce prohlížeče (lvíček z loga školy; zdroj: src/pic/logo_2026.png)
@@ -292,13 +320,47 @@ export default function (eleventyConfig) {
     return typeof out === "string" && out.endsWith(".html") ? addImageAttrs(content) : content;
   });
 
-  // Markdown: povolit HTML, vypnout „odsazený kód“ (obsah stránek je odsazené HTML)
+  // Markdown: bez HTML redaktora (zobrazí se jako text – bezpečnost, viz lib/blocks.js), HTML webu
+  // ze zápisů {{ site.… }} se vrátí přes fillSlots; vypnout „odsazený kód“ (odsazené bloky textu)
   let mdLib;
   eleventyConfig.amendLibrary("md", (md) => {
-    md.set({ html: true, linkify: false, typographer: false });
+    md.set({ html: false, linkify: false, typographer: false });
     md.disable("code");
     headingAnchors(md);
+    const render = md.render.bind(md);
+    const renderInline = md.renderInline.bind(md);
+    // poznámky pro redaktory <!-- … --> se na web nedostanou (dřív je skrylo HTML, teď by byly vidět)
+    md.render = (src, env) => fillSlots(render(stripComments(src), env));
+    md.renderInline = (src, env) => fillSlots(renderInline(stripComments(src), env));
     mdLib = md;
+  });
+
+  // Pole ukládaná jako HTML (patička, položky archivu): jen bezpečné značky – {{ x | inlineHtml | safe }}
+  eleventyConfig.addFilter("inlineHtml", inlineHtml);
+
+  // Pojistka pro všechny šablony: odkaz nebo zdroj s adresou javascript:/data:/… → "#"
+  // (adresy z Nastavení, navigace, úvodní stránky… vkládají šablony přímo do href/src)
+  eleventyConfig.addTransform("safe-urls", function (content) {
+    const out = this.page && this.page.outputPath;
+    if (typeof out !== "string" || !out.endsWith(".html")) return content;
+    return content.replace(/(\s(?:href|src|action|formaction|poster|xlink:href)\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi,
+      (m, attr, dq, sq) => { const v = dq ?? sq; return v.trim() && !safeUrl(decodeEntities(v)) ? attr + '"#"' : m; });
+  });
+
+  // Záhlaví (front matter) obsahu z administrace (src/*.md, src/aktuality/*.md) nesmí řídit sestavení
+  // webu: jiný šablonovací jazyk (templateEngineOverride: njk = spuštění kódu), jiná adresa výstupu
+  // (permalink na /admin/…), eleventyComputed, pagination… Záhlaví v JavaScriptu je zakázané úplně.
+  const fm = eleventyConfig.frontMatterParsingOptions.engines;
+  const yamlLoad = fm.yaml;
+  const denyJs = () => { throw new Error("Záhlaví (front matter) v JavaScriptu není povolené."); };
+  eleventyConfig.setFrontMatterParsingOptions({
+    engines: {
+      yaml: (str, opts) => checkContentFrontMatter(yamlLoad(str), opts && opts.filePath),
+      json: (str, opts) => checkContentFrontMatter(JSON.parse(str), opts && opts.filePath),
+      javascript: denyJs,
+      js: denyJs,
+      jsLegacy: denyJs,
+    },
   });
 
   // Český formát data: {{ datum | date }} → 15. 12. 2026
@@ -334,8 +396,8 @@ export default function (eleventyConfig) {
   //   {{ site.phoneOffice | tel }}    → číslo pro odkaz (+420774115292)
   //   {{ site.phoneOffice | odkaz }}  → celý odkaz: <a href="tel:+420774115292">774 115 292</a>
   //   {{ site.email | odkaz }}        → celý odkaz: <a href="mailto:…">…</a>
-  //   {{ site.zvoneni | radky }}      → řádky tabulky zvonění (<tr>…</tr>)
-  //   {{ site.zvoneni | seznam }}     → položky seznamu zvonění (<li>1. hodina 8:00–8:45</li>)
+  //   {{ site.zvoneni | radky }}      → celá tabulka zvonění
+  //   {{ site.zvoneni | seznam }}     → celý seznam zvonění (<ul><li>1. hodina 8:00–8:45</li>…</ul>)
   // Jiné zápisy se nespouštějí a zůstanou v textu beze změny.
   eleventyConfig.addPreprocessor("site-placeholders", "md", (data, content) =>
     replaceSitePlaceholders(content, data.site));
@@ -393,7 +455,7 @@ export default function (eleventyConfig) {
     if (!content || !content.includes("{{")) return content;
     return content.replace(/\{\{\s*infz\.(vyrocniZpravy|poskytnuteInformace)\s*\}\}/g, (match, key) => {
       const list = infz && infz[key];
-      return Array.isArray(list) ? INFZ_RENDER[key](list) : INFZ_RENDER[key]([]);
+      return htmlSlot(Array.isArray(list) ? INFZ_RENDER[key](list) : INFZ_RENDER[key]([]));
     });
   };
   eleventyConfig.addPreprocessor("infz-placeholders", "md", (data, content) => replaceInfz(content, data.infz));
@@ -563,7 +625,7 @@ export default function (eleventyConfig) {
     thumbFit: coverFit(p.data.image, p.data.pdf),
     homepage: p.data.homepage || "auto",
     termin: p.data.termin && p.data.termin.date ? p.data.termin : null,
-    ph: phFor(p.page.fileSlug),
+    ph: p.data.bezFotky ? "" : phFor(p.page.fileSlug),
   })));
   eleventyConfig.addFilter("json", (value) => JSON.stringify(value));
   eleventyConfig.addFilter("todayIso", () => todayIso());

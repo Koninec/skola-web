@@ -26,7 +26,15 @@ blocks:
     left: |-
       ### Identifikační údaje správce
 
-      <ul class="check-list"><li><strong>Název:</strong> {{ site.fullName }}</li><li><strong>Sídlo:</strong> {{ site.street }}, {{ site.city }}</li><li><strong>Zastoupena:</strong> Mgr. Martinem Krupou</li><li><strong>IČO:</strong> {{ site.ico }}</li><li><strong>DIČ:</strong> --</li><li><strong>Tel.:</strong> {{ site.phoneLandline | odkaz }}</li><li><strong>ID datové schránky:</strong> {{ site.datovaSchranka }}</li><li><strong>Elektronická podatelna:</strong> --</li><li><strong>Webové stránky:</strong> <a href="https://www.podbelohorska.cz">www.podbelohorska.cz</a></li></ul>
+      - **Název:** {{ site.fullName }}
+      - **Sídlo:** {{ site.street }}, {{ site.city }}
+      - **Zastoupena:** Mgr. Martinem Krupou
+      - **IČO:** {{ site.ico }}
+      - **DIČ:** --
+      - **Tel.:** {{ site.phoneLandline | odkaz }}
+      - **ID datové schránky:** {{ site.datovaSchranka }}
+      - **Elektronická podatelna:** --
+      - **Webové stránky:** [www.podbelohorska.cz](https://www.podbelohorska.cz)
     right: |-
       ### Pověřenec pro ochranu osobních údajů
 
@@ -52,7 +60,7 @@ blocks:
 
       [Smlouva o zpracování osobních údajů s Netlify](https://www.netlify.com/pdf/netlify-dpa.pdf) (Data Processing Agreement) je podle Netlify [součástí jeho smluvních podmínek](https://www.netlify.com/gdpr-ccpa/) a vztahuje se i na záznamy o požadavcích návštěvníků webu. Předání údajů do USA probíhá na základě rámce EU–USA pro ochranu osobních údajů (EU-U.S. Data Privacy Framework), ke kterému je Netlify, Inc. [certifikován](https://www.dataprivacyframework.gov/list); pokud by rámec přestal platit, použijí se podle smlouvy standardní smluvní doložky.
 
-      <mark>[DOPLNÍ ŠKOLA: datum, kdy škola na svém účtu u Netlify přijala jeho smluvní podmínky; doba uchování provozních záznamů (smlouva s Netlify konkrétní lhůtu neuvádí); po 17. 12. 2026 ověřit, že Netlify obnovil certifikaci v rámci EU–USA]</mark>
+      [DOPLNÍ ŠKOLA: datum, kdy škola na svém účtu u Netlify přijala jeho smluvní podmínky; doba uchování provozních záznamů (smlouva s Netlify konkrétní lhůtu neuvádí); po 17. 12. 2026 ověřit, že Netlify obnovil certifikaci v rámci EU–USA]
 
       ### Obsah načítaný od jiných poskytovatelů {#externi-zdroje}
 
@@ -70,7 +78,7 @@ blocks:
 
       [Smlouva o zpracování osobních údajů s GitHubem](https://github.com/customer-terms/github-data-protection-agreement) (GitHub Data Protection Agreement) je součástí smlouvy GitHub Customer Agreement, kterou může za školu přijmout vlastník organizace v jejím nastavení. Předání údajů do USA probíhá na základě rámce EU–USA pro ochranu osobních údajů, ke kterému je GitHub [certifikován](https://www.dataprivacyframework.gov/list), případně na základě standardních smluvních doložek.
 
-      <mark>[DOPLNÍ ŠKOLA: datum, kdy organizace školy na GitHubu přijala GitHub Customer Agreement (bez ní platí jen obecné podmínky GitHubu pro jednotlivce); zápis agendy „Web školy“ do záznamů o činnostech zpracování]</mark>
+      [DOPLNÍ ŠKOLA: datum, kdy organizace školy na GitHubu přijala GitHub Customer Agreement (bez ní platí jen obecné podmínky GitHubu pro jednotlivce); zápis agendy „Web školy“ do záznamů o činnostech zpracování]
 
       ### Odkazy na jiné weby a zveřejňované údaje {#odkazy-a-zverejnovane-udaje}
 

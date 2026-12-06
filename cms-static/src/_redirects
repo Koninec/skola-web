@@ -1,4 +1,4 @@
-# Přesměrování adres starého webu (PHP) na nové stránky – Netlify čte tento soubor
+# Přesměrování adres starého webu (PHP) na nové stránky – Cloudflare čte tento soubor
 # z publikované složky _site (kopíruje se tam beze změny, viz eleventy.config.js).
 # Dokumenty /ke-stazeni/… a obrázky /pic/… mají stejné adresy jako dřív, přesměrování nepotřebují.
 /index.php                /                      301
@@ -15,3 +15,9 @@
 /caste-dotazy.php         /caste-dotazy/         301
 /ke-stazeni.php           /dokumenty/            301
 /galerie.php              /fotogalerie/          301
+# virtuální prohlídka školy (Matterport) – na novém webu zatím není vlastní stránka
+/prohlidka.php            https://my.matterport.com/show/?m=qxBQpQQBCAN   302
+
+# soubory, které měly na starém webu v názvu rozbitou češtinu – stará adresa → opravený název
+/ke-stazeni/ke-stazeni/%C4%B9%CB%9D%C4%82%CB%87dost%20o%20uvoln%C3%84%E2%80%BAn%C4%82%C2%AD%20ze%20%C4%B9%CB%87koln%C4%82%C2%AD%20dru%C4%B9%C4%BEiny.pdf  /ke-stazeni/ke-stazeni/%C5%BD%C3%A1dost%20o%20uvoln%C4%9Bn%C3%AD%20ze%20%C5%A1koln%C3%AD%20dru%C5%BEiny.pdf  301
+/pic/horni_prazdn%C4%82%CB%9D%20r%C4%82%CB%87me%C3%84%C5%A4ek.png  /pic/horni_prazdn%C3%BD%20r%C3%A1me%C4%8Dek.png  301

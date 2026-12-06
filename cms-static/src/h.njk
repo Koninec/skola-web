@@ -192,5 +192,5 @@ fonts: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nun
       {%- endfor %}
     </ul>
   </div>
-  <p class="wrap foot-note">{{ site.footerNote | safe }}</p>
+  <p class="wrap foot-note">{{ site.footerNote | inlineHtml | safe }}</p>
 </footer>

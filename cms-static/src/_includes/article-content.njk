@@ -5,6 +5,9 @@
           <p><img src="{{ d.image }}" alt="{{ d.image_alt or d.title }}" loading="lazy"></p>
           {%- endif %}
 {{ post.content | safe }}
+{%- if d.blocks and d.blocks.length %}
+{{ d.blocks | renderBlocks(site, infz) | safe }}
+{%- endif %}
 {%- if d.pdf %}
 {{ [{ type: "pdf", pdf: d.pdf, alt: d.pdf_alt or d.title }] | renderBlocks(site) | safe }}
 {%- endif %}
