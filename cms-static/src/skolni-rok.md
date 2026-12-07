@@ -36,8 +36,8 @@ blocks:
       ## Zvonění ve škole a přestávky {#zvoneni}
 
       Dopolední vyučování:
-
-      {{ site.zvoneni | radky }}
+  - type: zvoneni
+    format: radky
   - type: text
     body: '## Další informace pro rodiče'
   - type: links

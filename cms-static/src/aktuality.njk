@@ -3,7 +3,7 @@ layout: base.njk
 permalink: /aktuality/
 isListing: true
 ---
-    <section class="page-head"{% if aktualityPage.image %} style="--page-img: url('{{ aktualityPage.image }}')"{% endif %}>
+    <section class="page-head"{% if aktualityPage.image %} style="--page-img: url('{{ aktualityPage.image | htmlBaseUrl }}')"{% endif %}>
       <div class="container">
         <ol class="breadcrumb">
           <li><a href="/">Úvod</a></li>

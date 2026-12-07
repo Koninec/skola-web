@@ -276,9 +276,17 @@ const RENDER = {
   },
 };
 
+// Bloky se seznamem z Nastavení: redaktor vidí blok s popisem, ne kód. Na webu (i v náhledu) se
+// vykreslí jako text se zápisem {{ … }} – ten nahradí `pre` (eleventy.config.js / admin siteVars).
+const FROM_SETTINGS = {
+  zvoneni: (b) => `{{ site.zvoneni | ${b.format === "seznam" ? "seznam" : "radky"} }}`,
+  infz: (b) => `{{ infz.${b.list === "poskytnuteInformace" ? "poskytnuteInformace" : "vyrocniZpravy"} }}`,
+};
+
 export function renderBlocks(blocks, md, pre = (s) => s) {
   if (!Array.isArray(blocks)) return "";
   return blocks
+    .map((b) => (b && FROM_SETTINGS[b.type] ? { type: "text", body: FROM_SETTINGS[b.type](b) } : b))
     .filter((b) => b && RENDER[b.type])
     .map((b) => RENDER[b.type](mapStrings(b, pre), md))
     .join("\n")
@@ -297,7 +305,7 @@ function mapStrings(value, pre) {
   return value;
 }
 
-export const BLOCK_TYPES = Object.keys(RENDER);
+export const BLOCK_TYPES = [...Object.keys(RENDER), ...Object.keys(FROM_SETTINGS)];
 
 // Výřez náhledu článku ze strany PDF (pdf.cover): posun a přiblížení z editoru v administraci.
 // Vrací { pos, zoom } pro počítač a { posM, zoomM } pro mobil/tablet (bez cover_m* = jako počítač),

@@ -1,0 +1,158 @@
+name: Kontrola GitHub Pages
+
+on:
+  schedule:
+    # Mimo začátek hodiny, kdy GitHub Actions nejčastěji čeká ve frontě.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["GitHub Pages"]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SITE_URL: https://koninec.github.io/skola-web/
+    steps:
+      - name: Ověřit veřejný web a nasazený commit
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from concurrent.futures import ThreadPoolExecutor
+          from datetime import datetime, timezone
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlsplit
+          from urllib.request import Request, urlopen
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          site = os.environ["SITE_URL"]
+          origin = urlsplit(site).netloc
+
+          def github(path):
+              response = subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/{path}"], timeout=20
+              )
+              return json.loads(response)
+
+          def main_sha():
+              return github("git/ref/heads/main")["object"]["sha"]
+
+          def minutes_since(timestamp):
+              return (datetime.now(timezone.utc) - datetime.fromisoformat(timestamp)).total_seconds() / 60
+
+          def download(url, limit):
+              request = Request(url, headers={"Cache-Control": "no-cache"})
+              with urlopen(request, timeout=12) as response:
+                  if response.status != 200 or urlsplit(response.url).netloc != origin:
+                      raise RuntimeError(f"Neočekávaná odpověď {response.status} z {response.url}")
+                  return response.headers.get_content_type(), response.read(limit)
+
+          class Page(HTMLParser):
+              def __init__(self, url):
+                  super().__init__()
+                  self.url = url
+                  self.assets = set()
+                  self.has_main = False
+
+              def add_asset(self, value, kind):
+                  if value:
+                      url = urljoin(self.url, value)
+                      if urlsplit(url).netloc == origin:
+                          self.assets.add((url, kind))
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "main":
+                      self.has_main = True
+                  if tag == "link" and "stylesheet" in (attrs.get("rel") or "").lower().split():
+                      self.add_asset(attrs.get("href"), "css")
+                  if tag == "script":
+                      self.add_asset(attrs.get("src"), "script")
+                  if tag == "img":
+                      self.add_asset(attrs.get("src"), "image")
+                  for url in re.findall(r"""url\(\s*['"]?([^'"\s)]+)['"]?\s*\)""", attrs.get("style") or ""):
+                      self.add_asset(url, "image")
+
+          def check_page(path):
+              url = urljoin(site, path)
+              mime, body = download(url, 2_000_000)
+              page = Page(url)
+              page.feed(body.decode("utf-8"))
+              if mime != "text/html" or not page.has_main:
+                  raise RuntimeError(f"{url} nevrací očekávaný obsah stránky")
+              return page.assets
+
+          def check_asset(asset):
+              url, kind = asset
+              try:
+                  mime, body = download(url, 256)
+                  expected = {
+                      "css": mime == "text/css",
+                      "script": mime in {"text/javascript", "application/javascript"},
+                      "image": mime.startswith("image/"),
+                  }
+                  if not body or not expected[kind]:
+                      return f"{url} vrací neočekávaný obsah ({mime})"
+              except (OSError, RuntimeError) as error:
+                  return f"{url}: {error}"
+
+          def check_site():
+              assets = set().union(*(check_page(path) for path in ("", "aktuality/", "kontakty/")))
+              with ThreadPoolExecutor(max_workers=8) as pool:
+                  errors = [error for error in pool.map(check_asset, sorted(assets)) if error]
+              if errors:
+                  raise RuntimeError("\n".join(errors))
+              print(f"Veřejný web: 3 stránky a {len(assets)} odkazovaných souborů v pořádku.")
+
+          def check_revision(expected):
+              marker_url = urljoin(site, f"build-revision.txt?sha={expected}")
+              try:
+                  mime, body = download(marker_url, 128)
+                  deployed = body.decode("ascii").strip() if mime == "text/plain" else ""
+              except (OSError, RuntimeError, UnicodeError):
+                  deployed = ""
+              if deployed == expected:
+                  print(f"Na webu běží commit {expected}.")
+                  return
+
+              if main_sha() != expected:
+                  print("Během kontroly se main posunula. Nový commit ověří další běh.")
+                  return
+
+              runs = github(
+                  f"actions/workflows/github-pages.yml/runs?branch=main&head_sha={expected}&per_page=1"
+              )["workflow_runs"]
+              if runs:
+                  run = runs[0]
+                  if run["status"] == "completed" and run["conclusion"] != "success":
+                      raise RuntimeError(f"Nasazení skončilo stavem {run['conclusion']}: {run['html_url']}")
+                  if run["status"] != "completed" and minutes_since(run["created_at"]) < 20:
+                      print(f"Nasazení {expected} zatím běží: {run['html_url']}")
+                      return
+                  if run["conclusion"] == "success" and minutes_since(run["updated_at"]) < 5:
+                      print(f"Nasazení {expected} právě skončilo, čeká se na propsání.")
+                      return
+              elif minutes_since(github(f"git/commits/{expected}")["committer"]["date"]) < 10:
+                  print(f"Nasazení čerstvého commitu {expected} zatím nebylo zařazeno.")
+                  return
+
+              observed = deployed if re.fullmatch(r"[a-f0-9]{40}", deployed) else "bez ověřitelného SHA"
+              raise RuntimeError(f"Na main je {expected}, veřejný web hlásí {observed}.")
+
+          expected = main_sha()
+          print(f"Kontroluji commit {expected} z main.")
+          check_site()
+          check_revision(expected)
+          PY

@@ -2,7 +2,7 @@
 layout: base.njk
 ---
 {%- set post = { data: { title: title, date_label: date_label, image: articleImage, image_alt: image_alt, pdf: pdf, pdf_alt: pdf_alt, blocks: blocks }, date: page.date, content: content } %}
-    <section class="page-head"{% if aktualityPage.image %} style="--page-img: url('{{ aktualityPage.image }}')"{% endif %}>
+    <section class="page-head"{% if aktualityPage.image %} style="--page-img: url('{{ aktualityPage.image | htmlBaseUrl }}')"{% endif %}>
       <div class="container">
         <ol class="breadcrumb">
           <li><a href="/">Úvod</a></li>

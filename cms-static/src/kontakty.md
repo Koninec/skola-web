@@ -38,9 +38,9 @@ blocks:
         body: |-
           ŠD I.: {{ site.phoneSd1 | odkaz }}\
           ŠD II.: {{ site.phoneSd2 | odkaz }}\
-          ŠD III.: {{ site.phoneSd4 | odkaz }}\
-          ŠD IV.: {{ site.phoneSd5 | odkaz }}\
-          ŠD V. {{ site.phoneSd4 | odkaz }}
+          ŠD III.: {{ site.phoneSd3 | odkaz }}\
+          ŠD IV.: {{ site.phoneSd4 | odkaz }}\
+          ŠD V.: {{ site.phoneSd5 | odkaz }}
       - role: Hospodář ŠJ (MŠ Pod Lipkami)
         name: L. Vocelka
         body: |-
@@ -55,9 +55,10 @@ blocks:
       Ředitel | {{ site.phoneDirector | odkaz }}
       Zástupkyně ředitele školy | {{ site.phoneDeputy | odkaz }}
       Kancelář (hospodářka školy) | {{ site.phoneOffice | odkaz }}
+      Vedoucí vychovatelka ŠD | {{ site.phoneSdHead | odkaz }}
       ŠD I. oddělení | {{ site.phoneSd1 | odkaz }}
       ŠD II. oddělení | {{ site.phoneSd2 | odkaz }}
-      ŠD III. oddělení (vedoucí vychovatelka) | {{ site.phoneSdHead | odkaz }}
+      ŠD III. oddělení | {{ site.phoneSd3 | odkaz }}
       ŠD IV. oddělení | {{ site.phoneSd4 | odkaz }}
       ŠD V. oddělení | {{ site.phoneSd5 | odkaz }}
       Hospodář ŠJ (MŠ Pod Lipkami) | {{ site.phoneKitchen | odkaz }}

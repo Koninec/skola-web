@@ -298,17 +298,19 @@ blocks:
       Výroční zprávu o své činnosti v oblasti poskytování informací za předchozí kalendářní rok zveřejňuje škola podle § 18 zákona č. 106/1999 Sb. **vždy do 1. března**. Zpráva obsahuje zejména počet podaných žádostí o informace a počet vydaných rozhodnutí o odmítnutí žádosti, počet podaných odvolání proti rozhodnutí, opis podstatných částí rozsudků soudu ve věci přezkoumání zákonnosti rozhodnutí o odmítnutí žádosti, výčet poskytnutých výhradních licencí a počet stížností podaných podle § 16a s důvody jejich podání a stručným popisem jejich vyřízení.
 
       ### Výroční zprávy podle § 18 {#bod-14-zpravy}
-
-      {{ infz.vyrocniZpravy }}
-
+  - type: infz
+    list: vyrocniZpravy
+  - type: text
+    body: |-
       [DOPLNÍ ŠKOLA: výroční zprávy podle § 18 za předchozí roky – ve výročních zprávách o činnosti školy ani na webu školy nejsou; zprávu za rok 2026 zveřejnit nejpozději do 1. 3. 2027]
 
       ## Informace poskytnuté na žádost (§ 5 odst. 3) {#poskytnute-informace}
 
       Informace, které škola poskytla na žádost podle zákona č. 106/1999 Sb., zveřejňuje nejpozději do 15 dnů od jejich poskytnutí a ponechává je zveřejněné nejméně 6 let. Osobní údaje žadatelů ani jiných osob se nezveřejňují.
-
-      {{ infz.poskytnuteInformace }}
-
+  - type: infz
+    list: poskytnuteInformace
+  - type: text
+    body: |-
       [DOPLNÍ ŠKOLA: doplnit informace poskytnuté na žádost za posledních 6 let, pokud nějaké byly poskytnuty]
 
       ## Další informace {#dalsi-informace}

@@ -51,8 +51,8 @@
     .tg-dlg::backdrop { background: rgba(20,30,50,.45); }
     .tg-dlg h2 { margin: 0 0 14px; font-size: 19px; }
     .tg-dlg label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 14px; }
-    .tg-dlg input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 10px; border: 2px solid #dfdfe3; border-radius: 6px; font: 15px system-ui, sans-serif; }
-    .tg-dlg input:focus { border-color: #3a69c7; outline: none; }
+    .tg-dlg input, .tg-dlg select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 10px; border: 2px solid #dfdfe3; border-radius: 6px; font: 15px system-ui, sans-serif; }
+    .tg-dlg input:focus, .tg-dlg select:focus { border-color: #3a69c7; outline: none; }
     .tg-dlg input[readonly] { background: #f3f3f5; color: #555; }
     .tg-dlg-note { margin: 4px 0 0; font-size: 13px; color: #666; }
     .tg-dlg-err { min-height: 1.2em; margin: 8px 0; color: #b42318; font-size: 14px; }
@@ -624,6 +624,30 @@
       d.showModal();
       (lockLabel ? f.value : f.label).focus();
     });
+    // Výběr údaje pro štítek v textu (stejný vzhled jako popup kontaktu) → klíč nebo null (zrušeno)
+    const pickSiteDialog = () => new Promise((done) => {
+      const d = document.createElement("dialog");
+      d.className = "tg-dlg";
+      d.innerHTML = `<form method="dialog">
+        <h2>Vložit údaj z Nastavení</h2>
+        <label>Údaj<select name="key">${SITE.list.map((x) => `<option value="${esc(x.key)}">${esc(SITE.values[x.key])} – ${esc(x.label)}</option>`).join("")}
+          <option value="__new">➕ Nový kontakt…</option></select></label>
+        <p class="tg-dlg-note">V textu se ukáže jako štítek. Hodnota se bere z Nastavení → Kontakty a údaje školy, takže změna tam platí všude.</p>
+        <div class="tg-dlg-bar"><button class="tg-btn tg-main" value="ok">Vložit</button><button class="tg-btn" value="cancel" formnovalidate>Zrušit</button></div>
+      </form>`;
+      const f = d.querySelector("form");
+      const finish = (res) => { d.close(); d.remove(); done(res); };
+      d.addEventListener("cancel", (e) => { e.preventDefault(); finish(null); });
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!e.submitter || e.submitter.value !== "ok") return finish(null);
+        const key = f.key.value;
+        finish(key === "__new" ? await contactDialog() : key);
+      });
+      document.body.appendChild(d);
+      d.showModal();
+      f.key.focus();
+    });
     const siteLabel = (key) => (SITE.list.find((x) => x.key === key) || {}).label || key;
     const siteCode = (key) => `{{ site.${key}${/^(phone|email)/.test(key) ? " | odkaz" : ""} }}`;
     // kód → štítek s hodnotou (HTML); „| tel“ je uvnitř adresy odkazu, tam jen hodnota
@@ -1015,6 +1039,53 @@
       },
     }));
     CMS.registerWidget("kontakt", ContactLinesControl);
+
+    // ---------- ŠTÍTKY V TEXTOVÉM EDITORU (markdown) ----------
+    // Zápis {{ site.x }} / {{ infz.x }} uprostřed textu ukáže editor (Rich Text) jako štítek s hodnotou,
+    // ne jako kód. Řádková komponenta Decapu: kód se uloží beze změny (toInline), web se nemění.
+    const INFZ_LABELS = { vyrocniZpravy: "Výroční zprávy podle § 18", poskytnuteInformace: "Informace poskytnuté na žádost" };
+    const LIST_LABELS = { zvoneni: "Zvonění" };
+    const UDAJ_RE = /\{\{\s*(site|infz)\.([A-Za-z0-9_]+)\s*(?:\|\s*(tel|odkaz|radky|seznam)\s*)?\}\}/;
+    const udajText = (d) => (d.ns === "infz" ? `Seznam: ${INFZ_LABELS[d.key] || d.key}`
+      : d.filter === "radky" || d.filter === "seznam" ? `${LIST_LABELS[d.key] || siteLabel(d.key)} (${d.filter === "radky" ? "tabulka" : "seznam"})`
+      : SITE.values[d.key] || siteLabel(d.key));
+    // Souhrn sbaleného bloku (summary v config.yml) je holý text pole → kód nahradit hodnotou;
+    // zkrácený souhrn může kód useknout uprostřed („… **{{ site.da…“), ten zbytek pryč.
+    const humanize = (s) => s.replace(new RegExp(UDAJ_RE.source, "g"), (_, ns, key, filter) => udajText({ ns, key, filter: filter || "" }))
+      .replace(/(\{\{(?:(?!\}\})[^])*|\{(?:\.\.\.)?)$/, "…");
+    siteReady.then(() => {
+      const fix = () => document.querySelectorAll('[class*="NestedObjectLabel"]').forEach((el) => {
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n; (n = w.nextNode());) if (n.nodeValue.includes("{")) { const t = humanize(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+      });
+      new MutationObserver(fix).observe(document.body, { childList: true, subtree: true, characterData: true });
+      fix();
+    });
+    CMS.registerEditorComponent({
+      id: "udaj",
+      label: "Údaj z Nastavení",
+      type: "inline",
+      pattern: UDAJ_RE,
+      fromInline: (m) => ({ ns: m[1], key: m[2], filter: m[3] || "" }),
+      toInline: (d) => `{{ ${d.ns}.${d.key}${d.filter ? ` | ${d.filter}` : ""} }}`,
+      toPreview: (d) => {
+        const where = d.ns === "infz" ? "Nastavení → Povinné informace – žádosti" : "Nastavení → Kontakty a údaje školy";
+        const text = udajText(d);
+        const edit = d.ns === "site" && !d.filter.match(/radky|seznam/) && SITE.list.some((x) => x.key === d.key);
+        return h("span", { className: "tg-chip", title: `Automaticky z ${where}: ${d.ns === "site" ? siteLabel(d.key) : text}. ${edit ? "Kliknutím upravíte všude na webu." : "Měňte tam."}` }, text);
+      },
+      // klik na štítek telefonu/e-mailu → popup „Upravit kontakt“ (uloží se do Nastavení, platí všude)
+      onEdit: async ({ data }) => {
+        if (data.ns !== "site" || /radky|seznam/.test(data.filter) || !SITE.list.some((x) => x.key === data.key)) return null;
+        return (await contactDialog({ key: data.key })) ? { ...data } : null;  // nový objekt → štítek se překreslí
+      },
+      // „Přidat součástku → Údaj z Nastavení“: výběr údaje (nebo nový kontakt) → štítek na místě kurzoru
+      onInsert: async () => {
+        await siteReady;
+        const key = await pickSiteDialog();
+        return key ? { ns: "site", key, filter: /^(phone|email)/.test(key) ? "odkaz" : "" } : null;
+      },
+    });
 
     // ---------- WIDGET „Fotka“ (fotka) ----------
     // Hodnota: "" = náhodná zástupná fotka, "bez" = karta bez fotky, "photo-…" = fotka ze seznamu

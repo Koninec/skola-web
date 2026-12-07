@@ -2,7 +2,7 @@
 layout: base.njk
 ---
 {%- set sec = navigation.menu | navSection(page.url, section) %}
-    <section class="page-head"{% if image %} style="--page-img: url('{{ image }}')"{% endif %}>
+    <section class="page-head"{% if image %} style="--page-img: url('{{ image | htmlBaseUrl }}')"{% endif %}>
       <div class="container">
         <ol class="breadcrumb">
           <li><a href="/">Úvod</a></li>

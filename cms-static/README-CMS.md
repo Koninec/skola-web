@@ -172,8 +172,13 @@ Změnu PDF udělejte znovu tlačítkem *Nahradit jiným PDF…* (staré soubory 
    `/jidelna/#platby` se píše za nadpis: `Placení obědů {#platby}` – kotvy neměňte, odkazují na ně jiné stránky.
 4. **Tabulka**: každý řádek textu = řádek tabulky, buňky oddělené svislou čarou `|`
    (`Kategorie | Cena za oběd`). Lze vložit i tabulku zkopírovanou z Excelu/Wordu.
-5. Telefon/e-mail z *Nastavení → Kontakty a údaje školy* vložíte zápisem `{{ site.phoneOffice | odkaz }}`
-   – v náhledu i na webu se zobrazí aktuální hodnota.
+5. Telefon/e-mail z *Nastavení → Kontakty a údaje školy* vložíte do textu tlačítkem **＋ → Údaj z Nastavení**
+   (v tabulce a kontaktních kartách nabídkou „Údaj z kontaktů“). V editoru je to štítek s hodnotou,
+   kliknutím na něj hodnotu upravíte všude na webu; v náhledu i na webu se zobrazí aktuální hodnota.
+   Tabulku zvonění a seznamy povinných informací vkládají bloky **Zvonění (z Nastavení)** a
+   **Povinné informace – seznam (z Nastavení)**. (Uloží se jako zápis `{{ site.phoneOffice | odkaz }}`,
+   `{{ site.zvoneni | radky }}`, `{{ infz.vyrocniZpravy }}` – štítky v editoru: `CMS.registerEditorComponent`
+   „udaj“ v `src/admin/index.html`, bloky: `FROM_SETTINGS` v `lib/blocks.js`.)
 6. Náhled vpravo ukazuje stránku přesně jako na webu.
 7. **HTML v obsahu nefunguje** (bezpečnost – skript v textu by na stejné adrese jako administrace
    přečetl přihlášení ostatních): napsané značky se zobrazí jako text, poznámka `<!-- … -->` se nezobrazí.

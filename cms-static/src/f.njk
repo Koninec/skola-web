@@ -42,7 +42,7 @@ fonts: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&
   </aside>
 
   <main id="obsah" class="bento">
-    <section class="box hero" style="--img: url('{{ home.hero.image or navrhy.hero }}')">
+    <section class="box hero" style="--img: url('{{ (home.hero.image or navrhy.hero) | htmlBaseUrl }}')">
       <h1>{{ home.hero.title }}</h1>
       <p>{{ home.hero.text }}</p>
       <a class="btn" href="#o-skole">{{ home.hero.button }}</a>

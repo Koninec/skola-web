@@ -68,33 +68,45 @@ x-blocks: &blocks_field
   typeKey: "type"
   collapsed: true
   label_singular: "blok"
-  hint: "Pořadí měníte táhnutím za záhlaví. Kontakt vložíte např. {{ site.email | odkaz }}."
+  hint: "Pořadí měníte táhnutím za záhlaví. Telefon nebo e-mail z Nastavení vložíte do textu tlačítkem ＋ → Údaj z Nastavení."
   types: &block_types
     - label: "Text"
       name: "text"
       widget: "object"
       summary: "{{fields.body | truncate(80)}}"
       fields:
-        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Text", name: "body", hint: "Kotva nadpisu pro odkaz: „## Nadpis {#kotva}“." }
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: ["udaj"], label: "Text", name: "body", hint: "Kotva nadpisu pro odkaz: „## Nadpis {#kotva}“." }
+    - label: "Zvonění (z Nastavení)"
+      name: "zvoneni"
+      widget: "object"
+      summary: "Zvonění – časy hodin z Nastavení"
+      fields:
+        - { label: "Zobrazit jako", name: "format", widget: "select", default: "radky", options: [{ label: "Tabulka", value: "radky" }, { label: "Seznam", value: "seznam" }], hint: "Časy hodin se mění v Nastavení → Kontakty a údaje školy → Zvonění; tady se jen vybírá vzhled." }
+    - label: "Povinné informace – seznam (z Nastavení)"
+      name: "infz"
+      widget: "object"
+      summary: "Seznam z Nastavení → Povinné informace – žádosti"
+      fields:
+        - { label: "Seznam", name: "list", widget: "select", default: "vyrocniZpravy", options: [{ label: "Výroční zprávy podle § 18", value: "vyrocniZpravy" }, { label: "Informace poskytnuté na žádost (§ 5 odst. 3)", value: "poskytnuteInformace" }], hint: "Položky se přidávají v Nastavení → Povinné informace – žádosti (InfZ); tady se jen vybírá, který seznam se ukáže." }
     - label: "Upozornění (zvýrazněný rámeček)"
       name: "notice"
       widget: "object"
       summary: "{{fields.body | truncate(80)}}"
       fields:
-        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Text upozornění", name: "body" }
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: ["udaj"], label: "Text upozornění", name: "body" }
     - label: "Rámeček (panel)"
       name: "panel"
       widget: "object"
       summary: "{{fields.body | truncate(80)}}"
       fields:
-        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Obsah rámečku", name: "body" }
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: ["udaj"], label: "Obsah rámečku", name: "body" }
     - label: "Dva rámečky vedle sebe"
       name: "two_col"
       widget: "object"
       summary: "{{fields.left | truncate(40)}} | {{fields.right | truncate(40)}}"
       fields:
-        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Levý rámeček", name: "left" }
-        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Pravý rámeček", name: "right" }
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: ["udaj"], label: "Levý rámeček", name: "left" }
+        - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: ["udaj"], label: "Pravý rámeček", name: "right" }
     - label: "Seznam s fajfkami"
       name: "checklist"
       widget: "object"
@@ -173,7 +185,7 @@ x-blocks: &blocks_field
           summary: "{{fields.question}}"
           fields:
             - { label: "Otázka", name: "question", widget: "string" }
-            - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: [], label: "Odpověď", name: "answer" }
+            - { widget: "markdown", modes: ["rich_text", "raw"], buttons: ["bold", "italic", "link", "heading-two", "heading-three", "bulleted-list", "numbered-list", "quote"], editor_components: ["udaj"], label: "Odpověď", name: "answer" }
             - { label: "Kotva (nepovinné)", name: "anchor", widget: "string", required: false, hint: "Pro odkaz přímo na otázku, např. navod → /jidelna/#navod" }
             - { label: "Otevřeno hned po načtení", name: "open", widget: "boolean", default: false, required: false }
     - label: "Dokumenty ke stažení"
@@ -393,6 +405,7 @@ collections:
           - { label: "Vedoucí ŠD – e-mail", name: "emailSdHead", widget: "string", required: false }
           - { label: "Telefon ŠD I. oddělení", name: "phoneSd1", widget: "string", required: false }
           - { label: "Telefon ŠD II. oddělení", name: "phoneSd2", widget: "string", required: false }
+          - { label: "Telefon ŠD III. oddělení", name: "phoneSd3", widget: "string", required: false }
           - { label: "Telefon ŠD IV. oddělení", name: "phoneSd4", widget: "string", required: false }
           - { label: "Telefon ŠD V. oddělení", name: "phoneSd5", widget: "string", required: false }
           - { label: "Hospodář ŠJ – telefon", name: "phoneKitchen", widget: "string", required: false }
@@ -434,6 +447,7 @@ collections:
                   - { label: "Vedoucí ŠD – telefon", value: "phoneSdHead" }
                   - { label: "Telefon ŠD I. oddělení", value: "phoneSd1" }
                   - { label: "Telefon ŠD II. oddělení", value: "phoneSd2" }
+                  - { label: "Telefon ŠD III. oddělení", value: "phoneSd3" }
                   - { label: "Telefon ŠD IV. oddělení", value: "phoneSd4" }
                   - { label: "Telefon ŠD V. oddělení", value: "phoneSd5" }
                   - { label: "Hospodář ŠJ – telefon", value: "phoneKitchen" }

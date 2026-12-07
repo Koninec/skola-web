@@ -50,3 +50,8 @@ assert.strictEqual(renderBlocks([{ type: "html", code: "<script>alert(1)</script
 assert.ok(!renderBlocks([{ type: "button", text: "x", url: "javascript:alert(1)" }], md).includes("javascript"));
 assert.strictEqual(fillSlots(`<p>${htmlSlot("<ul><li>1</li></ul>")}</p> a ${htmlSlot("<b>x</b>")}`), "<ul><li>1</li></ul> a <b>x</b>");
 console.log("bezpečnost obsahu: ok");
+// bloky „z Nastavení“ → zápis {{ … }}, který nahradí pre (na webu replaceSitePlaceholders / replaceInfz)
+const codes = (blocks) => { const seen = []; renderBlocks(blocks, md, (s) => (seen.push(s), s)); return seen; };
+assert.deepStrictEqual(codes([{ type: "zvoneni" }, { type: "zvoneni", format: "seznam" }]), ["{{ site.zvoneni | radky }}", "{{ site.zvoneni | seznam }}"]);
+assert.deepStrictEqual(codes([{ type: "infz", list: "poskytnuteInformace" }, { type: "infz", list: "<x>" }]), ["{{ infz.poskytnuteInformace }}", "{{ infz.vyrocniZpravy }}"]);
+console.log("bloky z Nastavení: ok");

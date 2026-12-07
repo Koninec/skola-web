@@ -2,7 +2,7 @@
 layout: base.njk
 ---
     <!-- HERO -->
-    <section class="hero"{% if home.hero.image %} style="--hero-img: url('{{ home.hero.image }}')"{% endif %}>
+    <section class="hero"{% if home.hero.image %} style="--hero-img: url('{{ home.hero.image | htmlBaseUrl }}')"{% endif %}>
       <div class="container hero-inner">
         <h1>{{ home.hero.title }}</h1>
         <p>{{ home.hero.text }}</p>
@@ -14,7 +14,7 @@ layout: base.njk
     <section class="tiles-band" aria-label="Rychlé odkazy">
       <div class="container tiles">
         {%- for tile in home.tiles %}
-        <a class="tile tile-{{ loop.index }}" href="{{ tile.url }}"{% if tile.image %} style="background-image: url('{{ tile.image }}')"{% endif %}><span class="tile-caption">{{ tile.title }}</span></a>
+        <a class="tile tile-{{ loop.index }}" href="{{ tile.url }}"{% if tile.image %} style="background-image: url('{{ tile.image | htmlBaseUrl }}')"{% endif %}><span class="tile-caption">{{ tile.title }}</span></a>
         {%- endfor %}
       </div>
     </section>
