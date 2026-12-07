@@ -1,14 +1,16 @@
 ---
 layout: page.njk
 title: Kontakty
-description: 'Kontakty na ZŠ Podbělohorská: telefony na vedení školy, kancelář, školní družinu a jídelnu, adresa, IČ, IZO a datová schránka.'
-lead: Telefony, e-maily, adresa a identifikační údaje Základní školy Praha 5 - Smíchov, Podbělohorská 26/720.
+description: "Kontakty na ZŠ Podbělohorská: telefony na vedení školy, kancelář,
+  školní družinu a jídelnu, adresa, IČ, IZO a datová schránka."
+lead: Telefony, e-maily, adresa a identifikační údaje Základní školy Praha 5 -
+  Smíchov, Podbělohorská 26/720.
 section: O škole
-image: https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1800&q=60
+image: /assets/uploads/img_20250821_100719.jpg
 permalink: /kontakty/
 blocks:
   - type: text
-    body: '## Kontaktní osoby'
+    body: "## Kontaktní osoby"
   - type: contacts
     items:
       - role: Ředitel školy
@@ -32,19 +34,20 @@ blocks:
           {{ site.phoneSdHead | odkaz }}\
           {{ site.emailSdHead | odkaz }}
       - role: Školní družina – oddělení
-        name: ŠD I., II., IV. a V. oddělení
+        name: ŠD I., II., III., IV. a V. oddělení
         body: |-
           ŠD I.: {{ site.phoneSd1 | odkaz }}\
           ŠD II.: {{ site.phoneSd2 | odkaz }}\
-          ŠD IV.: {{ site.phoneSd4 | odkaz }}\
-          ŠD V.: {{ site.phoneSd5 | odkaz }}
+          ŠD III.: {{ site.phoneSd4 | odkaz }}\
+          ŠD IV.: {{ site.phoneSd5 | odkaz }}\
+          ŠD V. {{ site.phoneSd4 | odkaz }}
       - role: Hospodář ŠJ (MŠ Pod Lipkami)
         name: L. Vocelka
         body: |-
           {{ site.phoneKitchen | odkaz }}\
           {{ site.emailKitchen | odkaz }}
   - type: text
-    body: '## Telefony'
+    body: "## Telefony"
   - type: table
     row_headers: 1
     data: |-
@@ -59,11 +62,11 @@ blocks:
       ŠD V. oddělení | {{ site.phoneSd5 | odkaz }}
       Hospodář ŠJ (MŠ Pod Lipkami) | {{ site.phoneKitchen | odkaz }}
   - type: text
-    body: '## Adresa a identifikační údaje'
+    body: "## Adresa a identifikační údaje"
   - type: contacts
     items:
       - role: Škola
-        name: '{{ site.fullName }}'
+        name: "{{ site.fullName }}"
         body: |-
           {{ site.street }}\
           {{ site.city }}
@@ -75,7 +78,7 @@ blocks:
           Datová schránka: {{ site.datovaSchranka }}
         wide: true
   - type: text
-    body: '## Kde nás najdete'
+    body: "## Kde nás najdete"
   - type: embed
     url: https://www.openstreetmap.org/export/embed.html?bbox=14.3721%2C50.0707%2C14.3842%2C50.0757&layer=mapnik&marker=50.0732%2C14.3782
     title: Mapa – Podbělohorská 26/720, Praha 5
@@ -83,5 +86,6 @@ blocks:
     text: Zobrazit na mapě
     url: https://mapy.cz/?q=Podb%C4%9Blohorsk%C3%A1%2026%2C%20Praha%205
   - type: text
-    body: Další kontakty najdete na stránkách [Vedení školy](/vedeni-skoly/), [Školní družina](/druzina/) a [Školní jídelna](/jidelna/).
+    body: Další kontakty najdete na stránkách [Vedení školy](/vedeni-skoly/),
+      [Školní družina](/druzina/) a [Školní jídelna](/jidelna/).
 ---
