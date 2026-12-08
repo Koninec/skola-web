@@ -19,7 +19,36 @@ const data = b64u(enc.encode(JSON.stringify({ e: "t@example.test", v: "efghijklm
 const token = `cms1.${data}.${b64u(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(data))))}`;
 
 let forwarded = 0;
-globalThis.fetch = async () => (forwarded++, new Response("{}", { status: 200 }));
+let refUpdates = 0;
+const GH = "https://api.github.com/repos/Koninec/skola-web";
+const HEAD = "a".repeat(40), HEAD_TREE = "b".repeat(40);
+const SAFE_COMMIT = "c".repeat(40), SAFE_TREE = "d".repeat(40);
+const OLD_COMMIT = "e".repeat(40), OLD_TREE = "f".repeat(40);
+const BAD_PARENT = "1".repeat(40), TRUNC_COMMIT = "2".repeat(40), TRUNC_TREE = "3".repeat(40);
+const entry = (path, sha) => ({ path, sha, mode: "100644", type: "blob" });
+const ghData = new Map([
+  [`${GH}/git/ref/heads/main`, { object: { sha: HEAD } }],
+  [`${GH}/git/commits/${HEAD}`, { tree: { sha: HEAD_TREE } }],
+  [`${GH}/git/commits/${SAFE_COMMIT}`, { parents: [{ sha: HEAD }], tree: { sha: SAFE_TREE } }],
+  [`${GH}/git/commits/${OLD_COMMIT}`, { parents: [{ sha: HEAD }], tree: { sha: OLD_TREE } }],
+  [`${GH}/git/commits/${BAD_PARENT}`, { parents: [{ sha: OLD_COMMIT }], tree: { sha: SAFE_TREE } }],
+  [`${GH}/git/commits/${TRUNC_COMMIT}`, { parents: [{ sha: HEAD }], tree: { sha: TRUNC_TREE } }],
+  [`${GH}/git/trees/${HEAD_TREE}?recursive=1`, { truncated: false, tree: [
+    entry("cms-oauth/src/index.js", "code-current"), entry("cms-static/src/druzina.md", "content-old"),
+  ] }],
+  [`${GH}/git/trees/${SAFE_TREE}?recursive=1`, { truncated: false, tree: [
+    entry("cms-oauth/src/index.js", "code-current"), entry("cms-static/src/druzina.md", "content-new"),
+  ] }],
+  [`${GH}/git/trees/${OLD_TREE}?recursive=1`, { truncated: false, tree: [
+    entry("cms-oauth/src/index.js", "code-older"), entry("cms-static/src/druzina.md", "content-old"),
+  ] }],
+  [`${GH}/git/trees/${TRUNC_TREE}?recursive=1`, { truncated: true, tree: [] }],
+]);
+globalThis.fetch = async (url, options = {}) => {
+  forwarded++;
+  if (String(url) === `${GH}/git/refs/heads/main` && options.method === "PATCH") refUpdates++;
+  return new Response(JSON.stringify(ghData.get(String(url)) || {}), { status: 200 });
+};
 
 async function call(method, path, body) {
   const res = await worker.fetch(new Request(`https://w.test/api/repos/Koninec/skola-web${path}`, {
@@ -36,7 +65,11 @@ assert.equal(await call("POST", "/git/trees", tree("cms-static/src/aktuality/nov
 assert.equal(await call("POST", "/git/trees", tree("cms-static/src/druzina.md", "cms-static/src/_data/site.json")), 200);
 assert.equal(await call("POST", "/git/trees", { base_tree: "abc", tree: [{ path: "cms-static/src/aktuality/x.md", mode: "100644", type: "blob", sha: null }] }), 200);
 assert.equal(await call("POST", "/git/commits", { message: "m", tree: "t", parents: ["p"] }), 200);
-assert.equal(await call("PATCH", "/git/refs/heads/main", { sha: "s" }), 200);
+assert.equal(await call("PATCH", "/git/refs/heads/main", { sha: SAFE_COMMIT }), 200);
+assert.equal(await call("PATCH", "/git/refs/heads/main", { sha: OLD_COMMIT }), 403, "starý strom mění kód");
+assert.equal(await call("PATCH", "/git/refs/heads/main", { sha: BAD_PARENT }), 403, "jiný rodič než main");
+assert.equal(await call("PATCH", "/git/refs/heads/main", { sha: TRUNC_COMMIT }), 403, "neúplný seznam souborů");
+assert.equal(refUpdates, 1, "jen povolený commit smí posunout main");
 
 // Zakázáno: kód, šablony, administrace, HTML/SVG/JS v nahraných souborech, cizí větve, přepsání historie
 const before = forwarded;
