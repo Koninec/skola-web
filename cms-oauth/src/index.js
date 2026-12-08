@@ -254,6 +254,13 @@ async function api(request, env, url) {
     if (!s.admin && !["GET", "HEAD"].includes(request.method) && !editorWrite(request.method, lp.slice(repo.length), body)) {
       return json({ message: "Tuto změnu redaktor přihlášený e-mailem uložit nemůže (jen obsah z administrace)." }, 403, cors);
     }
+    // GitHub dovolí fast-forward commit se starým stromem. Před posunem main ověřit celý výsledný diff.
+    if (!s.admin && request.method === "PATCH" && lp === `${repo}/git/refs/heads/main`) {
+      const update = JSON.parse(dec.decode(body));
+      if (!await editorCommitAllowed(env, update.sha)) {
+        return json({ message: "Commit mění soubory mimo obsah spravovaný administrací." }, 403, cors);
+      }
+    }
     headers.set("Authorization", `token ${env.GITHUB_REPO_TOKEN}`);
     // Autor commitu = jméno redaktora (e-mail se do veřejné historie nezapisuje).
     if (request.method === "POST" && lp === `${repo}/git/commits` && body) {
@@ -304,11 +311,58 @@ function editorWrite(method, rel, body) {
       return typeof data.base_tree === "string" && Array.isArray(data.tree) && data.tree.length > 0 &&
         data.tree.every((e) => e && e.mode === "100644" && e.type === "blob" && editorPath(e.path));
     }
-    if (method === "PATCH" && rel === "/git/refs/heads/main") return data.force !== true;
+    if (method === "PATCH" && rel === "/git/refs/heads/main") return data.force === undefined || data.force === false;
   } catch {
     return false;
   }
   return false;
+}
+
+// Zápis na main smí změnit jen povolené soubory, i když commit odkazuje na cizí/starý strom.
+async function editorCommitAllowed(env, sha) {
+  if (typeof sha !== "string" || !/^[a-f0-9]{40}$/i.test(sha)) return false;
+  const base = `${GH_API}/repos/${env.REPO}`;
+  const headers = { "User-Agent": "skola-web-cms-oauth", Accept: "application/vnd.github+json",
+    Authorization: `token ${env.GITHUB_REPO_TOKEN}` };
+  const get = async (path) => {
+    const res = await fetch(base + path, { headers });
+    return res.ok ? res.json().catch(() => null) : null;
+  };
+  const files = (data) => {
+    if (data?.truncated !== false || !Array.isArray(data.tree)) return null;
+    const out = new Map();
+    for (const entry of data.tree) {
+      if (!entry || typeof entry.path !== "string" || !entry.path || !entry.sha || !entry.mode || !entry.type) return null;
+      if (entry.type === "tree") continue;
+      if (out.has(entry.path)) return null;
+      out.set(entry.path, entry);
+    }
+    return out;
+  };
+
+  try {
+    const ref = await get("/git/ref/heads/main");
+    const head = ref?.object?.sha;
+    if (typeof head !== "string" || !/^[a-f0-9]{40}$/i.test(head)) return false;
+    const candidate = await get(`/git/commits/${sha}`);
+    if (candidate?.parents?.length !== 1 || candidate.parents[0]?.sha !== head) return false;
+    const current = await get(`/git/commits/${head}`);
+    const oldSha = current?.tree?.sha, newSha = candidate?.tree?.sha;
+    if (!/^[a-f0-9]{40}$/i.test(oldSha || "") || !/^[a-f0-9]{40}$/i.test(newSha || "")) return false;
+    const [oldFiles, newFiles] = await Promise.all([
+      get(`/git/trees/${oldSha}?recursive=1`).then(files),
+      get(`/git/trees/${newSha}?recursive=1`).then(files),
+    ]);
+    if (!oldFiles || !newFiles) return false;
+    for (const path of new Set([...oldFiles.keys(), ...newFiles.keys()])) {
+      const before = oldFiles.get(path), after = newFiles.get(path);
+      if (before?.sha === after?.sha && before?.mode === after?.mode && before?.type === after?.type) continue;
+      if (!editorPath(path) || (after && (after.mode !== "100644" || after.type !== "blob"))) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function json(data, status, extra = {}) {
